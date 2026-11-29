@@ -289,7 +289,7 @@
       - [RMR avanzadas](/docs/red/v1/comunicacion/rfc-avanzadas): RMR, llamadas persistentes, respuesta y patrones avanzados de comunicación de Eco.
       - [Sincronización](/docs/red/v1/comunicacion/sincronizacion): Cómo Eco mantiene el estado de objetos y propiedades coherente entre participantes.
       - [Sincronización avanzada](/docs/red/v1/comunicacion/sincronizacion-avanzada): Cómo tratar cambios de estado, colas pendientes y autoridad en objetos de red.
-      - [Destinatarios](/docs/red/v1/comunicacion/destinatarios): Cómo Eco determina quién recibe un mensaje dentro de un canal.
+      - [Destinatarios](/docs/red/v1/comunicacion/destinatarios): Cómo Eco determina quién recibe una RMR dentro de un canal.
     - Transporte
       - [Transporte](/docs/red/v1/transporte): Cómo Eco convierte operaciones en paquetes, las serializa y las transporta entre cliente y servidor.
       - [Paquetes](/docs/red/v1/transporte/paquetes): Los mensajes que forman el protocolo de comunicación de Eco.
@@ -312,11 +312,11 @@
     - Guías
       - [Guías](/docs/red/v1/guias): Recorridos prácticos para construir funcionalidades de red con Eco sin depender de ejemplos antiguos de TNet.
       - [Primer cliente](/docs/red/v1/guias/primer-cliente): Conecta un cliente de Eco, espera el handshake, entra en un canal y valida la sesión.
-      - [Primer objeto](/docs/red/v1/guias/primer-objeto)
-      - [Sincronizar una entidad](/docs/red/v1/guias/sincronizar-entidad): Sincroniza el estado de una entidad de red utilizando la autoridad y el sistema de datos de Eco.
-      - [Crear una partida](/docs/red/v1/guias/crear-partida): Flujo completo para conectar jugadores, crear un canal y preparar el estado inicial de una partida.
+      - [Primer objeto](/docs/red/v1/guias/primer-objeto): Asocia un Componente a un Objeto y realiza una llamada remota registrada.
+      - [Sincronizar una entidad](/docs/red/v1/guias/sincronizar-entidad): Sincroniza el estado de una entidad utilizando Set, Get y la autoridad del Objeto.
+      - [Crear una partida](/docs/red/v1/guias/crear-partida): Conecta jugadores, crea un canal y prepara el estado inicial de una partida.
       - [Varios canales simultáneos](/docs/red/v1/guias/multiples-canales): Gestiona varios ámbitos de red desde un mismo cliente.
-      - [Enviar una acción](/docs/red/v1/guias/enviar-accion): Ejecuta una acción remotamente mediante RFC y elige correctamente sus destinatarios.
+      - [Enviar una acción](/docs/red/v1/guias/enviar-accion): Ejecuta una acción remotamente mediante RMR y selecciona sus destinatarios.
       - [Servidor local](/docs/red/v1/guias/servidor-local): Ejecuta cliente y servidor de Eco dentro del mismo proceso sin utilizar sockets.
       - [Instanciar y destruir objetos](/docs/red/v1/guias/instanciar-destruir): Crea objetos de red dinámicos y controla correctamente su ciclo de vida.
       - [Persistir una partida](/docs/red/v1/guias/persistir-partida)
@@ -362,8 +362,8 @@
       - API
         - [Referencia API](/docs/red/v1/referencia/api): Referencia práctica de las clases, propiedades, métodos y tipos que forman la API de Eco.
         - [Eco](/docs/red/v1/referencia/api/eco): Fachada central de Eco para conexiones, canales, jugadores, objetos, datos, eventos y diagnóstico.
-        - [Objeto](/docs/red/v1/referencia/api/objeto): Referencia de la identidad, ownership, estado, RPC, transferencia y ciclo de vida de un objeto de red.
-        - [Componente](/docs/red/v1/referencia/api/componente): Base de comportamiento de Unity asociada a un Objeto de red.
+        - [Objeto](/docs/red/v1/referencia/api/objeto): Referencia de la identidad, ownership, estado, RMR, transferencia y ciclo de vida de una entidad de red.
+        - [Componente](/docs/red/v1/referencia/api/componente): Base de comportamiento Unity asociada a un Objeto de red.
         - [Canal](/docs/red/v1/referencia/api/canal): Referencia de un ámbito compartido de red, sus jugadores, objetos, RFC y persistencia.
         - [Jugador](/docs/red/v1/referencia/api/jugador): Identidad, nombre, aliases y datos sincronizados de un participante de Eco.
         - [Objetivo](/docs/red/v1/referencia/api/objetivo): Destinatario lógico de un envío de Eco y regla de persistencia asociada.

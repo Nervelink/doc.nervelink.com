@@ -4,249 +4,134 @@
 
 # Sincronizar una entidad [#sincronizar-una-entidad]
 
-Una vez creado un objeto de red, el siguiente paso habitual es mantener parte de su estado sincronizado entre los participantes.
-
-La idea central es sencilla: **el objeto tiene un estado y un propietario, y Eco se encarga de propagar los cambios según el modelo de autoridad**.
+La sincronización mantiene los datos de un `Objeto` disponibles para los participantes que tienen ese objeto. La llamada modifica primero el estado local y Eco decide cómo propagarla según el propietario y el estado de la conexión.
 
 <div className="fd-steps">
   <div className="fd-step">
-    ## Definir el componente [#1-definir-el-componente]
+    ## Inicializar el estado del propietario [#1-inicializar-el-estado-del-propietario]
 
-    Crea un `Componente` que represente el comportamiento de la entidad.
+    `Componente` no utiliza `Start()` como punto de entrada de su inicialización de red. Implementa `AlIniciar()`, que es llamado por `ActualizadorRed` después del registro de inicio.
 
     ```csharp
-    public class Unidad : Componente
+    using Nvl.Red;
+    using UnityEngine;
+
+    public sealed class Unidad : Componente
     {
-        public void CambiarVida(int valor)
+        public override void AlIniciar()
         {
-            Set("vida", valor);
+            base.AlIniciar();
+
+            if (ero == null || !ero.isMine) return;
+
+            if (!Get<bool>("inicializada", false))
+            {
+                Set("vida", 100);
+                Set("inicializada", true);
+            }
         }
     }
     ```
 
-    El `Componente` utiliza su `Objeto` asociado para acceder al estado de red.
+    El marcador evita volver a inicializar datos existentes cuando el componente se vuelve a preparar. El propietario es quien establece el estado inicial.
   </div>
 
   <div className="fd-step">
-    ## Escribir el estado [#2-escribir-el-estado]
-
-    El estado puede escribirse mediante `Set`:
+    ## Escribir datos [#2-escribir-datos]
 
     ```csharp
     Set("vida", 100);
     Set("nivel", 5);
-    ```
-
-    También puedes utilizar rutas jerárquicas cuando el estado tenga más estructura:
-
-    ```csharp
-    Set("estadisticas/vida", 100);
     Set("estadisticas/defensa", 25);
     ```
 
-    El valor se actualiza localmente antes de que Eco determine cómo debe propagarse.
+    `Set(nombre, valor, sync = true)` solicita sincronización por defecto. El campo `immediateSync` de `Componente` también interviene en la decisión de propagar el cambio inmediatamente.
   </div>
 
   <div className="fd-step">
-    ## Leer el estado [#3-leer-el-estado]
-
-    Cualquier participante que disponga del objeto puede consultar los datos mediante `Get`:
+    ## Leer datos [#3-leer-datos]
 
     ```csharp
-    int vida = Get<int>("vida");
-    int nivel = Get<int>("nivel");
+    int vida = Get<int>("vida", 0);
+    int nivel = Get<int>("nivel", 1);
     ```
 
-    La lectura no implica comunicación con el servidor: consulta el estado local conocido por ese objeto.
+    La lectura consulta los datos locales que conoce el objeto; no es una consulta remota al servidor.
   </div>
 
   <div className="fd-step">
-    ## Entender la autoridad [#4-entender-la-autoridad]
-
-    El punto más importante es decidir quién puede producir el estado.
-
-    ```text
-                     Objeto
-                        │
-                  propietario
-                        │
-              ┌─────────┴─────────┐
-              │                   │
-            Propietario        Otros clientes
-              │                   │
-           produce             consumen
-            estado               estado
-    ```
-
-    Cuando el cliente local es propietario, Eco puede distribuir el cambio y actualizar el estado persistente cuando corresponde.
-
-    Cuando el cliente no es propietario, un cambio puede requerir una solicitud al propietario en lugar de modificar unilateralmente la autoridad remota.
-  </div>
-
-  <div className="fd-step">
-    ## Sincronizar un estado sencillo [#5-sincronizar-un-estado-sencillo]
-
-    Para una propiedad discreta, el flujo normal puede ser tan simple como:
+    ## Aplicar una modificación con autoridad [#4-aplicar-una-modificación-con-autoridad]
 
     ```csharp
     public void RecibirDaño(int daño)
     {
-        int vida = Get<int>("vida");
+        if (ero == null || !ero.isMine) return;
+
+        int vida = Get<int>("vida", 0);
         Set("vida", Mathf.Max(0, vida - daño));
     }
     ```
 
-    Aquí `vida` es estado. No hace falta convertir cada valor en una llamada remota diferente como `CambiarVida(99)`, `CambiarVida(98)`, etc.
+    El ejemplo limita la escritura al propietario local. En un juego con servidor autoritativo, las reglas críticas también deben validarse en el servidor; no basta con ocultar una acción en la interfaz.
   </div>
 
   <div className="fd-step">
-    ## ¿Qué ocurre si todavía no se puede enviar? [#6-qué-ocurre-si-todavía-no-se-puede-enviar]
+    ## Qué ocurre cuando todavía no se puede enviar [#5-qué-ocurre-cuando-todavía-no-se-puede-enviar]
 
-    Durante determinadas fases de conexión o entrada a canales, el objeto puede existir localmente pero todavía no estar listo para transmitir.
-
-    En ese caso, Eco puede mantener los cambios pendientes y procesarlos cuando `PuedeEnviar` vuelva a ser verdadero.
+    En una transición de conexión o de canal, el objeto puede no estar listo para transmitir. `Objeto.Set` mantiene los cambios pendientes y los procesa cuando `PuedeEnviar` vuelve a ser verdadero.
 
     ```text
     Set()
       ↓
     actualización local
       ↓
-    ¿Puede enviar?
-     ├── Sí → sincronizar
-     └── No → mantener pendiente
+    ¿PuedeEnviar?
+     ├── Sí → enviar al propietario / participantes
+     └── No → encolar el cambio
                   ↓
             objeto preparado
                   ↓
-              sincronizar
+              transmitir
     ```
-
-    Esto evita que el gameplay tenga que conocer todos los estados transitorios de la conexión.
   </div>
 
   <div className="fd-step">
-    ## Sincronización automática [#7-sincronización-automática]
+    ## AutoSincronizar [#6-autosincronizar]
 
-    Cuando una propiedad de Unity debe sincronizarse periódicamente, `AutoSincronizar` puede evitar tener que escribir manualmente el código de comparación y envío.
+    `AutoSincronizar` permite sincronizar campos o propiedades públicas mediante reflexión y comprobaciones periódicas. Es útil para prototipos y datos sencillos, pero no es la solución óptima para todo estado crítico o de alta frecuencia.
 
-    Es especialmente útil durante prototipos o para componentes sencillos.
+    Sus opciones principales incluyen:
 
-    ```text
-    Transform / campo
-           ↓
-    AutoSincronizar
-           ↓
-    cambio detectado
-           ↓
-    Send / SendQuickly
-    ```
-
-    `AutoSincronizar` comprueba valores mediante reflexión y puede limitar la frecuencia de actualización con `updatesPerSecond`.
+    * `updatesPerSecond`: frecuencia máxima de comprobación/envío.
+    * `onlyOwnerCanSync`: limita el emisor al propietario cuando está activado.
+    * `isSavedOnServer`: decide si el estado se mantiene en servidor para nuevos participantes.
+    * `isImportant`: selecciona el camino fiable o no fiable según la implementación.
   </div>
 
   <div className="fd-step">
-    ## Elegir el mecanismo correcto [#8-elegir-el-mecanismo-correcto]
+    ## Elegir el mecanismo correcto [#7-elegir-el-mecanismo-correcto]
 
-    | Necesidad                                     | Mecanismo                     |
-    | --------------------------------------------- | ----------------------------- |
-    | Propiedad persistente de una entidad          | `Set` / estado del objeto     |
-    | Acción puntual                                | RFC                           |
-    | Campo de Unity durante prototipo              | `AutoSincronizar`             |
-    | Estado muy frecuente y crítico                | Sistema específico optimizado |
-    | Estado que debe sobrevivir a nuevos jugadores | Persistencia del estado       |
-
-    Una regla útil es distinguir **estado** de **acción**.
-
-    ```text
-    "Mi vida es 80"   → estado
-    "He atacado"      → acción
-    ```
-
-    El primero suele ser candidato a sincronización; el segundo suele expresarse mediante una comunicación de evento o RFC.
-  </div>
-
-  <div className="fd-step">
-    ## Ejemplo completo [#9-ejemplo-completo]
-
-    ```csharp
-    public class Unidad : Componente
-    {
-        protected override void Start()
-        {
-            base.Start();
-
-            if (isMine && !Has("vida"))
-                Set("vida", 100);
-        }
-
-        public void RecibirDaño(int daño)
-        {
-            if (!isMine) return;
-
-            int vida = Get<int>("vida");
-            Set("vida", Mathf.Max(0, vida - daño));
-        }
-
-        public int ObtenerVida()
-        {
-            return Get<int>("vida");
-        }
-    }
-    ```
-
-    La idea importante del ejemplo no es la clase concreta, sino el reparto de responsabilidades:
-
-    ```text
-    Unity / gameplay
-          ↓
-    Componente
-          ↓
-    Objeto
-          ↓
-    Estado + propietario
-          ↓
-    Eco
-    ```
+    | Necesidad                                   | Mecanismo                     |
+    | ------------------------------------------- | ----------------------------- |
+    | Propiedad persistente de una entidad        | `Set` / estado del objeto     |
+    | Acción puntual                              | RMR                           |
+    | Campo de Unity durante prototipo            | `AutoSincronizar`             |
+    | Estado frecuente y crítico                  | Sistema específico optimizado |
+    | Estado necesario para futuros participantes | Estado persistente            |
   </div>
 </div>
 
 ## Errores habituales [#errores-habituales]
 
-### Sincronizar todo por RFC [#sincronizar-todo-por-rfc]
-
-Generar una RFC por cada cambio de propiedad suele complicar el sistema y puede aumentar el tráfico innecesariamente.
-
-### Ignorar la propiedad [#ignorar-la-propiedad]
-
-Si varios clientes pueden escribir el mismo estado sin un criterio de autoridad, la documentación del estado deja de representar una única fuente de verdad.
-
-### Usar `AutoSincronizar` para todo [#usar-autosincronizar-para-todo]
-
-Es cómodo, pero su implementación basada en reflexión y comprobaciones periódicas puede resultar innecesaria en sistemas críticos o de alta frecuencia.
-
-### Confundir lectura con sincronización [#confundir-lectura-con-sincronización]
-
-`Get` devuelve el estado que el objeto conoce localmente. No es una consulta remota al servidor.
-
-## Relación con TNet [#relación-con-tnet]
-
-El modelo es equivalente al flujo tradicional de `TNObject` y `TNAutoSync`, pero en Eco los nombres públicos son `Objeto`, `Componente` y `AutoSincronizar`.
-
-La referencia principal para el comportamiento sigue siendo el código de `Nervelink/eco`.
+* Sobrescribir `Start()` en un componente esperando que sustituya a `AlIniciar()`.
+* Usar `isMine` como si fuera miembro de `Componente`; consulta `ero.isMine`.
+* Utilizar un método `Has` que no forma parte de la API pública descrita; utiliza `Get<T>(nombre, valorPorDefecto)` para leer con valor de reserva.
+* Utilizar RMR para transmitir cada cambio de un valor que realmente es estado.
+* Confiar en la propiedad local como única validación de operaciones competitivas o críticas.
 
 ## Referencias [#referencias]
 
-<Card title="Objeto y datos" href="/docs/red/v1/modelo/objetos">
-  Identidad, propiedad y estado de los objetos de Eco.
-</Card>
-
-<Card title="Sincronización" href="/docs/red/v1/comunicacion/sincronizacion">
-  Funcionamiento detallado del sistema de sincronización.
-</Card>
-
-<Card title="TNet upstream" href="https://github.com/tasharen/tnet">
-  Referencia de la arquitectura original.
-</Card>
-
-<Card title="DeepWiki · TNet" href="https://deepwiki.com/tasharen/tnet">
-  Referencia generada sobre el repositorio actual de TNet.
-</Card>
+* [Sincronización](/docs/red/v1/comunicacion/sincronizacion)
+* [AutoSincronizar](/docs/red/v1/ejemplos/auto-sincronizar)
+* [Objeto](/docs/red/v1/referencia/api/objeto)
+* [Componente](/docs/red/v1/referencia/api/componente)

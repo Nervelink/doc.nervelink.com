@@ -4,57 +4,65 @@
 
 # RMR — Red Método Remoto [#rmr--red-método-remoto]
 
-En Eco, el concepto que en TNet se conoce como &#x2A;*RFC (Remote Function Call)** ha sido refactorizado y renombrado como &#x2A;*RMR (Red Método Remoto)**.
+En Eco, el concepto que en TNet se conoce como &#x2A;*RFC (Remote Function Call)** se refactorizó y renombró como &#x2A;*RMR (Red Método Remoto)**.
 
 ```text
-TNet                 Eco
-─────────────────────────────
-RFC  Remote Function Call  →  RMR  Red Método Remoto
+TNet: RFC (Remote Function Call)
+Eco:  RMR (Red Método Remoto)
 ```
 
-La función es conceptualmente similar: invocar un método asociado a un objeto remoto. La nomenclatura que debe utilizar la documentación y el código de Eco es `RMR`.
+## Declarar el método [#declarar-el-método]
 
-<Callout title="Terminología de Eco" type="info">
-  En Eco no utilices «RFC» para referirte a la API actual. «RFC» queda reservado para explicar equivalencias históricas con TNet.
-</Callout>
+Un método receptor debe pertenecer a un componente de la jerarquía del `Objeto` y estar marcado con `[RMR]`. El atributo está en el namespace `Nvl`.
 
-## Flujo [#flujo]
+```csharp
+using Nvl;
+using Nvl.Red;
 
-```text
-Componente
-   ↓
-Objeto
-   ↓
-RMR
-   ↓
-Paquete
-   ↓
-Servidor / transporte
-   ↓
-Destinatario
-   ↓
-Objeto remoto
-   ↓
-Método
+public sealed class Unidad : Componente
+{
+    [RMR]
+    private void RecibirDaño(int cantidad)
+    {
+        // Validar y aplicar la acción en el contexto correspondiente.
+    }
+}
 ```
 
-## Cuándo utilizar RMR [#cuándo-utilizar-rmr]
+Eco prepara una caché de métodos remotos al reconstruir la lista de métodos del objeto. Si se incorporan componentes o métodos después del registro, debe solicitarse la reconstrucción según el contrato de `Objeto`.
 
-RMR representa una operación o hecho que debe ejecutarse remotamente. Ejemplos:
+## Enviar una llamada [#enviar-una-llamada]
 
-* solicitar una acción;
-* activar una habilidad;
-* notificar un evento puntual;
-* ordenar una operación de gameplay;
-* coordinar una acción entre participantes.
+La API pública de envío se denomina `Enviar`, no `Send`:
 
-Para valores que deben poder consultarse en cualquier momento utiliza estado sincronizado, no RMR como sustituto.
+```csharp
+ero.Enviar(nameof(RecibirDaño), Objetivo.Otros, 25);
+```
+
+También existen sobrecargas para identificadores de RMR, objetivos enumerados, jugadores concretos e IDs de jugador.
 
 ## Identificación [#identificación]
 
-Eco conserva mecanismos heredados de TNet para identificar métodos por nombre o mediante identificadores compactos. El detalle de la representación pertenece al protocolo y no debería formar parte de la lógica de gameplay.
+Una RMR puede identificarse por nombre o mediante un ID de un byte entre 1 y 255. En general, usar el nombre facilita el diagnóstico; los IDs pueden reducir el tamaño de los mensajes frecuentes.
 
-## Relación con las otras operaciones remotas [#relación-con-las-otras-operaciones-remotas]
+```csharp
+[RMR(123)]
+private void ActualizarEstado(int estado)
+{
+}
+```
+
+No reutilices el mismo ID para métodos diferentes dentro del mismo objeto.
+
+## Cuándo utilizar RMR [#cuándo-utilizar-rmr]
+
+RMR representa una acción o evento puntual: atacar, solicitar una habilidad, confirmar una operación o reproducir un evento. Para valores que deben permanecer sincronizados utiliza `Set` / sincronización de estado.
+
+## RMR y autoridad [#rmr-y-autoridad]
+
+El atributo registra un método como invocable de forma remota. No comprueba por sí solo si la acción es válida para el juego. Valida propietario, canal, permisos y parámetros dentro de la lógica autoritativa.
+
+## Relación con otras operaciones [#relación-con-otras-operaciones]
 
 | Operación Eco | Significado         | TNet  |
 | ------------- | ------------------- | ----- |
@@ -62,49 +70,8 @@ Eco conserva mecanismos heredados de TNet para identificar métodos por nombre o
 | `RMR`         | Red Método Remoto   | `RFC` |
 | `RCL`         | Red Creación Local  | `LCR` |
 
-## Ejemplo conceptual [#ejemplo-conceptual]
+## Referencias [#referencias]
 
-```csharp
-public class Torre : Componente
-{
-    public void SolicitarAtaque()
-    {
-        // La llamada remota representa una acción.
-        ero.Send("Atacar", Objetivo.Otros);
-    }
-}
-```
-
-La validación de la acción continúa siendo responsabilidad del lado autoritativo correspondiente.
-
-## RMR no significa «estado sincronizado» [#rmr-no-significa-estado-sincronizado]
-
-No utilices RMR para enviar continuamente valores como:
-
-```text
-vida = 80
-vida = 79
-vida = 78
-vida = 77
-...
-```
-
-Ese patrón representa estado. La sincronización de estado debe modelarse como tal.
-
-## Relación con TNet [#relación-con-tnet]
-
-TNet conserva la terminología histórica `RFC`. Eco la ha refactorizado como `RMR` para expresar explícitamente que se trata de una red que ejecuta un método remoto.
-
-<Cards>
-  <Card title="RCR" href="/docs/red/v1/comunicacion/rcr">
-    Creación remota de objetos.
-  </Card>
-
-  <Card title="RCL" href="/docs/red/v1/comunicacion/rcl">
-    Solicitud de creación local en red.
-  </Card>
-
-  <Card title="Sincronización" href="/docs/red/v1/comunicacion/sincronizacion">
-    Estado que debe mantenerse coherente.
-  </Card>
-</Cards>
+* [Enviar una acción](/docs/red/v1/guias/enviar-accion)
+* [Destinatarios](/docs/red/v1/comunicacion/destinatarios)
+* [Sincronización](/docs/red/v1/comunicacion/sincronizacion)

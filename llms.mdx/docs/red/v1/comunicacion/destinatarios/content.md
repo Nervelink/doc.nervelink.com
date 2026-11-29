@@ -4,103 +4,79 @@
 
 # Destinatarios [#destinatarios]
 
-Enviar un mensaje no significa necesariamente enviarlo a todos los participantes. Eco permite elegir el ámbito de destinatarios según el tipo de comunicación y el estado que se quiere mantener.
+Una llamada remota se envía dentro del contexto de un `Objeto` y su canal. Eco permite seleccionar el conjunto de participantes mediante `Objetivo` o dirigir el envío a un jugador concreto.
 
-<Callout title="El destinatario forma parte del contrato" type="info">
-  Antes de enviar un mensaje conviene decidir quién necesita conocerlo: el propietario, los demás jugadores, todo el canal o también los jugadores que entren posteriormente.
-</Callout>
+## Objetivos disponibles [#objetivos-disponibles]
 
-## Contexto de canal [#contexto-de-canal]
+La enumeración `Nvl.Red.Objetivo` declara estos valores:
 
-Los mensajes asociados a objetos se interpretan dentro de un `Canal`. El canal determina qué jugadores forman parte del ámbito de difusión.
+| Objetivo           | Comportamiento                                                                                            |
+| ------------------ | --------------------------------------------------------------------------------------------------------- |
+| `Todos`            | Todos los jugadores actuales del canal, incluido el emisor.                                               |
+| `TodosPersistente` | Todos los jugadores actuales y persistencia para los futuros.                                             |
+| `Otros`            | Todos los jugadores actuales excepto el emisor.                                                           |
+| `OtrosPersistente` | Los demás jugadores actuales y persistencia para futuros participantes.                                   |
+| `Host`             | Anfitrión del canal. El propio código lo marca como obsoleto en la mayoría de los casos modernos.         |
+| `Difusion`         | Difusión con filtro anti-spam interno.                                                                    |
+| `Admin`            | Administradores del servidor.                                                                             |
+| `SoloPersistente`  | No envía inmediatamente a participantes actuales; conserva el mensaje en servidor para futuros jugadores. |
 
-```text
-Canal
-├── Jugador A
-├── Jugador B
-└── Jugador C
+## Ejemplos [#ejemplos]
+
+Enviar a los demás participantes:
+
+```csharp
+ero.Enviar(nameof(ActualizarAnimacion), Objetivo.Otros, estado);
 ```
 
-A partir de ese contexto, Eco puede excluir al emisor, incluirlo, conservar el mensaje para futuros participantes o dirigirlo a un participante concreto.
+Enviar a todos, incluido el emisor:
 
-## Objetivos habituales [#objetivos-habituales]
-
-| Objetivo conceptual | Uso                                                           |
-| ------------------- | ------------------------------------------------------------- |
-| `Todos`             | Todos los jugadores del canal.                                |
-| `Otros`             | Todos salvo el emisor.                                        |
-| Propietario         | El jugador que posee el objeto.                               |
-| Persistente         | También debe estar disponible para participantes posteriores. |
-| Jugador concreto    | Un único participante identificado.                           |
-
-Los nombres exactos disponibles dependen de la API de `Objetivo` y del método utilizado para enviar el mensaje.
-
-## Propietario frente a canal [#propietario-frente-a-canal]
-
-La propiedad y la visibilidad son conceptos diferentes:
-
-```text
-Objeto
-├── Propietario → Jugador A
-└── Visible para → A, B, C
+```csharp
+ero.Enviar(nameof(ReproducirEfecto), Objetivo.Todos, posicion);
 ```
 
-Que un objeto tenga propietario no significa que únicamente ese jugador pueda recibir sus actualizaciones.
+Conservar estado para participantes futuros sin enviarlo ahora:
 
-## Comunicación persistente [#comunicación-persistente]
-
-Un mensaje marcado para persistir puede formar parte del estado que Eco mantiene asociado al canal u objeto. Esto resulta útil cuando el contenido debe estar disponible también para jugadores que todavía no estaban conectados cuando ocurrió la comunicación.
-
-No debe utilizarse persistencia sólo porque un mensaje se considere importante: debe existir una necesidad real de reconstruir ese estado posteriormente.
-
-## Elección práctica [#elección-práctica]
-
-```text
-¿Quién necesita el mensaje?
-        │
-        ├── Sólo un jugador ───────► jugador concreto
-        │
-        ├── Propietario ───────────► propietario
-        │
-        ├── Todos ahora ───────────► todos / otros
-        │
-        └── Ahora + futuros ───────► persistente
+```csharp
+ero.Enviar(nameof(EstablecerEstadoInicial), Objetivo.SoloPersistente, estado);
 ```
 
-## Listas de jugadores [#listas-de-jugadores]
+El método receptor tiene que estar marcado con `[RMR]`.
 
-La arquitectura de TNet/Eco también contempla el envío a una lista concreta de jugadores, no sólo a un único ID. Esta opción es especialmente útil para grupos seleccionados que no coinciden con todos los miembros del canal.
+## Enviar a un jugador específico [#enviar-a-un-jugador-específico]
 
-## Echo y llamadas reenviadas [#echo-y-llamadas-reenviadas]
+`Objeto.Enviar` dispone de sobrecargas para `Jugador` y `int playerID`:
 
-El protocolo distingue comunicaciones como `ForwardToAll`, `ForwardToOthers` y sus variantes persistentes. Estas operaciones permiten que el servidor reenvíe el contenido sin que el cliente tenga que construir manualmente un paquete distinto para cada receptor.
-
-## Relación con persistencia [#relación-con-persistencia]
-
-Hay que separar dos preguntas:
-
-```text
-¿Quién lo recibe ahora?
-        ↓
-¿Debe estar disponible para quien llegue después?
+```csharp
+ero.Enviar(nameof(SolicitarValidacion), jugador, cantidad);
+ero.Enviar(nameof(SolicitarValidacion), idJugador, cantidad);
 ```
 
-La primera es una decisión de destinatario. La segunda es una decisión de persistencia. Pueden combinarse, pero no son el mismo concepto.
+Para enviar al propietario del objeto, utiliza `ero.ownerID`:
 
-## Relación con TNet [#relación-con-tnet]
+```csharp
+ero.Enviar(nameof(SolicitarValidacion), ero.ownerID, cantidad);
+```
 
-Eco conserva el modelo de objetivos de TNet, pero utiliza la nomenclatura propia del proyecto. Las equivalencias deben comprobarse siempre contra la implementación actual de `Eco`, `Objeto` y `Paquete`.
+No existe un elemento `Objetivo.Propietario`. El propietario es un jugador concreto, mientras que `Objetivo` representa conjuntos o destinos especiales de difusión.
 
-## Referencias [#referencias]
+## Propiedad no equivale a visibilidad [#propiedad-no-equivale-a-visibilidad]
 
-<Card title="RFC avanzadas" href="/docs/red/v1/comunicacion/rfc-avanzadas">
-  Cómo construir llamadas remotas y decidir su comportamiento.
-</Card>
+El propietario de un objeto puede ser un participante concreto, pero el objeto puede ser visible para todos los integrantes del canal. Decide por separado quién puede ejecutar una acción y quién debe recibir la notificación de su resultado.
 
-<Card title="Varios canales simultáneos" href="/docs/red/v1/guias/multiples-canales">
-  Aplicación práctica del alcance por canal.
-</Card>
+## Persistencia y destinatarios [#persistencia-y-destinatarios]
 
-<Card title="TNet" href="https://github.com/tasharen/tnet">
-  Repositorio upstream.
-</Card>
+La persistencia define si el servidor conserva el mensaje para jugadores que se incorporen más tarde. No significa simplemente que el mensaje sea importante o que necesite entrega fiable.
+
+## Regla de diseño [#regla-de-diseño]
+
+| Necesidad                                | Selección                               |
+| ---------------------------------------- | --------------------------------------- |
+| Efecto para todos                        | `Todos`                                 |
+| Acción para otros clientes               | `Otros`                                 |
+| Actualización para futuros participantes | `TodosPersistente` / `OtrosPersistente` |
+| Guardar sin difundir ahora               | `SoloPersistente`                       |
+| Solicitud dirigida al propietario        | `ero.ownerID` como jugador destino      |
+| Administración                           | `Admin`                                 |
+
+Consulta también [Sincronización](/docs/red/v1/comunicacion/sincronizacion): una RMR y una actualización de estado resuelven problemas diferentes.

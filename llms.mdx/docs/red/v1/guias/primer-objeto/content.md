@@ -4,148 +4,87 @@
 
 # Primer objeto [#primer-objeto]
 
-Esta guía muestra el paso siguiente después de conectar el cliente: trabajar con una entidad que tenga identidad de red y comportamiento asociado.
+En Eco, `Objeto` representa la identidad de red y `Componente` aporta el comportamiento asociado. Para que un método pueda ejecutarse remotamente debe registrarse con el atributo `[RMR]`.
 
-<Callout title="Modelo mental" type="info">
-  En Eco, `Objeto` representa la identidad de red y `Componente` implementa el comportamiento asociado. No son conceptos intercambiables.
-</Callout>
+## Estructura de una entidad [#estructura-de-una-entidad]
 
-<div className="fd-steps">
-  <div className="fd-step">
-    ## Crear la entidad [#1-crear-la-entidad]
+```text
+GameObject
+├── Objeto
+├── Componente (por ejemplo, MiUnidad)
+└── otros componentes de Unity
+```
 
-    Un objeto puede corresponder a un `GameObject` de Unity que tenga un `Objeto` y uno o varios `Componente`.
+El `Objeto` debe estar en el mismo GameObject o en un padre del componente. Para prefabs de red, configura el componente `Objeto` en el prefab; la creación automática de respaldo no sustituye a la identidad registrada en el servidor.
 
-    ```text
-    GameObject
-    ├── Objeto
-    ├── Componente
-    └── otros componentes de Unity
-    ```
+## Crear un comportamiento remoto [#crear-un-comportamiento-remoto]
 
-    El objeto necesita un identificador de red válido para participar en la comunicación con el servidor.
-  </div>
+```csharp
+using Nvl;
+using Nvl.Red;
+using UnityEngine;
 
-  <div className="fd-step">
-    ## Añadir un componente de red [#2-añadir-un-componente-de-red]
-
-    El patrón habitual es derivar de `Componente`:
-
-    ```csharp
-    public class MiUnidad : Componente
+public sealed class MiUnidad : Componente
+{
+    public void SolicitarAtaque()
     {
-        // Comportamiento de red de la unidad.
+        if (ero == null || !Eco.EstaConectado || !ero.PuedeEnviar) return;
+
+        ero.Enviar(nameof(Atacar), Objetivo.Otros);
     }
-    ```
 
-    El componente se asocia al `Objeto` de su jerarquía y puede utilizarlo como contexto de red.
-  </div>
-
-  <div className="fd-step">
-    ## Leer y modificar estado [#3-leer-y-modificar-estado]
-
-    Para datos de estado utiliza las operaciones de `Objeto` o sus accesos de conveniencia desde `Componente`:
-
-    ```csharp
-    Set("vida", 100);
-    int vida = Get<int>("vida");
-    ```
-
-    El valor se modifica localmente y Eco determina cómo debe propagarse según la autoridad del objeto y el estado de la conexión.
-  </div>
-
-  <div className="fd-step">
-    ## Comprobar propiedad [#4-comprobar-propiedad]
-
-    Antes de permitir determinadas operaciones, comprueba la propiedad del objeto:
-
-    ```csharp
-    if (ero.isMine)
+    [RMR]
+    private void Atacar()
     {
-        Set("vida", 100);
+        Debug.Log("La acción remota llegó a este participante.");
     }
-    ```
+}
+```
 
-    Ser capaz de observar un objeto no implica ser su propietario.
-  </div>
+`[RMR]` se declara en el namespace `Nvl`. Eco descubre los métodos marcados en los componentes de la jerarquía del `Objeto` y los invoca cuando recibe la llamada correspondiente.
 
-  <div className="fd-step">
-    ## Enviar una acción [#5-enviar-una-acción]
+`Enviar` es el nombre de la API de Eco. No existe un método público `Send` en `Objeto`.
 
-    Cuando lo que necesitas comunicar es una acción puntual, utiliza el mecanismo de RFC disponible en el objeto:
+## Acción frente a estado [#acción-frente-a-estado]
 
-    ```csharp
-    ero.Send("Atacar", Objetivo.Otros);
-    ```
+Utiliza RMR para una acción puntual, como iniciar un ataque o reproducir un evento. Para valores que deben mantenerse sincronizados —por ejemplo, vida, nivel o estado de una puerta— utiliza `Set` y la sincronización de datos.
 
-    La acción no debe confundirse con el estado. Si `vida` representa un valor persistente de la entidad, es preferible sincronizar ese dato en lugar de enviar continuamente llamadas que representen su valor.
-  </div>
+```csharp
+Set("vida", 100);
+int vida = Get<int>("vida", 100);
+```
 
-  <div className="fd-step">
-    ## Destruir el objeto [#6-destruir-el-objeto]
+## Comprobar propiedad [#comprobar-propiedad]
 
-    El ciclo de vida de red y el ciclo de vida de Unity están relacionados, pero no son idénticos. Utiliza la API de Eco para solicitar la destrucción de un objeto de red en lugar de asumir que `Destroy(gameObject)` informa automáticamente al servidor.
+La propiedad pertenece a `Objeto`, accesible mediante `ero`:
 
-    ```text
-    Gameplay
-       ↓
-    Destrucción de red
-       ↓
-    Servidor
-       ↓
-    Notificación a participantes
-    ```
-  </div>
+```csharp
+if (ero != null && ero.isMine)
+{
+    // Este cliente es el propietario del objeto.
+}
+```
 
-  <div className="fd-step">
-    ## Probarlo dentro de un canal [#7-probarlo-dentro-de-un-canal]
+Ser capaz de observar un objeto no implica ser su propietario ni autoriza a modificar sus datos críticos.
 
-    El objeto debe existir en el contexto de un canal válido. Una prueba mínima debería ser:
+## Destruir una entidad [#destruir-una-entidad]
 
-    ```text
-    Cliente conectado
-          ↓
-    Canal activo
-          ↓
-    Objeto registrado
-          ↓
-    Componente activo
-          ↓
-    Estado / RFC
-    ```
+Utiliza el ciclo de destrucción de Eco para retirar una entidad de red:
 
-    Si alguno de estos estados falta, el comportamiento observado puede ser local aunque todavía no exista una entidad de red utilizable.
-  </div>
-</div>
+```csharp
+ero.DestroySelf();
+```
+
+No sustituyas esta operación por `Destroy(gameObject)` para objetos registrados, porque la destrucción local no comunica por sí sola el cambio a los demás participantes.
 
 ## Errores frecuentes [#errores-frecuentes]
 
-### Crear un `Componente` sin un `Objeto` válido [#crear-un-componente-sin-un-objeto-válido]
-
-El componente puede resolver o crear un objeto local en determinados casos, pero eso no significa que exista automáticamente una identidad registrada en el servidor.
-
-### Utilizar RPC para todo [#utilizar-rpc-para-todo]
-
-Una acción y un estado son problemas diferentes. Utiliza RFC para acciones puntuales y los mecanismos de datos/sincronización para estado.
-
-### Ignorar el ownership [#ignorar-el-ownership]
-
-Si varios clientes modifican el mismo estado sin una autoridad clara, el resultado será difícil de razonar y sincronizar.
+* Olvidar `[RMR]` en el método receptor.
+* Intentar llamar a `ero.Send`; la API pública se llama `ero.Enviar`.
+* Tratar `GetInstanceID()` como identidad de red.
+* Crear un `Objeto` local sin completar el proceso de registro de red.
+* Usar RMR como sustituto de la sincronización de estado.
 
 ## Siguiente paso [#siguiente-paso]
 
-Continúa con [Sincronización](/docs/red/v1/comunicacion/sincronizacion) para definir autoridad, frecuencia y persistencia del estado.
-
-## Referencias [#referencias]
-
-<Card title="Objetos" href="/docs/red/v1/modelo/objetos">
-  Identidad, ownership y ciclo de vida de `Objeto`.
-</Card>
-
-<Card title="Comunicación" href="/docs/red/v1/comunicacion">
-  RFC, estado y destinatarios.
-</Card>
-
-<Card title="Eco en GitHub" href="https://github.com/Nervelink/eco">
-  Código fuente de la implementación actual.
-</Card>
+Continúa con [Sincronizar una entidad](/docs/red/v1/guias/sincronizar-entidad) para modelar datos y autoridad.

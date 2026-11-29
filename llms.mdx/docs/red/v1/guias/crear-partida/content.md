@@ -4,7 +4,7 @@
 
 # Crear una partida [#crear-una-partida]
 
-Una partida en Eco puede entenderse como la combinación de una conexión de red, un canal y el estado de juego que vive dentro de ese canal.
+Una partida en Eco combina una conexión con el servidor, un canal y el estado de juego asociado a ese canal.
 
 ```text
 Conexión
@@ -22,208 +22,108 @@ Estado sincronizado
   <div className="fd-step">
     ## Conectar el cliente [#1-conectar-el-cliente]
 
-    El cliente necesita establecer primero una conexión con el servidor.
+    La fachada pública resuelve la dirección y el puerto y prepara los datos del jugador:
 
     ```csharp
-    ClienteJuego cliente = ...;
-    cliente.Connect(endpoint);
+    Eco.Conectar("127.0.0.1", 5127);
     ```
 
-    Antes de intentar entrar en la partida conviene esperar a que `isConnected` sea verdadero.
+    El resultado es asíncrono. Escucha `Eco.alConectar` para saber si el intento terminó correctamente.
   </div>
 
   <div className="fd-step">
     ## Crear o seleccionar el canal [#2-crear-o-seleccionar-el-canal]
 
-    El servidor es quien mantiene el estado del canal. El cliente solicita entrar mediante `JoinChannel`.
+    Cuando la conexión se haya establecido, el cliente solicita la unión al canal:
 
     ```csharp
-    cliente.JoinChannel(
-        channelID: 10,
-        levelName: "Arena",
-        persistent: false,
-        playerLimit: 4,
-        password: ""
+    Eco.UnirseACanal(
+        idCanal: 10,
+        nombreNivel: "Arena",
+        persistente: false,
+        salirDeActual: false
     );
     ```
 
-    La unión no es instantánea. Eco mantiene la solicitud como pendiente hasta recibir la respuesta del servidor.
-
-    <Callout title="El canal es el ámbito de la partida" type="info">
-      Los jugadores, objetos dinámicos y estado asociado a la partida deben entenderse dentro del contexto del canal. La conexión puede permanecer activa mientras el cliente cambia de un canal a otro o participa en varios simultáneamente.
-    </Callout>
+    `salirDeActual: false` permite mantener la pertenencia a los canales anteriores. En la sobrecarga que recibe un nombre de nivel, el valor predeterminado de `salirDeActual` es `true`; especifícalo expresamente cuando el juego sea multicanal.
   </div>
 
   <div className="fd-step">
-    ## Esperar la entrada al canal [#3-esperar-la-entrada-al-canal]
+    ## Esperar la unión [#3-esperar-la-unión]
 
-    No es recomendable empezar a crear lógica de partida inmediatamente después de llamar a `JoinChannel`. Primero debe completarse la unión y, cuando corresponda, la carga del nivel asociado.
+    La unión se completa de forma asíncrona. Puedes pasar un callback al método:
 
-    ```text
-    JoinChannel()
-         ↓
-    Solicitud pendiente
-         ↓
-    Respuesta del servidor
-         ↓
-    Canal activo
-         ↓
-    Nivel preparado
+    ```csharp
+    private void AlUnirse(int idCanal, bool exito, string error)
+    {
+        if (!exito)
+        {
+            Debug.LogError($"No se pudo entrar al canal: {error}");
+            return;
+        }
+
+        Debug.Log($"Canal {idCanal} preparado: {Eco.EstaEnCanal(idCanal)}");
+    }
     ```
 
-    Durante esta transición Eco protege el flujo de paquetes para evitar que operaciones pertenecientes a una escena anterior sean procesadas fuera de contexto.
+    La firma del callback es `RedEventos.AlUnirseACanal`. También puedes suscribirte al evento estático `Eco.alUnirseACanal`.
   </div>
 
   <div className="fd-step">
     ## Crear el estado de la partida [#4-crear-el-estado-de-la-partida]
 
-    Una vez dentro del canal se pueden crear los objetos dinámicos que representan el estado de la partida.
-
-    Por ejemplo:
-
-    ```text
-    Canal
-    ├── Jugadores
-    ├── Objetos de la partida
-    │   ├── Objetivo
-    │   ├── Unidad
-    │   └── Estado de partida
-    └── Datos persistentes
-    ```
-
-    Los objetos deben tener un propietario claro cuando su estado vaya a ser modificado por un cliente.
+    Una vez dentro del canal, crea los objetos dinámicos mediante las operaciones de creación remota (RCR) o los métodos de conveniencia de Eco. Cada entidad debe tener un `Objeto` válido y los componentes que implementan su comportamiento.
   </div>
 
   <div className="fd-step">
     ## Sincronizar el estado inicial [#5-sincronizar-el-estado-inicial]
 
-    El estado que necesitan los demás jugadores debe modelarse como datos de red, no como una sucesión de acciones.
+    Modela como datos los valores que los participantes necesitan consultar durante la partida:
 
     ```csharp
     objeto.Set("fase", "Preparacion");
     objeto.Set("tiempo", 30);
     ```
 
-    Si el estado debe actualizarse de forma continua puede utilizarse un sistema de sincronización apropiado. Para prototipos sencillos, `AutoSincronizar` puede servir como punto de partida.
+    Si el estado debe estar disponible para jugadores que entren más tarde, elige la modalidad persistente apropiada.
   </div>
 
   <div className="fd-step">
     ## Enviar acciones de juego [#6-enviar-acciones-de-juego]
 
-    Las acciones puntuales de la partida deben utilizar el sistema de comunicación correspondiente.
+    Distingue las acciones de los datos:
 
     ```text
-    Estado
-      → Set / sincronización
-
-    Acción
-      → RFC
+    Estado → Set / sincronización
+    Acción → RMR
     ```
 
-    Por ejemplo, cambiar la vida actual de una unidad representa un cambio de estado, mientras que solicitar que una unidad ejecute una habilidad representa una acción.
+    Cambiar la vida actual de una unidad representa un cambio de estado; solicitar que ejecute una habilidad representa una acción.
   </div>
 
   <div className="fd-step">
-    ## Un segundo jugador entra [#7-un-segundo-jugador-entra]
+    ## Finalizar la partida [#7-finalizar-la-partida]
 
-    La partida debe poder reconstruirse desde el estado del canal y de sus objetos.
+    Salir de un canal conserva la conexión y la pertenencia a otros canales. Desconectar finaliza la sesión completa.
 
-    ```text
-    Jugador A
-       │
-       └── crea estado
-                ↓
-             Canal
-                ↓
-    Jugador B entra
-                ↓
-      estado inicial sincronizado
+    ```csharp
+    Eco.SalirDeCanal(10); // Abandonar sólo el canal 10.
+    Eco.Desconectar();    // Finalizar la conexión.
     ```
-
-    Dependiendo de cómo se configure el objeto o componente, el estado puede conservarse en servidor o ser enviado explícitamente al nuevo participante.
-  </div>
-
-  <div className="fd-step">
-    ## Finalizar la partida [#8-finalizar-la-partida]
-
-    Al terminar una partida pueden utilizarse distintos niveles de limpieza:
-
-    ```text
-    Salir del canal
-         ↓
-    conservar conexión
-
-    Desconectar
-         ↓
-    finalizar sesión completa
-
-    Eliminar canal
-         ↓
-    eliminar el ámbito de partida
-    ```
-
-    La elección depende de si el cliente debe continuar conectado a otros canales o sesiones.
   </div>
 </div>
 
-## Flujo completo [#flujo-completo]
-
-```text
-Cliente conecta
-      ↓
-Servidor acepta
-      ↓
-JoinChannel
-      ↓
-Canal activo
-      ↓
-Carga de nivel
-      ↓
-Creación de objetos
-      ↓
-Sincronización del estado inicial
-      ↓
-Juego
-      ├── acciones → RFC
-      └── estado   → sincronización
-      ↓
-Fin de partida
-      ↓
-LeaveChannel / DeleteChannel
-```
-
 ## Errores habituales [#errores-habituales]
 
-### Crear objetos antes de completar la unión [#crear-objetos-antes-de-completar-la-unión]
+* Crear objetos antes de que la unión al canal haya terminado.
+* Confundir una conexión establecida con una partida lista.
+* No fijar explícitamente `salirDeActual` cuando se trabaja con varios canales.
+* Utilizar RMR para representar todo el estado.
+* Permitir que múltiples clientes modifiquen datos críticos sin una autoridad clara.
 
-Puede producir objetos locales que todavía no están correctamente registrados en el contexto de red de la partida.
+## Referencias [#referencias]
 
-### Utilizar RFC para representar todo el estado [#utilizar-rfc-para-representar-todo-el-estado]
-
-Las RFC son adecuadas para acciones. El estado debe modelarse como estado para que un jugador que entre posteriormente pueda obtener los valores actuales.
-
-### Confundir desconexión con salida del canal [#confundir-desconexión-con-salida-del-canal]
-
-Salir de un canal no obliga a desconectar al cliente. Eco permite mantener la conexión y continuar en otros canales.
-
-### No definir la autoridad [#no-definir-la-autoridad]
-
-Si varios clientes pueden modificar el mismo dato sin una autoridad clara, el estado puede entrar en conflicto. Define el propietario antes de diseñar la sincronización.
-
-## Véase también [#véase-también]
-
-<Card title="Canales" href="/docs/red/v1/modelo/canales">
-  Ciclo de vida y gestión de los canales.
-</Card>
-
-<Card title="Objetos" href="/docs/red/v1/modelo/objetos">
-  Identidad, propiedad y ciclo de vida de los objetos de red.
-</Card>
-
-<Card title="Sincronización" href="/docs/red/v1/comunicacion/sincronizacion">
-  Cómo mantener el estado coherente entre participantes.
-</Card>
-
-<Card title="Comunicación" href="/docs/red/v1/comunicacion">
-  RFC, destinatarios y comunicación de alto nivel.
-</Card>
+* [Primer cliente](/docs/red/v1/guias/primer-cliente)
+* [Canales](/docs/red/v1/modelo/canales)
+* [Objetos](/docs/red/v1/modelo/objetos)
+* [Sincronización](/docs/red/v1/comunicacion/sincronizacion)

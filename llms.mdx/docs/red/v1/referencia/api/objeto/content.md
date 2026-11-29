@@ -14,19 +14,17 @@ ulong uid = objeto.uid;
 int canal = objeto.channelID;
 ```
 
-`id` pertenece al contexto del canal. `uid` combina la identidad necesaria para resolver el objeto entre contextos de red.
-
-| Miembro             | Uso                                         |
-| ------------------- | ------------------------------------------- |
-| `id`                | Identificador del objeto dentro del canal   |
-| `uid`               | Identificador global de red                 |
-| `channelID`         | Canal actual                                |
-| `hasBeenRegistered` | Registro completado                         |
-| `hasBeenDestroyed`  | Destrucción procesada                       |
-| `isMine`            | El propietario es el jugador local          |
-| `ownerID`           | ID del propietario                          |
-| `owner`             | `Jugador` propietario                       |
-| `PuedeEnviar`       | El objeto puede realizar operaciones de red |
+| Miembro             | Uso                                                              |
+| ------------------- | ---------------------------------------------------------------- |
+| `id`                | Identificador del objeto dentro del canal.                       |
+| `uid`               | Identidad combinada de canal e ID.                               |
+| `channelID`         | Canal al que pertenece la entidad.                               |
+| `hasBeenRegistered` | Indica que completó el registro local.                           |
+| `hasBeenDestroyed`  | Indica que la destrucción está en curso o se procesó.            |
+| `isMine`            | El propietario coincide con el jugador local.                    |
+| `ownerID`           | ID del propietario resuelto.                                     |
+| `owner`             | Referencia al jugador propietario.                               |
+| `PuedeEnviar`       | El objeto puede realizar operaciones de red en el estado actual. |
 
 ## Estado y datos [#estado-y-datos]
 
@@ -36,7 +34,7 @@ int vida = objeto.Get<int>("vida", 100);
 Nodo nodo = objeto.Get("vida");
 ```
 
-El patrón es clave/valor sobre `Nodo`. `Set` actualiza localmente y genera la sincronización cuando la autoridad y el estado de conexión permiten transmitirla.
+`Set` actualiza localmente y solicita sincronización cuando se cumple el contrato del objeto y de su propietario.
 
 ## Autoridad [#autoridad]
 
@@ -47,97 +45,82 @@ if (objeto.isMine)
 }
 ```
 
-Cuando el emisor no es propietario, el cambio puede requerir una solicitud al propietario. No utilices `isMine` como sistema de seguridad: las reglas críticas deben validarse en el lado con autoridad.
+Cuando el emisor no es el propietario, un cambio puede requerir una solicitud al propietario. No utilices `isMine` como sistema de seguridad completo: las reglas críticas deben validarse en el lado autoritativo.
 
 ## PuedeEnviar [#puedeenviar]
 
 ```csharp
 if (objeto.PuedeEnviar)
 {
-    objeto.Send("Actualizar", Objetivo.Otros, valor);
+    objeto.Enviar("Actualizar", Objetivo.Otros, valor);
 }
 ```
 
-Esta propiedad evita enviar cuando el objeto todavía no está registrado, está destruido, no pertenece a un canal válido o atraviesa una transición en la que el protocolo no admite todavía la operación.
+La propiedad evita enviar cuando el objeto todavía no está registrado, está destruido, no pertenece a un canal válido o atraviesa una transición en la que el protocolo no admite todavía la operación. Cuando no hay conexión, devuelve `true`; no debe interpretarse como confirmación de entrega a un servidor remoto.
 
-## RFC [#rfc]
+## RMR [#rmr]
 
-Los métodos remotos se declaran en `Componente` y se ejecutan dentro del contexto del `Objeto`:
+Los métodos remotos se declaran en componentes asociados al objeto:
 
 ```csharp
-public class Unidad : Componente
+using Nvl;
+using Nvl.Red;
+
+public sealed class Unidad : Componente
 {
     [RMR]
-    void RecibirDaño(int cantidad)
+    private void RecibirDaño(int cantidad)
     {
-        // validar y aplicar
+        // Validar y aplicar.
     }
 }
 ```
 
-El objeto proporciona identidad y destinatario; el componente proporciona el método remoto.
-
-## Instanciación y destrucción [#instanciación-y-destrucción]
-
-Desde la fachada:
+El envío se realiza con `Objeto.Enviar`:
 
 ```csharp
-Eco.Instanciar(canal, rcrID, nombreRcr, prefab, persistente, parametros);
+objeto.Enviar(nameof(RecibirDaño), Objetivo.Otros, 25);
 ```
 
-Desde un componente:
+No existe un método público `Send` en `Objeto`. Consulta [RMR](/docs/red/v1/comunicacion/rmr) para los objetivos y las sobrecargas disponibles.
+
+## Enviar al propietario [#enviar-al-propietario]
+
+`Enviar` ofrece sobrecargas para un `Jugador` o para un ID de jugador:
 
 ```csharp
-Instantiate("CrearUnidad", "Units/Soldier", false, posicion);
-DestroySelf();
+objeto.Enviar(nameof(SolicitarValidacion), objeto.ownerID, valor);
 ```
 
-Las operaciones de destrucción deben respetar la autoridad correspondiente.
+No existe un `Objetivo.Propietario`; el propietario es un destinatario individual.
 
-## Ownership [#ownership]
+## Destrucción [#destrucción]
 
-El propietario puede cambiarse únicamente bajo las reglas de Eco para objetos dinámicos y jugadores del mismo canal. No edites directamente `ownerID` para simular una transferencia sin ejecutar el flujo de ownership correspondiente.
+```csharp
+objeto.DestroySelf();
+objeto.DestroySelf(2f);
+```
 
-## Transferencia de canal [#transferencia-de-canal]
+La destrucción de red coordina la eliminación con el servidor y los demás participantes. No sustituyas esta operación por `Destroy(gameObject)` en objetos registrados.
 
-La transferencia entre canales cambia el contexto del objeto y puede producir un nuevo `id`. `onTransfer` permite actualizar referencias locales:
+## Transferencia de propiedad [#transferencia-de-propiedad]
+
+La propiedad de objetos dinámicos puede actualizarse con `owner` u `ownerID`. La implementación impide transferir objetos estáticos y valida que el jugador destino pertenezca al canal del objeto.
+
+## Transferencia entre canales [#transferencia-entre-canales]
+
+La transferencia entre canales puede cambiar el ID local de la entidad. `onTransfer` expone el callback con el nuevo canal y el nuevo ID:
 
 ```csharp
 objeto.onTransfer += (nuevoCanal, nuevoID) =>
 {
-    // Invalidar referencias basadas en el ID anterior.
+    // Invalidar referencias basadas en la identidad anterior.
 };
 ```
 
-## Persistencia [#persistencia]
+## Código fuente [#código-fuente]
 
-Un objeto persistente y un objeto estático de escena no son equivalentes. Los objetos persistentes del servidor se reconstruyen a partir del estado guardado del canal y de las operaciones necesarias para restaurarlos.
-
-## Eventos [#eventos]
-
-Entre los eventos relevantes están la destrucción y transferencia. Suscríbelos para sincronizar sistemas locales que dependen del ciclo de vida del objeto.
-
-## Búsqueda [#búsqueda]
-
-Cuando el código debe resolver una entidad recibida por protocolo, utiliza el identificador y el canal con los mecanismos de búsqueda de Eco en lugar de mantener referencias globales a `GameObject`.
-
-<Callout title="No guardes GameObject como identidad de red" type="warn">
-  Una referencia de Unity no sustituye a `id`, `uid` y `channelID`. Durante carga de escenas, creación, transferencia y destrucción, el `GameObject` puede cambiar mientras la identidad de red sigue un ciclo controlado por Eco.
-</Callout>
-
-## Equivalencia TNet [#equivalencia-tnet]
-
-| Eco          | TNet                                    |
-| ------------ | --------------------------------------- |
-| `Objeto`     | `TNObject`                              |
-| `Componente` | `TNBehaviour`                           |
-| `uid`        | `fullID` / `uid` según versión upstream |
-| `ownerID`    | `ownerID`                               |
-
-<Card title="Objeto.cs" href="https://github.com/Nervelink/eco/blob/main/src/Assets/Pandora/Logica/Nucleo/Core/Red/Cliente/Objeto.cs">
-  Implementación actual.
-</Card>
-
-<Card title="Objetos" href="/docs/red/v1/modelo/objetos">
-  Modelo conceptual y ciclo de vida.
-</Card>
+* [Objeto.cs](https://github.com/Nervelink/eco/blob/main/src/Assets/NerveLink/Red/Cliente/Objeto.cs)
+* [Componente.cs](https://github.com/Nervelink/eco/blob/main/src/Assets/NerveLink/Red/Cliente/Componente.cs)
+* [Objetivo.cs](https://github.com/Nervelink/eco/blob/main/src/Assets/NerveLink/Red/Comun/Objetivo.cs)
+* [FuncionCacheada.cs](https://github.com/Nervelink/eco/blob/main/src/Assets/NerveLink/Red/Comun/FuncionCacheada.cs)

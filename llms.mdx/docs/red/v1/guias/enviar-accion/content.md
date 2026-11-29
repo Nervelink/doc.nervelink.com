@@ -4,224 +4,115 @@
 
 # Enviar una acción [#enviar-una-acción]
 
-Una **RFC** (*Remote Function Call*) se utiliza cuando la intención es ejecutar comportamiento en otro extremo de la red. Es especialmente adecuada para acciones puntuales: atacar, recoger un objeto, reproducir un efecto, solicitar una operación o notificar un evento.
-
-<Callout title="Estado frente a acción" type="info">
-  Una RFC comunica que algo debe ocurrir. La sincronización comunica cuál es el estado actual. Si necesitas mantener `vida = 75`, sincroniza el dato; si necesitas ejecutar `RecibirDaño(25)`, una RFC representa mejor la intención.
-</Callout>
+Una llamada remota utiliza un método marcado con `[RMR]` dentro de la jerarquía del `Objeto`. El emisor llama a `Objeto.Enviar` y selecciona un objetivo o un jugador concreto.
 
 <div className="fd-steps">
   <div className="fd-step">
-    ## Crear el comportamiento remoto [#1-crear-el-comportamiento-remoto]
-
-    El comportamiento de red vive normalmente en un `Componente` asociado a un `Objeto`.
+    ## Declarar el receptor remoto [#1-declarar-el-receptor-remoto]
 
     ```csharp
-    public class Unidad : Componente
+    using Nvl;
+    using Nvl.Red;
+    using UnityEngine;
+
+    public sealed class Unidad : Componente
     {
-        public void Atacar()
+        public void SolicitarAtaque(int daño)
         {
-            ero.Send("Atacar", Objetivo.Otros);
+            if (ero == null || !Eco.EstaConectado || !ero.PuedeEnviar) return;
+
+            ero.Enviar(nameof(Atacar), Objetivo.Otros, daño);
+        }
+
+        [RMR]
+        private void Atacar(int daño)
+        {
+            Debug.Log($"Se recibió la orden de ataque con daño {daño}.");
         }
     }
     ```
 
-    `Componente` proporciona acceso al `Objeto` mediante `ero`, por lo que el código de gameplay no necesita construir manualmente el `Paquete`.
+    El método receptor puede ser privado. Eco lo registra porque está marcado con `[RMR]`.
   </div>
 
   <div className="fd-step">
-    ## Enviar la acción [#2-enviar-la-acción]
+    ## Elegir quién recibe la llamada [#2-elegir-quién-recibe-la-llamada]
 
-    El envío se realiza con `Send`, indicando el nombre de la función y el objetivo de la comunicación.
+    La enumeración `Objetivo` ofrece estos valores:
+
+    | Objetivo           | Comportamiento                                                              |
+    | ------------------ | --------------------------------------------------------------------------- |
+    | `Todos`            | Jugadores actuales del canal, incluido el emisor.                           |
+    | `TodosPersistente` | Jugadores actuales y conservación para futuros participantes.               |
+    | `Otros`            | Jugadores actuales, excepto el emisor.                                      |
+    | `OtrosPersistente` | Otros jugadores y conservación para futuros participantes.                  |
+    | `Host`             | Anfitrión del canal; está obsoleto para la mayoría de los casos modernos.   |
+    | `Difusion`         | Difusión con filtro anti-spam interno.                                      |
+    | `Admin`            | Administradores del servidor.                                               |
+    | `SoloPersistente`  | Guarda el mensaje sin enviarlo inmediatamente a los participantes actuales. |
+
+    Ejemplo:
 
     ```csharp
-    ero.Send("Atacar", Objetivo.Otros);
+    ero.Enviar(nameof(ActualizarAnimacion), Objetivo.Otros, estado);
     ```
+  </div>
 
-    Cuando la acción necesita argumentos, estos forman parte de la llamada:
+  <div className="fd-step">
+    ## Enviar al propietario del objeto [#3-enviar-al-propietario-del-objeto]
+
+    No existe un valor `Objetivo.Propietario`. Para dirigir una RMR al propietario actual, utiliza el identificador de jugador que expone `ero.ownerID`:
 
     ```csharp
-    ero.Send("RecibirDaño", Objetivo.Otros, 25);
+    ero.Enviar(nameof(SolicitarValidacion), ero.ownerID, daño);
     ```
 
-    La serialización de esos argumentos termina formando parte del `Buffer` asociado al paquete de protocolo.
+    La sobrecarga `Enviar(string rfcName, int playerID, params object[] objs)` envía la llamada al jugador indicado. El método receptor sigue necesitando `[RMR]`.
+
+    Si el propietario es el propio jugador local, ejecuta la lógica localmente en lugar de enviarte una solicitud remota a ti mismo.
   </div>
 
   <div className="fd-step">
-    ## Elegir destinatarios [#3-elegir-destinatarios]
+    ## Autoridad [#4-autoridad]
 
-    El objetivo determina quién debe recibir la operación. No debe asumirse que una RFC siempre significa «todos».
-
-    La elección debe responder a la semántica de la acción:
-
-    | Necesidad                                 | Destinatario habitual                 |
-    | ----------------------------------------- | ------------------------------------- |
-    | Ejecutar en otros participantes del canal | `Objetivo.Otros`                      |
-    | Ejecutar también localmente               | Objetivo que incluya al emisor        |
-    | Enviar al propietario                     | Objetivo dirigido al propietario      |
-    | Comunicación persistente                  | Mecanismo persistente correspondiente |
-
-    El conjunto exacto de objetivos disponibles debe consultarse en la API de Eco, ya que los nombres y combinaciones forman parte de su implementación actual.
-  </div>
-
-  <div className="fd-step">
-    ## No mezclar acción y estado [#4-no-mezclar-acción-y-estado]
-
-    Un error habitual es utilizar RFC para representar continuamente un valor que realmente es estado.
-
-    Evita un flujo como:
-
-    ```text
-    CambiarVida(100)
-    CambiarVida(99)
-    CambiarVida(98)
-    CambiarVida(97)
-    ...
-    ```
-
-    cuando el verdadero modelo es:
-
-    ```text
-    Objeto
-    └── vida = 97
-    ```
-
-    En ese caso, `Set` y la sincronización de estado son más apropiados.
-
-    Por el contrario, una acción como:
-
-    ```text
-    Atacar()
-    AbrirPuerta()
-    RecogerObjeto()
-    ```
-
-    representa un evento que debe ejecutarse y no necesariamente mantenerse como estado actual.
-  </div>
-
-  <div className="fd-step">
-    ## Autoridad [#5-autoridad]
-
-    Enviar una RFC no elimina la necesidad de definir autoridad.
-
-    Por ejemplo, si un cliente solicita:
+    Una RMR transporta una solicitud o acción; no hace confiables sus parámetros. Si el método debe ejecutarse sólo en el propietario, compruébalo dentro del receptor:
 
     ```csharp
-    ero.Send("RecibirDaño", Objetivo.Propietario, 25);
+    [RMR]
+    private void SolicitarValidacion(int daño)
+    {
+        if (ero == null || !ero.isMine) return;
+
+        // Validar reglas de juego antes de cambiar el estado.
+    }
     ```
 
-    la arquitectura debe determinar quién puede realizar la acción y quién conserva la verdad del estado resultante.
-
-    Una arquitectura habitual es:
-
-    ```text
-    Cliente atacante
-          │
-          │ Solicitud
-          ▼
-    Servidor / propietario
-          │
-          │ valida y aplica
-          ▼
-    Estado actualizado
-          │
-          └── sincronización a participantes
-    ```
-
-    La RFC transporta la intención. La autoridad determina si la intención debe modificar el estado.
+    Para un juego con servidor autoritativo, la validación real de reglas críticas debe realizarse en el lado servidor. `isMine` describe la propiedad del objeto en el cliente actual; no es una frontera de seguridad por sí sola.
   </div>
 
   <div className="fd-step">
-    ## Acciones y múltiples canales [#6-acciones-y-múltiples-canales]
+    ## Acción frente a estado [#5-acción-frente-a-estado]
 
-    Una RFC está asociada al contexto del objeto y, por extensión, a su canal.
+    | Necesidad                              | Mecanismo                                         |
+    | -------------------------------------- | ------------------------------------------------- |
+    | Ejecutar un ataque, sonido o habilidad | RMR                                               |
+    | Mantener la vida actual                | `Set` / sincronización                            |
+    | Entregar estado a jugadores futuros    | Estado persistente                                |
+    | Enviar a un único participante         | Sobrecarga de `Enviar` con `Jugador` o `playerID` |
 
-    ```text
-    Canal 10
-    └── Objeto 100
-         └── Atacar()
-
-    Canal 20
-    └── Objeto 100
-         └── Atacar()
-    ```
-
-    Que dos objetos tengan el mismo identificador numérico no significa que una RFC enviada en un canal deba ejecutarse en el otro.
-
-    Antes de enviar una acción, asegúrate de que el objeto pertenece al canal correcto y que el cliente está correctamente integrado en ese canal.
+    No conviertas una secuencia de cambios de estado en muchas llamadas remotas si el modelo de sincronización de datos resuelve el problema.
   </div>
 
   <div className="fd-step">
-    ## Persistencia [#7-persistencia]
+    ## Múltiples canales [#6-múltiples-canales]
 
-    Eco también contempla RFC persistentes. En ese caso, la llamada no debe interpretarse simplemente como un mensaje efímero: puede formar parte del estado almacenado del canal u objeto y utilizarse posteriormente para reconstruir el estado de participantes que entren más tarde.
-
-    Utiliza una RFC persistente cuando el hecho de haber ejecutado o registrado la operación forme parte del estado que debe conservarse.
-
-    No utilices persistencia sólo porque necesites fiabilidad inmediata; son conceptos distintos.
-  </div>
-
-  <div className="fd-step">
-    ## Cuándo usar cada mecanismo [#8-cuándo-usar-cada-mecanismo]
-
-    ```text
-    ¿Estoy comunicando una acción?
-            │
-           sí
-            ↓
-           RFC
-
-    ¿Estoy comunicando el estado actual de un dato?
-            │
-           sí
-            ↓
-       Set / sincronización
-
-    ¿Necesito conservarlo para futuros participantes?
-            │
-           sí
-            ↓
-    Estado persistente / RFC persistente
-    ```
-
-    | Problema                              | Mecanismo                                             |
-    | ------------------------------------- | ----------------------------------------------------- |
-    | Ataque puntual                        | RFC                                                   |
-    | Abrir una puerta                      | RFC                                                   |
-    | Cambiar vida                          | Estado / sincronización                               |
-    | Transformación de una unidad          | Estado / sincronización                               |
-    | Evento que debe quedar registrado     | RFC persistente o estado persistente, según semántica |
-    | Datos iniciales para un nuevo jugador | Estado sincronizado / persistente                     |
+    La llamada se emite en el contexto del `Objeto`, que tiene un `channelID`. La conexión puede participar en varios canales; no infieras un canal único para todos los objetos ni uses un canal global como sustituto del contexto de cada entidad.
   </div>
 </div>
 
-## Referencia a TNet [#referencia-a-tnet]
-
-Eco mantiene el concepto de RFC heredado de TNet, pero la API que debe utilizarse es la de `eco`.
-
-| TNet          | Eco          |
-| ------------- | ------------ |
-| `TNBehaviour` | `Componente` |
-| `TNObject`    | `Objeto`     |
-| `Send` / RFC  | `Send` / RFC |
-| `Target`      | `Objetivo`   |
-
-TNet puede servir para localizar el origen conceptual del sistema, pero la implementación normativa es `Nervelink/eco`.
-
 ## Referencias [#referencias]
 
-<Card title="Comunicación" href="/docs/red/v1/comunicacion">
-  Explicación conceptual de RFC, destinatarios y estado.
-</Card>
-
-<Card title="Sincronización" href="/docs/red/v1/comunicacion/sincronizacion">
-  Cómo mantener datos coherentes entre participantes.
-</Card>
-
-<Card title="Eco en GitHub" href="https://github.com/Nervelink/eco">
-  Código fuente de la implementación actual.
-</Card>
-
-<Card title="TNet" href="https://github.com/tasharen/tnet">
-  Repositorio upstream de referencia.
-</Card>
+* [RMR](/docs/red/v1/comunicacion/rmr)
+* [Destinatarios](/docs/red/v1/comunicacion/destinatarios)
+* [Sincronización](/docs/red/v1/comunicacion/sincronizacion)
+* [Objeto](/docs/red/v1/referencia/api/objeto)
