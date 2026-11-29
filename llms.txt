@@ -157,14 +157,33 @@
   - nvs
 
     - **Introducción**
-    - [Inicio Rápido](/docs/nvs/v1): Punto de entrada de la documentación de nvs.
-    - [Requisitos](/docs/nvs/v1/requisitos): Requisitos, dependencias y limitaciones de nvs.
-    - [Preguntas frecuentes](/docs/nvs/v1/preguntas-frecuentes): Preguntas frecuentes sobre nvs.
+    - [Inicio rápido](/docs/nvs/v1): Entrada a NERvSDK, sus módulos principales y los recorridos recomendados.
+    - [Requisitos y dependencias](/docs/nvs/v1/requisitos): Versiones del proyecto Unity, paquetes instalados y límites de compatibilidad observados.
+    - [Preguntas frecuentes](/docs/nvs/v1/preguntas-frecuentes): Respuestas sobre instalación, sistemas, pooling y herramientas de NERvSDK.
 
     - **Contenido**
-    - [Fundamentos](/docs/nvs/v1/fundamentos): Conceptos fundamentales de nvs.
-    - [Guías](/docs/nvs/v1/guias): Flujos de trabajo de nvs.
-    - [Referencia](/docs/nvs/v1/referencia): Referencia técnica y API de nvs.
+    - Fundamentos
+      - [Arquitectura y módulos](/docs/nvs/v1/fundamentos/arquitectura): Estructura del SDK y responsabilidades observadas en el código.
+      - [Cardinal y ciclo de vida](/docs/nvs/v1/fundamentos/sistemas): Cómo se descubren, ordenan, crean, inician y apagan los sistemas.
+      - [Identidad global](/docs/nvs/v1/fundamentos/identidad): Diferencias entre ID, UUID y la detección de duplicados en el Editor.
+      - [Pooling con Vesta](/docs/nvs/v1/fundamentos/pooling): Modelo de reutilización, callbacks ICache y gestión de instancias.
+      - [Registro y sesiones](/docs/nvs/v1/fundamentos/registro): Canales de Log, niveles de severidad y persistencia de sesiones.
+      - [Datos y tiradas](/docs/nvs/v1/fundamentos/dados): Representación de fórmulas XdY+Z y reglas avanzadas de DadosDnD.
+      - [Sistema de producción](/docs/nvs/v1/fundamentos/produccion): Perfiles, validación, compilación, versionado e integración opcional con Steam.
+    - Guías
+      - [Instalación e integración](/docs/nvs/v1/guias/instalacion): Formas documentadas de obtener NERvSDK y comprobaciones iniciales.
+      - [Crear un sistema](/docs/nvs/v1/guias/crear-sistema): Implementa ISistema y registra el componente mediante SistemaAttribute.
+      - [Usar Vesta](/docs/nvs/v1/guias/usar-vesta): Obtener, configurar y liberar instancias reutilizables.
+      - [Usar Log](/docs/nvs/v1/guias/usar-log): Configura canales y emite mensajes con distintos niveles de severidad.
+      - [Realizar tiradas](/docs/nvs/v1/guias/usar-dados): Analiza fórmulas de dados y aplica reglas avanzadas.
+      - [Generar una build](/docs/nvs/v1/guias/produccion): Valida un perfil de Produccion y ejecuta una compilación local.
+    - Referencia
+      - [Sistemas](/docs/nvs/v1/referencia/sistemas): Contratos y tipos públicos del gestor de sistemas.
+      - [IDGlobal](/docs/nvs/v1/referencia/identidad): API de identidad persistente para componentes Unity.
+      - [Vesta e ICache](/docs/nvs/v1/referencia/vesta): API pública del sistema de pooling.
+      - [Log y SesionLog](/docs/nvs/v1/referencia/log): Métodos de registro, canales, severidades y almacenamiento de sesiones.
+      - [Dados](/docs/nvs/v1/referencia/dados): Tipos y firmas de la API de tiradas.
+      - [Produccion](/docs/nvs/v1/referencia/produccion): Tipos y APIs principales del sistema de compilación y publicación.
 - Personaje
   - Personaje
 

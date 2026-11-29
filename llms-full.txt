@@ -56,64 +56,6 @@ Esta página será la entrada de la referencia técnica de `Cid`: tipos, API, pr
 Esta página establecerá los requisitos, dependencias, versiones compatibles y limitaciones conocidas de `Cid`.
 
 
-# Fundamentos (/docs/dev/v1/fundamentos)
-
-
-
-Esta página será el punto de partida para explicar la arquitectura y los conceptos principales de `Dev`.
-
-
-# Guías (/docs/dev/v1/guias)
-
-
-
-Esta página reunirá los workflows y procedimientos recomendados para trabajar con `Dev`.
-
-
-# Inicio Rápido (/docs/dev/v1)
-
-
-
-<Callout title="Documentación en preparación" type="info">
-  Esta sección define la estructura base de `Dev`. El contenido específico se añadirá dentro de `Contenido`.
-</Callout>
-
-<Cards>
-  <Card title="Fundamentos" href="/docs/dev/v1/fundamentos">
-    Conceptos y arquitectura de Dev.
-  </Card>
-
-  <Card title="Guías" href="/docs/dev/v1/guias">
-    Workflows prácticos.
-  </Card>
-
-  <Card title="Referencia" href="/docs/dev/v1/referencia">
-    API y detalles técnicos.
-  </Card>
-</Cards>
-
-
-# Preguntas frecuentes (/docs/dev/v1/preguntas-frecuentes)
-
-
-
-Esta página reunirá las dudas habituales sobre instalación, arquitectura, uso y limitaciones de `Dev`.
-
-
-# Referencia (/docs/dev/v1/referencia)
-
-
-
-Esta página será la entrada de la referencia técnica de `Dev`: tipos, API, propiedades y detalles de implementación.
-
-
-# Requisitos (/docs/dev/v1/requisitos)
-
-
-
-Esta página establecerá los requisitos, dependencias, versiones compatibles y limitaciones conocidas de `Dev`.
-
-
 # Fundamentos (/docs/dialogo/v1/fundamentos)
 
 
@@ -806,58 +748,282 @@ Las credenciales y permisos de acceso a repositorios privados corresponden a la 
 
 
 
-Esta página será el punto de partida para explicar la arquitectura y los conceptos principales de `nvs`.
+NERvSDK agrupa utilidades de runtime y herramientas de Editor. La carpeta de código propio es `src/Assets/NerveLink/Nvs/`; sus módulos no comparten todos el mismo ciclo de vida ni las mismas dependencias.
+
+<Cards>
+  <Card title="Arquitectura" href="/docs/nvs/v1/fundamentos/arquitectura">
+    Mapa de módulos y límites.
+  </Card>
+
+  <Card title="Cardinal y sistemas" href="/docs/nvs/v1/fundamentos/sistemas">
+    Descubrimiento, dependencias e inicialización.
+  </Card>
+
+  <Card title="Identidad global" href="/docs/nvs/v1/fundamentos/identidad">
+    IDGlobal, UUID y duplicación en Editor.
+  </Card>
+
+  <Card title="Pooling" href="/docs/nvs/v1/fundamentos/pooling">
+    Ciclo de vida de Vesta e ICache.
+  </Card>
+
+  <Card title="Registro" href="/docs/nvs/v1/fundamentos/registro">
+    Canales, severidad y archivos de sesión.
+  </Card>
+
+  <Card title="Datos y tiradas" href="/docs/nvs/v1/fundamentos/dados">
+    Fórmulas y reglas DnD.
+  </Card>
+
+  <Card title="Producción" href="/docs/nvs/v1/fundamentos/produccion">
+    Perfiles, builds, versionado y Steam.
+  </Card>
+</Cards>
 
 
 # Guías (/docs/nvs/v1/guias)
 
 
 
-Esta página reunirá los workflows y procedimientos recomendados para trabajar con `nvs`.
+<Cards>
+  <Card title="Instalación e integración" href="/docs/nvs/v1/guias/instalacion">
+    Obtén el SDK y comprueba el proyecto anfitrión.
+  </Card>
+
+  <Card title="Registrar un sistema" href="/docs/nvs/v1/guias/crear-sistema">
+    Crea un componente administrado por Cardinal.
+  </Card>
+
+  <Card title="Reutilizar objetos" href="/docs/nvs/v1/guias/usar-vesta">
+    Implementa ICache y usa los pools.
+  </Card>
+
+  <Card title="Registrar mensajes" href="/docs/nvs/v1/guias/usar-log">
+    Configura canales y severidad.
+  </Card>
+
+  <Card title="Realizar tiradas" href="/docs/nvs/v1/guias/usar-dados">
+    Procesa fórmulas y reglas DnD.
+  </Card>
+
+  <Card title="Generar una build" href="/docs/nvs/v1/guias/produccion">
+    Valida un perfil y genera una compilación.
+  </Card>
+</Cards>
+
+Las guías se limitan a los contratos observados en el código. Los procedimientos que dependen de assets, credenciales o servicios externos indican esos requisitos.
 
 
-# Inicio Rápido (/docs/nvs/v1)
+# Inicio rápido (/docs/nvs/v1)
 
 
 
-<Callout title="Documentación en preparación" type="info">
-  Esta sección define la estructura base de `nvs`. El contenido específico se añadirá dentro de `Contenido`.
+# NERvSDK [#nervsdk]
+
+NERvSDK (NVS) reúne bibliotecas y herramientas para proyectos Unity. El código propio se encuentra en `src/Assets/NerveLink/Nvs/` del [repositorio Nervelink/nvs](https://github.com/Nervelink/nvs) y utiliza principalmente el espacio de nombres `Nvl`.
+
+<Callout title="Proyecto y biblioteca" type="info">
+  El repositorio contiene un proyecto Unity completo, recursos y código de Editor. No todas las carpetas son una API runtime autónoma: algunas utilidades dependen de recursos, tipos o rutas de Pandora.
 </Callout>
+
+## Explora NVS [#explora-nvs]
 
 <Cards>
   <Card title="Fundamentos" href="/docs/nvs/v1/fundamentos">
-    Conceptos y arquitectura de nvs.
+    Arquitectura, módulos, ciclo de vida e identidad.
   </Card>
 
   <Card title="Guías" href="/docs/nvs/v1/guias">
-    Workflows prácticos.
+    Instalación, integración y flujos de trabajo.
   </Card>
 
   <Card title="Referencia" href="/docs/nvs/v1/referencia">
-    API y detalles técnicos.
+    Tipos, métodos, contratos y valores comprobados.
+  </Card>
+
+  <Card title="Requisitos" href="/docs/nvs/v1/requisitos">
+    Versión de Unity, paquetes y dependencias.
   </Card>
 </Cards>
+
+## Primer recorrido [#primer-recorrido]
+
+<div className="fd-steps">
+  <div className="fd-step">
+    ### Comprueba el entorno \[step] [#1-comprueba-el-entorno-step]
+
+    Revisa [Requisitos y dependencias](/docs/nvs/v1/requisitos). La versión del Editor y los paquetes se obtienen del proyecto incluido en el repositorio.
+  </div>
+
+  <div className="fd-step">
+    ### Incorpora el SDK \[step] [#2-incorpora-el-sdk-step]
+
+    El README del repositorio describe la descarga desde [GitHub Releases](https://github.com/Nervelink/nvs/releases), la administración desde [Nervhub](https://github.com/Nervelink/nvh) y la clonación para desarrollo. Sigue [Instalación e integración](/docs/nvs/v1/guias/instalacion).
+  </div>
+
+  <div className="fd-step">
+    ### Identifica el módulo \[step] [#3-identifica-el-módulo-step]
+
+    Empieza por [Arquitectura](/docs/nvs/v1/fundamentos/arquitectura) para distinguir los módulos runtime, las herramientas de Editor y las integraciones externas.
+  </div>
+
+  <div className="fd-step">
+    ### Consulta la API \[step] [#4-consulta-la-api-step]
+
+    La [referencia](/docs/nvs/v1/referencia) recoge contratos y APIs verificadas. No asumas que una clase descrita en comentarios está terminada o disponible en cualquier ensamblado.
+  </div>
+</div>
+
+## Módulos principales [#módulos-principales]
+
+| Módulo         | Función                                                       |
+| -------------- | ------------------------------------------------------------- |
+| Sistemas       | Cardinal, contratos de sistema e identidad global.            |
+| Vesta          | Pooling y reutilización de GameObjects.                       |
+| Log            | Canales, severidades y registro de sesiones.                  |
+| Dados          | Fórmulas y reglas de tiradas.                                 |
+| Produccion     | Perfiles, compilación, versionado y publicación con SteamCMD. |
+| IMGUI e Iconos | Controles y recursos de Editor.                               |
+| Lineas         | Herramientas de dibujo y renderizado.                         |
+
+## Fuente de verdad [#fuente-de-verdad]
+
+<Callout title="Documentación ligada a la implementación" type="info">
+  Esta sección describe el estado del repositorio [Nervelink/nvs](https://github.com/Nervelink/nvs). Si el código cambia, hay que revisar las páginas afectadas. Las limitaciones conocidas se indican expresamente; no se presentan propuestas como funcionalidades disponibles.
+</Callout>
 
 
 # Preguntas frecuentes (/docs/nvs/v1/preguntas-frecuentes)
 
 
 
-Esta página reunirá dudas habituales sobre instalación, arquitectura, uso y limitaciones de `nvs`.
+## ¿NERvSDK es un paquete Unity o un proyecto completo? [#nervsdk-es-un-paquete-unity-o-un-proyecto-completo]
+
+El repositorio contiene un proyecto Unity completo y sus fuentes. El README también indica que se puede obtener una versión instalable desde GitHub Releases o administrar el producto mediante Nervhub. Comprueba el contenido de cada distribución antes de asumir que incluye todos los recursos del repositorio.
+
+## ¿En qué espacio de nombres están las APIs? [#en-qué-espacio-de-nombres-están-las-apis]
+
+La mayor parte de los módulos propios utiliza `Nvl`. Algunas herramientas editoriales utilizan `Nvl.Interno` y Produccion utiliza `Nvl.Produccion`. Comprueba el namespace concreto de cada tipo.
+
+## ¿Cardinal encuentra sistemas en otros ensamblados? [#cardinal-encuentra-sistemas-en-otros-ensamblados]
+
+No en la implementación actual. El descubrimiento usa `Assembly.GetExecutingAssembly().GetTypes()`, por lo que inspecciona el ensamblado que contiene a Cardinal. No asumas que detecta tipos de ensamblados externos.
+
+## ¿Ordinal ya altera el comportamiento de otros sistemas? [#ordinal-ya-altera-el-comportamiento-de-otros-sistemas]
+
+No. La clase `Ordinal` está declarada, pero no contiene implementación funcional en el estado actual del repositorio.
+
+## ¿Puedo llamar a Vesta.LimpiarTodo mientras hay objetos prestados? [#puedo-llamar-a-vestalimpiartodo-mientras-hay-objetos-prestados]
+
+No es seguro. Devuelve primero las instancias prestadas. La limpieza de la pool no debe tratarse como una operación que recupera automáticamente los objetos activos que están fuera del contenedor.
+
+## ¿Vesta evita todas las asignaciones? [#vesta-evita-todas-las-asignaciones]
+
+No. La implementación obtiene arrays de componentes mediante `GetComponents<ICache>()` durante las transiciones de obtención y liberación. No se debe prometer ausencia total de GC.
+
+## ¿IDGlobal.ID es un UUID? [#idglobalid-es-un-uuid]
+
+No. `ID` y `UUID` son propiedades diferentes. `UUID` expone el GUID persistente; el campo privado que respalda `ID` no tiene asignación en el archivo actual.
+
+## ¿La ventana de Produccion publica automáticamente en Steam? [#la-ventana-de-produccion-publica-automáticamente-en-steam]
+
+La publicación es un paso explícito del flujo y requiere Steam habilitado, VDF, SteamCMD y credenciales. Ejecutar esa operación inicia sesión y envía una publicación real. No la utilices como prueba rutinaria.
+
+## ¿Dónde se guardan las credenciales de Steam? [#dónde-se-guardan-las-credenciales-de-steam]
+
+El código de la ventana busca `Credenciales.link` bajo la ruta interna configurada. El archivo contiene usuario y clave en JSON legible. No debe compartirse ni añadirse al repositorio.
+
+## ¿Dónde está la documentación editable? [#dónde-está-la-documentación-editable]
+
+En [Nervelink/doc.nerve-link](https://github.com/Nervelink/doc.nerve-link), dentro de `content/docs/nvs/v1/`. Este portal se genera desde ese repositorio fuente.
 
 
 # Referencia (/docs/nvs/v1/referencia)
 
 
 
-Esta página será la entrada de la referencia técnica de `nvs`: tipos, API, propiedades y detalles de implementación.
+<Cards>
+  <Card title="Sistemas" href="/docs/nvs/v1/referencia/sistemas">
+    Cardinal, ISistema y SistemaAttribute.
+  </Card>
+
+  <Card title="Identidad" href="/docs/nvs/v1/referencia/identidad">
+    IDGlobal, UUID y métodos disponibles.
+  </Card>
+
+  <Card title="Vesta" href="/docs/nvs/v1/referencia/vesta">
+    Pooling e ICache.
+  </Card>
+
+  <Card title="Log" href="/docs/nvs/v1/referencia/log">
+    Métodos, canales y severidades.
+  </Card>
+
+  <Card title="Dados" href="/docs/nvs/v1/referencia/dados">
+    FormulaDados, Dados y DadosDnD.
+  </Card>
+
+  <Card title="Producción" href="/docs/nvs/v1/referencia/produccion">
+    Perfiles, compilación y publicación.
+  </Card>
+</Cards>
+
+Esta referencia no sustituye los XML docs del código ni promete compatibilidad entre versiones. Las firmas y valores deben comprobarse en la revisión de NVS correspondiente.
 
 
-# Requisitos (/docs/nvs/v1/requisitos)
+# Requisitos y dependencias (/docs/nvs/v1/requisitos)
 
 
 
-Esta página establecerá los requisitos de `nvs`, sus dependencias, versiones compatibles y limitaciones conocidas.
+## Versión de Unity [#versión-de-unity]
+
+El proyecto incluido declara **Unity 7.0.0 Alpha 20** en `src/ProjectSettings/ProjectVersion.txt`:
+
+```text
+m_EditorVersion: 7000.0.0a20
+```
+
+El README del repositorio muestra una insignia `Unity 7.0+`, pero la versión verificable del proyecto es la anterior. No interpretes la insignia como una matriz de compatibilidad probada.
+
+<Callout title="Versión Alpha" type="warn">
+  El proyecto referencia una versión Alpha de Unity. Antes de integrar NVS en otro proyecto, comprueba la disponibilidad de esa versión y valida el SDK en la versión concreta que utilizarás.
+</Callout>
+
+## Paquetes declarados [#paquetes-declarados]
+
+El archivo `src/Packages/manifest.json` contiene, entre otros, estos paquetes:
+
+| Paquete                   | Versión declarada |
+| ------------------------- | ----------------: |
+| Universal Render Pipeline |            17.7.0 |
+| Unity UI (uGUI)           |             7.0.0 |
+| Project Auditor           |             3.2.0 |
+| Project Auditor Rules     |             3.2.0 |
+| Rider Editor              |             3.1.0 |
+
+El mismo manifiesto declara módulos integrados de Unity en versión `1.0.0`. La lista completa y vigente está en el [manifest del proyecto](https://github.com/Nervelink/nvs/blob/master/src/Packages/manifest.json).
+
+## Dependencias de código y recursos [#dependencias-de-código-y-recursos]
+
+No todos los módulos son independientes:
+
+* `Vesta` utiliza `UnityEngine.Pool.ObjectPool<GameObject>`.
+* `Lineas` incluye integración específica para URP y HDRP.
+* `IMGUI` e `Iconos` contienen referencias a recursos y espacios de nombres de Pandora.
+* `Produccion` utiliza APIs de Editor, BuildPipeline y, para publicar, SteamCMD.
+* Algunas herramientas de Editor se apoyan en assets que deben existir en el proyecto anfitrión.
+
+La presencia de una carpeta o script no garantiza que sus recursos externos estén incluidos en un paquete concreto.
+
+## Plataformas [#plataformas]
+
+La enumeración actual `ConfiguracionBuild.PlataformaBuild` sólo contiene `Windows64`. No se debe inferir soporte de compilación para otras plataformas a partir de las capacidades generales de Unity.
+
+La publicación en Steam requiere configurar AppID, DepotID, rama, ruta de SteamCMD y credenciales locales.
+
+## Compatibilidad [#compatibilidad]
+
+La sección de seguridad heredada de README/SECURITY no constituye una matriz actual de compatibilidad de Unity. Comprueba siempre la versión del Editor, los paquetes y las dependencias externas del proyecto consumidor.
 
 
 # Fundamentos (/docs/personaje/v1/fundamentos)
@@ -1637,6 +1803,64 @@ Esta página establecerá los requisitos, dependencias, versiones compatibles y 
 Texto aquí.
 
 
+# Fundamentos (/docs/dev/v1/fundamentos)
+
+
+
+Esta página será el punto de partida para explicar la arquitectura y los conceptos principales de `Dev`.
+
+
+# Guías (/docs/dev/v1/guias)
+
+
+
+Esta página reunirá los workflows y procedimientos recomendados para trabajar con `Dev`.
+
+
+# Inicio Rápido (/docs/dev/v1)
+
+
+
+<Callout title="Documentación en preparación" type="info">
+  Esta sección define la estructura base de `Dev`. El contenido específico se añadirá dentro de `Contenido`.
+</Callout>
+
+<Cards>
+  <Card title="Fundamentos" href="/docs/dev/v1/fundamentos">
+    Conceptos y arquitectura de Dev.
+  </Card>
+
+  <Card title="Guías" href="/docs/dev/v1/guias">
+    Workflows prácticos.
+  </Card>
+
+  <Card title="Referencia" href="/docs/dev/v1/referencia">
+    API y detalles técnicos.
+  </Card>
+</Cards>
+
+
+# Preguntas frecuentes (/docs/dev/v1/preguntas-frecuentes)
+
+
+
+Esta página reunirá las dudas habituales sobre instalación, arquitectura, uso y limitaciones de `Dev`.
+
+
+# Referencia (/docs/dev/v1/referencia)
+
+
+
+Esta página será la entrada de la referencia técnica de `Dev`: tipos, API, propiedades y detalles de implementación.
+
+
+# Requisitos (/docs/dev/v1/requisitos)
+
+
+
+Esta página establecerá los requisitos, dependencias, versiones compatibles y limitaciones conocidas de `Dev`.
+
+
 # Fundamentos (/docs/camara/v1/fundamentos)
 
 
@@ -1820,46 +2044,6 @@ El paquete `com.pandora.modulo.camara` declara actualmente:
 El difuminado puede aumentar coste de render y memoria. `Resolucion`, `RegionDifuminada` y `actualizacionMax` existen precisamente para limitar ese coste. fileciteturn419file0
 
 
-# DatosMisiones (/docs/misiones/v1/referencia/datos-misiones)
-
-
-
-`DatosMisiones` pertenece al espacio `Pandora.Misiones` y hereda de `IDatos` proporcionado por `Pandora.Motor`. fileciteturn453file0
-
-## API disponible [#api-disponible]
-
-| Miembro    | Tipo                   | Función                                                             |
-| ---------- | ---------------------- | ------------------------------------------------------------------- |
-| `I`        | `DatosMisiones`        | Obtiene la instancia cargada desde `Resources/Datos/DatosMisiones`. |
-| `Cargar()` | `static DatosMisiones` | Solicita una copia mediante `IDatos.Cargar<DatosMisiones>()`.       |
-
-## Instancia global [#instancia-global]
-
-```csharp
-DatosMisiones datos = DatosMisiones.I;
-```
-
-La propiedad utiliza una caché estática y, si todavía no existe, carga el recurso mediante `Resources.Load`. fileciteturn453file0
-
-## Carga independiente [#carga-independiente]
-
-```csharp
-DatosMisiones datos = DatosMisiones.Cargar();
-```
-
-Este método delega en el sistema genérico de `IDatos`. fileciteturn453file0
-
-## Inicialización de editor [#inicialización-de-editor]
-
-En el editor, el módulo registra `IDatos.Inicializar<DatosMisiones>()` y declara como ruta predeterminada:
-
-```text
-Assets/Pandora/Datos/Misiones/Resources
-```
-
-Esto forma parte del tooling de datos; no es una operación que el gameplay deba repetir manualmente. fileciteturn453file0
-
-
 # Cargar los datos (/docs/misiones/v1/guias/cargar-datos)
 
 
@@ -1933,6 +2117,46 @@ El paquete reserva la ruta `Assets/Pandora/Datos/Misiones/` para los datos y la 
 </Callout>
 
 La recomendación es mantener las definiciones de misión como datos y separar posteriormente la evaluación de objetivos, el estado de la misión y las recompensas en sistemas de runtime.
+
+
+# DatosMisiones (/docs/misiones/v1/referencia/datos-misiones)
+
+
+
+`DatosMisiones` pertenece al espacio `Pandora.Misiones` y hereda de `IDatos` proporcionado por `Pandora.Motor`. fileciteturn453file0
+
+## API disponible [#api-disponible]
+
+| Miembro    | Tipo                   | Función                                                             |
+| ---------- | ---------------------- | ------------------------------------------------------------------- |
+| `I`        | `DatosMisiones`        | Obtiene la instancia cargada desde `Resources/Datos/DatosMisiones`. |
+| `Cargar()` | `static DatosMisiones` | Solicita una copia mediante `IDatos.Cargar<DatosMisiones>()`.       |
+
+## Instancia global [#instancia-global]
+
+```csharp
+DatosMisiones datos = DatosMisiones.I;
+```
+
+La propiedad utiliza una caché estática y, si todavía no existe, carga el recurso mediante `Resources.Load`. fileciteturn453file0
+
+## Carga independiente [#carga-independiente]
+
+```csharp
+DatosMisiones datos = DatosMisiones.Cargar();
+```
+
+Este método delega en el sistema genérico de `IDatos`. fileciteturn453file0
+
+## Inicialización de editor [#inicialización-de-editor]
+
+En el editor, el módulo registra `IDatos.Inicializar<DatosMisiones>()` y declara como ruta predeterminada:
+
+```text
+Assets/Pandora/Datos/Misiones/Resources
+```
+
+Esto forma parte del tooling de datos; no es una operación que el gameplay deba repetir manualmente. fileciteturn453file0
 
 
 # Arquitectura (/docs/misiones/v1/fundamentos/arquitectura)
@@ -3685,6 +3909,1058 @@ La relación también limita las operaciones inversas: Nvh impide desactivar o d
 ## Publicación [#publicación]
 
 Después de un push correcto, la operación de publicación incrementa el componente micro de la versión del catálogo y conserva los demás componentes.
+
+
+# Arquitectura y módulos (/docs/nvs/v1/fundamentos/arquitectura)
+
+
+
+## Ubicación del código [#ubicación-del-código]
+
+El código propio se encuentra bajo `src/Assets/NerveLink/Nvs/`. El repositorio también contiene proyecto, recursos, iconos, escenas y herramientas. No confundas el árbol del repositorio con el contenido de una distribución concreta.
+
+## Mapa de módulos [#mapa-de-módulos]
+
+| Carpeta       | Responsabilidad                                               |
+| ------------- | ------------------------------------------------------------- |
+| `Sistemas`    | Cardinal, contratos, atributo de registro e identidad global. |
+| `Vesta`       | Pooling de GameObjects.                                       |
+| `Log`         | Logs por canal, severidad y sesión.                           |
+| `Dados`       | Fórmulas de dados y reglas avanzadas.                         |
+| `Produccion`  | Perfiles, validación, builds, versionado e integración Steam. |
+| `IMGUI`       | Controles y utilidades editoriales.                           |
+| `Iconos`      | Catálogo de iconos y temas visuales.                          |
+| `Lineas`      | API de dibujo y adaptadores para pipelines gráficos.          |
+| `Primitivas`  | Creación de objetos desde el Editor.                          |
+| `MiniScripts` | Componentes auxiliares.                                       |
+| `Editor`      | Configurador de proyecto y requisitos.                        |
+
+## Runtime y Editor [#runtime-y-editor]
+
+Algunos módulos se compilan sólo en Editor o contienen referencias a `UnityEditor`. Revisa `#if UNITY_EDITOR` y el uso de recursos antes de incorporar una clase a un juego compilado.
+
+<Callout title="Dependencias de Pandora" type="warn">
+  Varias clases de `IMGUI`, `Iconos` y otras utilidades usan rutas como `Assets/Pandora/Recursos/...` o tipos del namespace `Pandora.Motor`. No son módulos autocontenidos sólo por estar ubicados bajo NVS.
+</Callout>
+
+## Relación de los módulos [#relación-de-los-módulos]
+
+```text
+Proyecto Unity
+└── NERvSDK (Nvl)
+    ├── Sistemas ── Cardinal / ISistema / IDGlobal
+    ├── Vesta ───── UnityEngine.Pool
+    ├── Log ─────── Unity Console / archivos de sesión
+    ├── Dados ───── fórmulas y reglas de tirada
+    ├── Produccion ─ Unity BuildPipeline / SteamCMD opcional
+    └── Editor ──── IMGUI / Iconos / herramientas
+```
+
+El diagrama es orientativo: no implica que todos los módulos se inicialicen mediante Cardinal ni que sus dependencias sean transitivas.
+
+
+# Datos y tiradas (/docs/nvs/v1/fundamentos/dados)
+
+
+
+## FormulaDados [#formuladados]
+
+`FormulaDados` representa una cantidad de dados, sus caras y un bonus fijo. El parser admite expresiones como:
+
+| Expresión | Interpretación                               |
+| --------- | -------------------------------------------- |
+| `d20`     | Un dado de veinte caras.                     |
+| `2d6+1`   | Dos dados de seis caras y bonus uno.         |
+| `3d8-2`   | Tres dados de ocho caras y penalización dos. |
+| `+3`      | Sólo bonus, sin dados.                       |
+
+`Procesar` devuelve `false` si la expresión no es válida; no lanza excepciones para los casos de formato inválido contemplados por el parser.
+
+## Dados [#dados]
+
+`Dados` ofrece fórmulas predefinidas (D4, D6, D8, D10, D12, D20 y D100), tiradas por fórmula, cantidad/lados o texto, ventaja y desventaja. También admite recoger resultados en una lista reutilizable o en un buffer `Span<int>`.
+
+`EstablecerSemilla` reemplaza el generador aleatorio por uno con semilla fija, útil para pruebas y simulaciones deterministas.
+
+## DadosDnD [#dadosdnd]
+
+La capa avanzada permite combinar reglas mediante flags:
+
+* Dados explosivos.
+* Reintento de resultados mínimos.
+* Descartar los resultados más bajos.
+* Detección de crítico/fallo natural.
+
+La configuración controla el encadenamiento de explosiones, su límite, el reintento único o repetido, el umbral mínimo, el descarte y la restricción de críticos a D20.
+
+<Callout title="Asignaciones" type="warn">
+  La sobrecarga avanzada crea una nueva `List<int>` para los resultados. No la describas como una ruta sin GC. Para rutas de alta frecuencia, evalúa las sobrecargas de `Dados.Tirar` que aceptan buffers reutilizables.
+</Callout>
+
+
+# Identidad global (/docs/nvs/v1/fundamentos/identidad)
+
+
+
+`IDGlobal` es un `MonoBehaviour` abstracto que proporciona identidad persistente a los componentes que heredan de él.
+
+## ID frente a UUID [#id-frente-a-uuid]
+
+| Miembro      | Significado                                       |
+| ------------ | ------------------------------------------------- |
+| `ID`         | Devuelve el campo entero privado `_id`.           |
+| `UUID`       | Devuelve el GUID persistente en memoria.          |
+| `UUIDString` | Devuelve la representación serializada del GUID.  |
+| `TieneUUID`  | Indica si existe una cadena UUID.                 |
+| `UUIDValido` | Comprueba si la cadena puede convertirse en Guid. |
+
+El UUID se guarda como texto en formato `N` (32 caracteres hexadecimales sin separadores). Si falta o no es válido, se genera uno nuevo.
+
+<Callout title="Limitación actual de ID" type="warn">
+  El campo `_id` no tiene asignación en la implementación actual de `IDGlobal.cs`. Por tanto, `ID` devuelve el valor por defecto (0) salvo que el código cambie; no lo trates como identificador lógico configurable.
+</Callout>
+
+## Duplicación en el Editor [#duplicación-en-el-editor]
+
+En Editor, `GlobalObjectId` se utiliza para detectar si un componente heredó el UUID de otro objeto al duplicarse. Si cambia la identidad de Editor registrada, se genera un UUID nuevo y se marca el componente como modificado.
+
+## API [#api]
+
+```csharp
+public Guid ObtenerUUID();
+public string ObtenerID();
+public static Guid CrearUUID();
+public void RegenerarUUID();
+```
+
+Regenerar un UUID rompe deliberadamente cualquier referencia externa que dependa del anterior. Hazlo sólo desde un flujo de reparación o una acción consciente.
+
+
+# Pooling con Vesta (/docs/nvs/v1/fundamentos/pooling)
+
+
+
+Vesta administra pools de `GameObject` mediante `UnityEngine.Pool.ObjectPool<GameObject>`. Se registra en Cardinal con `[Sistema("Vesta", 775)]`.
+
+## Ciclo de una instancia [#ciclo-de-una-instancia]
+
+```text
+Obtener(prefab)
+  → Pool.Get()
+  → Desparentar
+  → ICache.AlObtenerDeCache()
+  → Activar
+
+Liberar(instancia)
+  → Validar pertenencia y estado
+  → ICache.AlLiberarACache()
+  → Reparentar y restaurar transform local
+  → Desactivar
+  → Pool.Release()
+```
+
+Los callbacks de `ICache` se invocan sobre componentes del mismo GameObject. Utilízalos para reiniciar estado propio que Vesta no conoce: temporizadores, referencias, suscripciones, contadores y estados de gameplay.
+
+## Capacidad [#capacidad]
+
+La capacidad máxima por pool se configura con `capacidadMaximaPorCache`, cuyo valor serializado por defecto es 32. Se pasa como `maxSize` al ObjectPool y limita los elementos inactivos retenidos, no el número de instancias que pueden estar prestadas.
+
+## Limpieza [#limpieza]
+
+`Limpiar(prefab)` y `LimpiarTodo()` limpian las pools y destruyen sus contenedores. No los utilices mientras existan objetos prestados. Devuelve primero las instancias y comprueba `ObtenerCantidadActivas(prefab)`.
+
+## Rendimiento [#rendimiento]
+
+La implementación llama a `GetComponents<ICache>()` en los callbacks de activación y liberación. Por tanto, no es correcto prometer ausencia total de asignaciones. Mantén los callbacks ligeros y evita trabajo innecesario en cada transición.
+
+
+# Sistema de producción (/docs/nvs/v1/fundamentos/produccion)
+
+
+
+El módulo `Nvl.Produccion` organiza la preparación de builds mediante assets `PerfilProduccion`. Un perfil agrupa nombre, identificador, indicador de demo, configuración de compilación, Steam y rutas.
+
+## Flujo general [#flujo-general]
+
+```text
+PerfilProduccion
+  → Validar configuración y rutas
+  → Preparar directorios y datos de Steam si procede
+  → Compilar mediante BuildPipeline
+  → Preparar contenido y archivos VDF
+  → Publicar con SteamCMD (opcional)
+  → Registrar el resultado
+```
+
+No todas las fases son obligatorias: Steam es opcional y debe estar habilitado en el perfil.
+
+## Configuración [#configuración]
+
+* `ConfiguracionBuild` expone opciones de desarrollo, depuración, profiler y compresión.
+* `ConfiguracionRutas` define rutas de salida, carpeta interna, scripts y ejecutable SteamCMD.
+* `ConfiguracionSteam` contiene AppID, DepotID y rama.
+* `Version` almacena mayor, menor, parche y GUID.
+
+## Límites observados [#límites-observados]
+
+La enumeración de plataforma de build contiene actualmente sólo `Windows64`. La ruta por defecto de SteamCMD es específica de Windows. La publicación ejecuta un proceso externo y no debe confundirse con una compilación local.
+
+Las credenciales se leen de un archivo local `Credenciales.link`. Nunca deben incluirse en commits, ejemplos o logs.
+
+
+# Registro y sesiones (/docs/nvs/v1/fundamentos/registro)
+
+
+
+## Canales [#canales]
+
+`CanalLog` representa un canal nombrado y activable/desactivable. Cada subsistema puede tener su propio canal:
+
+```csharp
+private static readonly CanalLog _canal = new("Audio");
+Log.Info(_canal, "Reproducción iniciada");
+```
+
+Los mensajes de error se emiten incluso si el canal está desactivado o el nivel mínimo los filtraría.
+
+## Severidades [#severidades]
+
+`TipoLog` declara Cardinal, Ordinal, Info, Ok, Advertencia, Error y Debug. `Log.NivelMinimo` establece el nivel mínimo global, aunque Error siempre se emite.
+
+Los métodos `Cardinal` y `Ordinal` tienen atributos `Conditional` para Editor y Development Build. No generalices esa condición al resto de métodos: comprueba los atributos de cada API.
+
+<Callout title="Discrepancia en comentarios" type="warn">
+  El comentario XML general de `Log` dice que todos los métodos se eliminan en Release, pero no todos los métodos públicos tienen atributo `Conditional`. El comportamiento real depende de cada método y de los símbolos de compilación.
+</Callout>
+
+## SesionLog [#sesionlog]
+
+`SesionLog` se inicializa antes del splash screen, escucha `Application.logMessageReceived` y `Application.quitting`, y escribe archivos de sesión e historial maestro. Mantiene un máximo de diez archivos de sesión rotados.
+
+La ruta de Editor se construye a partir de `Application.dataPath` y una ruta relativa del repositorio. En builds se construye a partir de la ubicación de `Application.dataPath`. Consulta `RutaCarpeta` en el código antes de asumir una ubicación fija.
+
+<Callout title="Ruta descrita y ruta construida" type="warn">
+  La documentación XML de la clase menciona `Application.persistentDataPath/Logs/`, pero la propiedad `RutaCarpeta` no utiliza esa ruta. La implementación actual es la referencia para conocer la ubicación efectiva.
+</Callout>
+
+
+# Cardinal y ciclo de vida (/docs/nvs/v1/fundamentos/sistemas)
+
+
+
+## Contrato declarativo [#contrato-declarativo]
+
+Un sistema gestionado por Cardinal es un componente concreto que hereda de `MonoBehaviour`, implementa `ISistema` y declara `SistemaAttribute`.
+
+```csharp
+[Sistema("Audio", prioridad: 100)]
+public sealed class SistemaAudio : MonoBehaviour, ISistema
+{
+    public void Iniciar() { /* Inicializar recursos. */ }
+    public void Apagar() { /* Liberar recursos. */ }
+}
+```
+
+`ISistema` exige dos métodos: `Iniciar()` y `Apagar()`. El atributo permite definir nombre de GameObject, prioridad y una dependencia directa.
+
+## Secuencia de arranque [#secuencia-de-arranque]
+
+1. Cardinal se crea antes de cargar la primera escena y se conserva entre escenas.
+2. Descubre los tipos del ensamblado que contiene la implementación de Cardinal.
+3. Resuelve dependencias y prioridad.
+4. Crea los GameObjects e instancias de todos los sistemas.
+5. Ejecuta `Iniciar()` en el orden resuelto.
+6. Registra el tiempo y los errores de cada inicialización.
+
+```text
+Descubrir → Resolver dependencias/prioridad → Crear todos
+                                           ↓
+                         Iniciar en orden → Registrar resultado
+```
+
+## Prioridad y dependencia [#prioridad-y-dependencia]
+
+La prioridad menor se inicia antes entre los sistemas que estén disponibles. `DependeDe` establece una dependencia directa obligatoria. Si la dependencia no está registrada o existe un ciclo, Cardinal no puede resolver el orden y registra un error de arranque.
+
+## Apagado [#apagado]
+
+Los sistemas se apagan en orden inverso al utilizado durante el inicio. Las excepciones de apagado se registran y no detienen el intento de apagar los sistemas anteriores.
+
+<Callout title="Límite del descubrimiento" type="warn">
+  Cardinal usa `Assembly.GetExecutingAssembly().GetTypes()`. No descubre automáticamente sistemas de otros ensamblados. Una excepción en `Iniciar()` se registra, pero el recorrido continúa; no se cancela automáticamente la inicialización de sistemas dependientes.
+</Callout>
+
+## Cardinal y Ordinal [#cardinal-y-ordinal]
+
+Cardinal implementa el ciclo de vida. `Ordinal` existe como clase, pero actualmente no contiene lógica de intervención, aleatorización o alteración de otros sistemas. `ISistemaProveedor` también está declarado, pero no debe confundirse con el mecanismo de descubrimiento utilizado por Cardinal.
+
+
+# Crear un sistema (/docs/nvs/v1/guias/crear-sistema)
+
+
+
+<div className="fd-steps">
+  <div className="fd-step">
+    ## Implementa el contrato \[step] [#1-implementa-el-contrato-step]
+
+    Un sistema debe implementar `ISistema`, que exige `Iniciar()` y `Apagar()`, y debe ser un componente concreto de Unity.
+
+    ```csharp
+    using UnityEngine;
+    using Nvl;
+
+    [Sistema("SistemaInventario", prioridad: 100)]
+    public sealed class SistemaInventario : MonoBehaviour, ISistema
+    {
+        public void Iniciar()
+        {
+            // Preparar el sistema.
+        }
+
+        public void Apagar()
+        {
+            // Liberar recursos.
+        }
+    }
+    ```
+  </div>
+
+  <div className="fd-step">
+    ## Declara la dependencia si es necesaria \[step] [#2-declara-la-dependencia-si-es-necesaria-step]
+
+    El atributo acepta una dependencia directa:
+
+    ```csharp
+    [Sistema("SistemaInventario", prioridad: 100, dependeDe: typeof(Vesta))]
+    ```
+
+    La dependencia debe estar registrada. Cardinal resuelve primero dependencias y después prioridades entre sistemas disponibles.
+  </div>
+
+  <div className="fd-step">
+    ## Comprueba el ensamblado \[step] [#3-comprueba-el-ensamblado-step]
+
+    El descubrimiento actual inspecciona el ensamblado de Cardinal mediante `Assembly.GetExecutingAssembly()`. El nuevo tipo debe formar parte de ese mismo ensamblado para que el escaneo lo encuentre.
+  </div>
+
+  <div className="fd-step">
+    ## Verifica inicio y apagado \[step] [#4-verifica-inicio-y-apagado-step]
+
+    Ejecuta una escena de prueba y revisa los logs de Cardinal. Comprueba también la excepción de inicialización, la dependencia ausente y el cierre en orden inverso.
+
+    <Callout title="No crear asmdef como solución rápida" type="warn">
+      El repositorio no utiliza archivos Assembly Definition. No añadas uno para aislar el sistema sin revisar antes cómo afectaría al descubrimiento de Cardinal y a las referencias del proyecto.
+    </Callout>
+  </div>
+</div>
+
+
+# Instalación e integración (/docs/nvs/v1/guias/instalacion)
+
+
+
+## Métodos de distribución [#métodos-de-distribución]
+
+El README de NVS indica tres recorridos:
+
+<Tabs items="['GitHub Releases', 'Nervhub', 'Repositorio Git']">
+  <Tab value="GitHub Releases">
+    Descarga el paquete instalable desde [GitHub Releases](https://github.com/Nervelink/nvs/releases). Comprueba el contenido y la versión de la distribución antes de importarla.
+  </Tab>
+
+  <Tab value="Nervhub">
+    Utiliza [Nervhub](https://github.com/Nervelink/nvh) para administrar NVS como producto del proyecto Unity. Revisa la versión, el método de distribución y las dependencias declaradas en el catálogo.
+  </Tab>
+
+  <Tab value="Repositorio Git">
+    Para desarrollo, clona [Nervelink/nvs](https://github.com/Nervelink/nvs). El repositorio contiene el proyecto Unity bajo `src/`; no equivale a importar directamente un paquete en un proyecto existente.
+  </Tab>
+</Tabs>
+
+## Comprobaciones tras incorporar [#comprobaciones-tras-incorporar]
+
+1. Confirma la versión de Unity y los paquetes requeridos.
+2. Comprueba que los archivos del SDK y sus recursos estén presentes.
+3. Busca referencias a Pandora en los módulos editoriales que quieras utilizar.
+4. Comprueba que el namespace y la API de cada tipo coincidan con la versión instalada.
+5. Compila el proyecto anfitrión y revisa errores de referencias o recursos.
+
+<Callout title="No presupongas que todo es independiente" type="warn">
+  La presencia de los scripts bajo `NerveLink/Nvs` no garantiza que un módulo esté libre de dependencias de Pandora o de assets externos.
+</Callout>
+
+
+# Generar una build (/docs/nvs/v1/guias/produccion)
+
+
+
+<div className="fd-steps">
+  <div className="fd-step">
+    ## Crear un perfil \[step] [#1-crear-un-perfil-step]
+
+    En Unity, crea un asset mediante **Nerve Link → Produccion → Perfil** y configura su nombre, identificador, build y rutas. La clase `PerfilProduccion` valida que los datos requeridos estén presentes.
+  </div>
+
+  <div className="fd-step">
+    ## Revisar la configuración \[step] [#2-revisar-la-configuración-step]
+
+    La ventana **Nerve Link → Produccion** permite seleccionar perfiles, revisar requisitos y consultar el estado. Comprueba las rutas de salida y la plataforma seleccionada.
+  </div>
+
+  <div className="fd-step">
+    ## Validar y preparar \[step] [#3-validar-y-preparar-step]
+
+    El flujo utiliza `Validacion` para comprobar perfil, escenas, rutas y, si está habilitado, Steam. `PreparacionCompilacion` prepara directorios y datos asociados al perfil.
+  </div>
+
+  <div className="fd-step">
+    ## Compilar \[step] [#4-compilar-step]
+
+    `Compilacion` invoca `BuildPipeline.BuildPlayer`. La plataforma expuesta por la configuración actual es `Windows64`.
+  </div>
+</div>
+
+## Publicar en Steam [#publicar-en-steam]
+
+La publicación es opcional y requiere Steam habilitado, AppID, DepotID, rama, SteamCMD, archivos VDF y credenciales locales. El flujo ejecuta SteamCMD y puede subir contenido a una rama real.
+
+<Callout title="Operación externa" type="warn">
+  No marques «Subir a Steam» en pruebas rutinarias. La publicación inicia sesión y envía contenido. No ejecutes este paso sin confirmar el perfil, la rama de destino y la autorización del responsable.
+</Callout>
+
+## Credenciales [#credenciales]
+
+La ventana busca `Credenciales.link` en la carpeta interna configurada. El lector espera un JSON con usuario y clave de Steam. Mantén ese archivo fuera del repositorio y no incluyas sus valores en logs o capturas.
+
+
+# Realizar tiradas (/docs/nvs/v1/guias/usar-dados)
+
+
+
+<div className="fd-steps">
+  <div className="fd-step">
+    ## Procesar una fórmula \[step] [#1-procesar-una-fórmula-step]
+
+    ```csharp
+    if (FormulaDados.Procesar("2d6+1", out FormulaDados formula))
+    {
+        int resultado = Dados.Tirar(in formula);
+    }
+    ```
+
+    El parser acepta fórmulas como `d20`, `2d6+1`, `3d8-2` y bonus aislados como `+3`.
+  </div>
+
+  <div className="fd-step">
+    ## Utilizar ventaja o desventaja \[step] [#2-utilizar-ventaja-o-desventaja-step]
+
+    ```csharp
+    int ventaja = Dados.TirarConVentaja(in formula);
+    int desventaja = Dados.TirarConDesventaja(in formula);
+    ```
+
+    Cada método realiza dos tiradas y devuelve el valor mayor o menor, respectivamente.
+  </div>
+
+  <div className="fd-step">
+    ## Aplicar reglas DnD \[step] [#3-aplicar-reglas-dnd-step]
+
+    ```csharp
+    var resultado = DadosDnD.Tirar(
+        in formula,
+        DadosDnD.Reglas.Explosivo |
+        DadosDnD.Reglas.CriticoNatural
+    );
+    ```
+
+    El resultado incluye total, bonus, tiradas individuales, crítico natural, fallo natural y validez.
+  </div>
+
+  <div className="fd-step">
+    ## Usar semilla determinista \[step] [#4-usar-semilla-determinista-step]
+
+    ```csharp
+    Dados.EstablecerSemilla(12345);
+    ```
+
+    Establece el generador aleatorio de la clase estática. Evita cambiar la semilla global desde sistemas concurrentes o gameplay sin coordinar el flujo de aleatoriedad.
+  </div>
+</div>
+
+
+# Usar Log (/docs/nvs/v1/guias/usar-log)
+
+
+
+<div className="fd-steps">
+  <div className="fd-step">
+    ## Crear un canal \[step] [#1-crear-un-canal-step]
+
+    ```csharp
+    private static readonly CanalLog _canal = new("Inventario");
+    ```
+  </div>
+
+  <div className="fd-step">
+    ## Emitir mensajes \[step] [#2-emitir-mensajes-step]
+
+    ```csharp
+    Log.Info(_canal, "Inventario inicializado");
+    Log.Advertencia(_canal, "No hay espacio disponible");
+    Log.Error(_canal, "No se pudo cargar el inventario");
+    ```
+
+    También existen sobrecargas sin canal explícito, que utilizan el canal `General`.
+  </div>
+
+  <div className="fd-step">
+    ## Filtrar por severidad \[step] [#3-filtrar-por-severidad-step]
+
+    ```csharp
+    Log.NivelMinimo = TipoLog.Info;
+    ```
+
+    Los mensajes por debajo del nivel mínimo se suprimen. Los errores se emiten siempre, incluso si el canal está desactivado.
+  </div>
+
+  <div className="fd-step">
+    ## Desactivar un canal \[step] [#4-desactivar-un-canal-step]
+
+    ```csharp
+    _canal.Activo = false;
+    ```
+
+    Esto suprime los niveles normales del canal, pero no los errores.
+  </div>
+</div>
+
+## Sesiones [#sesiones]
+
+`SesionLog` captura mensajes de Unity y mantiene archivos de sesión e historial maestro. Consulta sus propiedades `RutaActual`, `RutaCarpeta` y `RutaMaestro` para conocer las ubicaciones reales en el entorno de ejecución.
+
+
+# Usar Vesta (/docs/nvs/v1/guias/usar-vesta)
+
+
+
+<div className="fd-steps">
+  <div className="fd-step">
+    ## Implementa ICache \[step] [#1-implementa-icache-step]
+
+    Implementa los callbacks en los componentes cuyo estado deba reiniciarse al entrar o salir del pool:
+
+    ```csharp
+    using UnityEngine;
+    using Nvl;
+
+    public sealed class ReinicioPool : MonoBehaviour, ICache
+    {
+        public void AlObtenerDeCache()
+        {
+            // Preparar el estado de la instancia.
+        }
+
+        public void AlLiberarACache()
+        {
+            // Detener procesos y liberar referencias.
+        }
+    }
+    ```
+  </div>
+
+  <div className="fd-step">
+    ## Obtener una instancia \[step] [#2-obtener-una-instancia-step]
+
+    ```csharp
+    GameObject instancia = Vesta.I.Obtener(prefab);
+    ```
+
+    Vesta crea la pool si todavía no existe para ese prefab. La instancia se activa después de ejecutar los callbacks `AlObtenerDeCache`.
+  </div>
+
+  <div className="fd-step">
+    ## Devolver la instancia \[step] [#3-devolver-la-instancia-step]
+
+    ```csharp
+    Vesta.I.Liberar(instancia);
+    ```
+
+    Vesta valida que la instancia pertenezca a una pool y que no se haya liberado anteriormente. Después ejecuta el callback de liberación, restaura la transformación local guardada y desactiva el objeto.
+  </div>
+
+  <div className="fd-step">
+    ## Precalentar \[step] [#4-precalentar-step]
+
+    ```csharp
+    Vesta.I.Precalentar(prefab, 10);
+    ```
+
+    La operación obtiene y devuelve la cantidad indicada para preparar la pool.
+  </div>
+
+  <div className="fd-step">
+    ## Comprobar el estado \[step] [#5-comprobar-el-estado-step]
+
+    Usa `ObtenerCantidadActivas(prefab)`, `ObtenerCantidadCaches()` y `Pertenece(instancia)` para consultar el estado.
+
+    <Callout title="Devuelve antes de limpiar" type="warn">
+      No limpies una pool mientras mantenga instancias prestadas. Vesta no debe tratarse como un recolector global de objetos activos.
+    </Callout>
+  </div>
+</div>
+
+
+# Dados (/docs/nvs/v1/referencia/dados)
+
+
+
+## FormulaDados [#formuladados]
+
+Estructura serializable con campos públicos `cantidad`, `lados` y `bonus`.
+
+```csharp
+FormulaDados(int cantidad, int lados, int bonus = 0)
+static bool Procesar(string expresion, out FormulaDados formula)
+```
+
+## Dados [#dados]
+
+| API                                           | Función                                                          |
+| --------------------------------------------- | ---------------------------------------------------------------- |
+| `EstablecerSemilla(int semilla)`              | Sustituye el generador por uno con semilla fija.                 |
+| `Tirar(in FormulaDados formula)`              | Resuelve una fórmula.                                            |
+| `Tirar(int cantidad, int lados)`              | Tirada por cantidad y caras.                                     |
+| `Tirar(int cantidad, int lados, int bonus)`   | Tirada con bonus.                                                |
+| `Tirar(string expresion)`                     | Analiza y resuelve texto; devuelve 0 si no procesa la expresión. |
+| `TirarConVentaja(in FormulaDados formula)`    | Devuelve la mayor de dos tiradas.                                |
+| `TirarConDesventaja(in FormulaDados formula)` | Devuelve la menor de dos tiradas.                                |
+
+Hay sobrecargas que almacenan resultados en `List<int>`, `Span<int>` o `int[]`.
+
+## DadosDnD [#dadosdnd]
+
+`DadosDnD.Reglas` es un enum `[Flags]` con `Explosivo`, `ReintentoMinimo`, `DescartarMenor` y `CriticoNatural`.
+
+`DadosDnD.Config.PorDefecto` habilita explosiones encadenadas, limita explosiones totales a 64, usa reintento único con mínimo 1, no descarta dados y limita críticos naturales a D20.
+
+`DadosDnD.Tirar(in FormulaDados, Reglas, Config config = default)` devuelve `DadosDnD.Resultado`.
+
+
+# IDGlobal (/docs/nvs/v1/referencia/identidad)
+
+
+
+Namespace: `Nvl`. Tipo abstracto: `IDGlobal : MonoBehaviour`.
+
+| Miembro              | Tipo     | Descripción                                                     |
+| -------------------- | -------- | --------------------------------------------------------------- |
+| `ID`                 | `int`    | Campo lógico privado `_id`, sin asignación en el estado actual. |
+| `UUID`               | `Guid`   | Identidad persistente en memoria.                               |
+| `UUIDString`         | `string` | GUID serializado en formato N.                                  |
+| `TieneUUID`          | `bool`   | Indica si existe cadena UUID.                                   |
+| `UUIDValido`         | `bool`   | Valida el formato Guid.                                         |
+| `CerrandoAplicacion` | `bool`   | Estado de cierre.                                               |
+
+Métodos:
+
+* `Guid ObtenerUUID()`
+* `string ObtenerID()`
+* `static Guid CrearUUID()`
+* `void RegenerarUUID()`
+
+El UUID se inicializa en `Awake` y se valida también en `OnValidate`. En Editor, `GlobalObjectId` ayuda a detectar copias duplicadas.
+
+No utilices `ID` como identificador asignable hasta que la implementación incorpore una asignación explícita.
+
+
+# Log y SesionLog (/docs/nvs/v1/referencia/log)
+
+
+
+## Tipos [#tipos]
+
+* `CanalLog(string nombre, bool activo = true)`: canal activable.
+* `TipoLog`: Cardinal, Ordinal, Info, Ok, Advertencia, Error y Debug.
+* `Log.NivelMinimo`: severidad mínima global.
+
+## Métodos de Log [#métodos-de-log]
+
+La clase estática expone métodos con canal explícito y sobrecargas que usan el canal General:
+
+```csharp
+Log.Debug(canal, mensaje, contexto);
+Log.Info(canal, mensaje, contexto);
+Log.Ok(canal, mensaje, contexto);
+Log.Advertencia(canal, mensaje, contexto);
+Log.Error(canal, mensaje, contexto);
+```
+
+También dispone de `Asercion`, `AsercionNulo`, `Separador`, `Cronometro` y `PausarEditor`. Consulta la firma exacta en `Log.cs`.
+
+Los métodos `Cardinal` y `Ordinal` se condicionan a Editor y Development Build. No asumas que todos los métodos tienen el mismo atributo `Conditional`.
+
+## SesionLog [#sesionlog]
+
+| Miembro                                         | Descripción                           |
+| ----------------------------------------------- | ------------------------------------- |
+| `EstaActivo`                                    | Indica si la sesión está escribiendo. |
+| `RutaActual`                                    | Archivo de la sesión actual.          |
+| `RutaCarpeta`                                   | Carpeta efectiva de registros.        |
+| `RutaMaestro`                                   | Historial acumulativo.                |
+| `CerrarSesion(string motivo = "Cierre manual")` | Finaliza y cierra los escritores.     |
+| `ObtenerBuffer()`                               | Devuelve el buffer en memoria.        |
+
+La carpeta efectiva se calcula en `RutaCarpeta`; no se debe inferir a partir del comentario XML de la clase.
+
+
+# Produccion (/docs/nvs/v1/referencia/produccion)
+
+
+
+## Modelos [#modelos]
+
+* `PerfilProduccion`: asset con nombre, identificador, demo, build, Steam y rutas.
+* `ConfiguracionBuild`: plataforma y opciones de compilación.
+* `ConfiguracionSteam`: AppID, DepotID, rama y activación.
+* `ConfiguracionRutas`: rutas del proyecto, salidas y SteamCMD.
+* `Version`: mayor, menor, parche y GUID.
+* `IdentidadProduccion`: asociación de versión y perfil.
+
+## Operaciones [#operaciones]
+
+| Tipo                     | Responsabilidad                                              |
+| ------------------------ | ------------------------------------------------------------ |
+| `Validacion`             | Comprueba perfil, escenas, rutas y Steam si está habilitado. |
+| `Compilacion`            | Ejecuta `BuildPipeline.BuildPlayer`.                         |
+| `PreparacionCompilacion` | Prepara carpetas, AppID y VDF.                               |
+| `Versionado`             | Incrementa o establece componentes de versión.               |
+| `SincronizacionVersion`  | Sincroniza con `PlayerSettings.bundleVersion`.               |
+| `PublicacionSteam`       | Ejecuta SteamCMD.                                            |
+| `ProcesoEjecutor`        | Ejecuta procesos externos con timeout y captura de salida.   |
+| `IntegridadBuild`        | Calcula y compara hashes de una carpeta.                     |
+| `Credenciales`           | Lee credenciales locales desde JSON.                         |
+
+## Límites actuales [#límites-actuales]
+
+* `PlataformaBuild` contiene sólo `Windows64`.
+* SteamCMD tiene una ruta predeterminada de Windows configurable.
+* La publicación puede afectar a una rama real de Steam.
+* `Credenciales.link` contiene usuario y clave en JSON legible y debe permanecer fuera del repositorio.
+* No se debe asumir una matriz de plataformas soportadas por la mera presencia de APIs de Unity.
+
+
+# Sistemas (/docs/nvs/v1/referencia/sistemas)
+
+
+
+## ISistema [#isistema]
+
+Namespace: `Nvl`.
+
+```csharp
+public interface ISistema
+{
+    void Iniciar();
+    void Apagar();
+}
+```
+
+## SistemaAttribute [#sistemaattribute]
+
+Namespace: `Nvl`.
+
+```csharp
+[Sistema(string nombre, int prioridad = 0, Type dependeDe = null)]
+```
+
+Propiedades:
+
+* `Nombre`: nombre del GameObject que crea Cardinal.
+* `Prioridad`: orden preferente; valor menor significa antes.
+* `DependeDe`: tipo de sistema que debe haberse iniciado antes.
+
+## Cardinal [#cardinal]
+
+Namespace: `Nvl`. Componente singleton persistente.
+
+| Miembro                                | Descripción                                |
+| -------------------------------------- | ------------------------------------------ |
+| `I`                                    | Instancia activa.                          |
+| `Inicializado`                         | Indica si el arranque terminó sin errores. |
+| `ErroresInicio`                        | Número de errores registrados al iniciar.  |
+| `TiempoInicio`                         | Duración total del arranque en segundos.   |
+| `ObtenerSistema<T>()`                  | Obtiene el sistema registrado por tipo.    |
+| `ActivarCanal()` / `DesactivarCanal()` | Controlan el canal de Cardinal.            |
+
+`ISistemaProveedor` pertenece al namespace `Nvl.Nucleo`, pero no forma parte del escaneo descrito arriba.
+
+
+# Vesta e ICache (/docs/nvs/v1/referencia/vesta)
+
+
+
+Namespace: `Nvl`.
+
+## Vesta [#vesta]
+
+| Miembro                  | Firma                                           | Función                             |
+| ------------------------ | ----------------------------------------------- | ----------------------------------- |
+| `I`                      | `static Vesta`                                  | Instancia del sistema.              |
+| `ModoDev`                | `static bool`                                   | Activa logs de desarrollo del pool. |
+| `Obtener`                | `GameObject Obtener(GameObject go)`             | Obtiene una instancia.              |
+| `Liberar`                | `void Liberar(GameObject go)`                   | Devuelve una instancia.             |
+| `Precalentar`            | `void Precalentar(GameObject go, int cantidad)` | Prepara instancias inactivas.       |
+| `Limpiar`                | `void Limpiar(GameObject go)`                   | Limpia el pool de un prefab.        |
+| `LimpiarTodo`            | `void LimpiarTodo()`                            | Limpia todos los pools.             |
+| `ObtenerCantidadActivas` | `int ObtenerCantidadActivas(GameObject go)`     | Cuenta instancias prestadas.        |
+| `ObtenerCantidadCaches`  | `int ObtenerCantidadCaches()`                   | Cuenta pools creados.               |
+| `Pertenece`              | `bool Pertenece(GameObject go)`                 | Comprueba pertenencia.              |
+
+El atributo de registro es `[Sistema("Vesta", 775)]`.
+
+## ICache [#icache]
+
+```csharp
+public interface ICache
+{
+    void AlObtenerDeCache();
+    void AlLiberarACache();
+}
+```
+
+Los callbacks se buscan en componentes del mismo GameObject. No se documenta como callback automático de los hijos.
+
+
+# Animación y audio (/docs/personaje/v1/fundamentos/animacion-y-audio)
+
+
+
+`AnimacionPersonaje` y `AudioPersonaje` son capas de presentación. El controlador no necesita conocer los clips concretos para resolver su movimiento.
+
+## Animación [#animación]
+
+`AnimacionPersonaje` recibe referencias del controlador y del `Animator` y actualiza sus variables críticas desde el estado de movimiento.
+
+```text
+Jugador / Personaje
+       ↓
+estado + velocidad
+       ↓
+AnimacionPersonaje
+       ↓
+Animator
+```
+
+## Audio [#audio]
+
+`AudioPersonaje` utiliza el movimiento, locomoción y eventos del personaje para reproducir pasos, salto y otros efectos.
+
+## Recomendación [#recomendación]
+
+Mantén las reglas de gameplay fuera de estas capas. Una animación puede cambiar sin alterar la forma en que `Jugador` calcula su velocidad.
+
+## Eventos [#eventos]
+
+El controlador puede notificar eventos como el aterrizaje. La presentación puede reaccionar a ellos para reproducir sonido o modificar animaciones sin convertirlos en parte del cálculo de locomoción.
+
+
+# Arquitectura (/docs/personaje/v1/fundamentos/arquitectura)
+
+
+
+El módulo está organizado por responsabilidades. El controlador calcula la intención y el estado de movimiento; `Locomocion` encapsula el movimiento físico; los sensores proporcionan información del entorno; animación y audio presentan el resultado.
+
+```text
+Entrada / Ruta
+      ↓
+Controlador
+      ↓
+Locomocion ← Sensores
+      ↓
+Transform
+      ↓
+Animación / Audio
+```
+
+## Capas principales [#capas-principales]
+
+| Capa                 | Responsabilidad                                   |
+| -------------------- | ------------------------------------------------- |
+| `Jugador`            | Control humano, salto, aire y estados del jugador |
+| `Personaje`          | Movimiento por ruta y gravedad                    |
+| `Locomocion`         | Aplicación y ajuste del movimiento físico         |
+| `Sensor`             | Detección de suelo, superficies y entorno         |
+| `DetectorTecho`      | Detección específica de techos para el jugador    |
+| `AnimacionPersonaje` | Traducción de estado a Animator                   |
+| `AudioPersonaje`     | Pasos, salto y eventos de movimiento              |
+| `SuavizadoPosicion`  | Transición visual de posición                     |
+| `SuavizadoRotacion`  | Transición visual de rotación                     |
+
+## Ciclo de actualización [#ciclo-de-actualización]
+
+`Jugador` y `Personaje` separan trabajo entre `Update`, `FixedUpdate` y `LateUpdate`. La entrada y presentación se actualizan en el ciclo de frame; la resolución del movimiento y gravedad utiliza `FixedUpdate`; los sensores se actualizan después del movimiento cuando corresponde.
+
+## Por qué está separado [#por-qué-está-separado]
+
+La separación permite sustituir una fuente de movimiento sin reescribir la presentación. Un NPC puede utilizar una ruta mientras un jugador utiliza entrada humana y ambos reutilizan la misma locomoción, sensores y animación.
+
+
+# Controladores (/docs/personaje/v1/fundamentos/controladores)
+
+
+
+## Personaje [#personaje]
+
+`Personaje` está orientado a personajes que reciben posiciones objetivo mediante `camino`, representado por una lista de `PuntoRuta`.
+
+Su responsabilidad principal es calcular el vector hacia el punto actual, aplicar velocidad de movimiento y procesar gravedad.
+
+## Jugador [#jugador]
+
+`Jugador` añade control directo mediante `ControladorEntradaJugador`. Además incorpora salto, control aéreo, fricción, pendientes y estados como suelo, deslizamiento, ascenso, descenso y salto.
+
+## Comparación [#comparación]
+
+| Característica     | Personaje                     | Jugador                      |
+| ------------------ | ----------------------------- | ---------------------------- |
+| Ruta por puntos    | Sí                            | No es su mecanismo principal |
+| Entrada humana     | No                            | Sí                           |
+| Salto              | No es el foco                 | Sí                           |
+| Control aéreo      | Básico/no específico          | Sí                           |
+| Cámara relativa    | No                            | Sí, mediante `trCamara`      |
+| Detección de techo | No                            | Sí                           |
+| Animación          | Sí                            | Sí                           |
+| Audio              | Puede reutilizar presentación | Sí, integrado en `Jugador`   |
+
+## Elección recomendada [#elección-recomendada]
+
+Usa `Jugador` para el personaje controlado directamente por el usuario. Usa `Personaje` para actores que siguen rutas o para una base sencilla de movimiento que después sea especializada por otro controlador.
+
+
+# Entrada del jugador (/docs/personaje/v1/fundamentos/entrada-del-jugador)
+
+
+
+`Jugador` no acopla la lógica de movimiento a una acción concreta del teclado o mando. Utiliza `ControladorEntradaJugador` como capa intermedia.
+
+```text
+Input del usuario
+      ↓
+ControladorEntradaJugador
+      ↓
+Jugador
+      ↓
+Movimiento / salto
+```
+
+## Ventajas [#ventajas]
+
+* permite cambiar el backend de entrada sin reescribir el controlador;
+* separa intención de resolución física;
+* facilita pruebas del movimiento sin depender directamente de UI o dispositivos.
+
+## Movimiento relativo a cámara [#movimiento-relativo-a-cámara]
+
+`Jugador.trCamara` puede definir una referencia para calcular el movimiento respecto a la orientación de la cámara. Si no se asigna, el controlador utiliza sus propios ejes.
+
+## Salto [#salto]
+
+`Jugador` distingue entre salto pulsado, mantenido y soltado y utiliza `velSalto` y `duracionSalto` para controlar la respuesta. Esto permite implementar saltos variables sin mezclar la lectura de entrada con la aplicación física.
+
+
+# Fundamentos (/docs/personaje/v1/fundamentos/index)
+
+
+
+<Cards>
+  <Card title="Arquitectura" href="/docs/personaje/v1/fundamentos/arquitectura">
+    Cómo se separan control, locomoción, sensores y presentación.
+  </Card>
+
+  <Card title="Controladores" href="/docs/personaje/v1/fundamentos/controladores">
+    Diferencias entre `Personaje` y `Jugador`.
+  </Card>
+
+  <Card title="Locomoción y sensores" href="/docs/personaje/v1/fundamentos/locomocion-y-sensores">
+    Movimiento físico y detección del entorno.
+  </Card>
+
+  <Card title="Entrada del jugador" href="/docs/personaje/v1/fundamentos/entrada-del-jugador">
+    Separación entre input e implementación del movimiento.
+  </Card>
+
+  <Card title="Animación y audio" href="/docs/personaje/v1/fundamentos/animacion-y-audio">
+    Presentación basada en el estado del controlador.
+  </Card>
+
+  <Card title="Suavizado" href="/docs/personaje/v1/fundamentos/suavizado">
+    Transiciones visuales de posición y rotación.
+  </Card>
+</Cards>
+
+
+# Locomoción y sensores (/docs/personaje/v1/fundamentos/locomocion-y-sensores)
+
+
+
+`Locomocion` es la capa que recibe la velocidad calculada por el controlador y se encarga de afinar y aplicar el movimiento sobre el GameObject.
+
+## Flujo [#flujo]
+
+```text
+Controlador
+  ↓ velocidad
+Locomocion
+  ↓
+Sensor
+  ↓
+Estado físico
+  ↓
+Movimiento aplicado
+```
+
+## Sensor [#sensor]
+
+El sensor comprueba información del entorno necesaria para saber si el personaje está sobre una superficie, cómo responde a pendientes y cuándo deben actualizarse sus comprobaciones.
+
+Los controladores utilizan métodos como `ComprobarSuelo`, `EnSuelo`, `RangoExtendidoSensor` y `ActualizarSensor` para coordinar estas comprobaciones con el ciclo físico.
+
+## Jugador y pendientes [#jugador-y-pendientes]
+
+`Jugador` añade `limitePendiente` y `gravedadPendiente`. El estado puede pasar a `Deslizando` cuando la superficie excede el límite configurado.
+
+## DetectorTecho [#detectortecho]
+
+`DetectorTecho` es una capa específica del jugador que registra colisiones que representan un techo y permite reaccionar ante golpes verticales durante el salto.
+
+## Por qué no mover todo a un Rigidbody [#por-qué-no-mover-todo-a-un-rigidbody]
+
+La arquitectura mantiene el cálculo de movimiento en los controladores y centraliza la aplicación física en `Locomocion`, lo que facilita reutilizar la misma infraestructura entre distintos tipos de personaje.
+
+
+# Suavizado (/docs/personaje/v1/fundamentos/suavizado)
+
+
+
+El módulo incluye `SuavizadoPosicion` y `SuavizadoRotacion` para evitar transiciones bruscas entre estados de transform.
+
+## Cuándo utilizarlo [#cuándo-utilizarlo]
+
+Es útil cuando una posición o rotación cambia por una fuente discreta: red, teletransporte, cambio de objetivo o actualización externa.
+
+## Qué no hace [#qué-no-hace]
+
+El suavizado no resuelve la autoridad, la predicción ni la sincronización. Sólo decide cómo llegar visualmente de un estado a otro.
+
+```text
+Estado recibido
+     ↓
+Suavizado
+     ↓
+Transform visual
+```
+
+En un juego en red puede utilizarse junto a Eco, pero debe permanecer separado del estado autoritativo que se sincroniza.
 
 
 # Configurar la entrada (/docs/personaje/v1/guias/configurar-entrada)
@@ -15637,238 +16913,6 @@ En términos de arquitectura, la vista debe responder a:
 * si posición, rotación y propiedades deben suavizarse.
 
 Esto permite que el componente `Camara` permanezca estable mientras el contexto cambia.
-
-
-# Animación y audio (/docs/personaje/v1/fundamentos/animacion-y-audio)
-
-
-
-`AnimacionPersonaje` y `AudioPersonaje` son capas de presentación. El controlador no necesita conocer los clips concretos para resolver su movimiento.
-
-## Animación [#animación]
-
-`AnimacionPersonaje` recibe referencias del controlador y del `Animator` y actualiza sus variables críticas desde el estado de movimiento.
-
-```text
-Jugador / Personaje
-       ↓
-estado + velocidad
-       ↓
-AnimacionPersonaje
-       ↓
-Animator
-```
-
-## Audio [#audio]
-
-`AudioPersonaje` utiliza el movimiento, locomoción y eventos del personaje para reproducir pasos, salto y otros efectos.
-
-## Recomendación [#recomendación]
-
-Mantén las reglas de gameplay fuera de estas capas. Una animación puede cambiar sin alterar la forma en que `Jugador` calcula su velocidad.
-
-## Eventos [#eventos]
-
-El controlador puede notificar eventos como el aterrizaje. La presentación puede reaccionar a ellos para reproducir sonido o modificar animaciones sin convertirlos en parte del cálculo de locomoción.
-
-
-# Arquitectura (/docs/personaje/v1/fundamentos/arquitectura)
-
-
-
-El módulo está organizado por responsabilidades. El controlador calcula la intención y el estado de movimiento; `Locomocion` encapsula el movimiento físico; los sensores proporcionan información del entorno; animación y audio presentan el resultado.
-
-```text
-Entrada / Ruta
-      ↓
-Controlador
-      ↓
-Locomocion ← Sensores
-      ↓
-Transform
-      ↓
-Animación / Audio
-```
-
-## Capas principales [#capas-principales]
-
-| Capa                 | Responsabilidad                                   |
-| -------------------- | ------------------------------------------------- |
-| `Jugador`            | Control humano, salto, aire y estados del jugador |
-| `Personaje`          | Movimiento por ruta y gravedad                    |
-| `Locomocion`         | Aplicación y ajuste del movimiento físico         |
-| `Sensor`             | Detección de suelo, superficies y entorno         |
-| `DetectorTecho`      | Detección específica de techos para el jugador    |
-| `AnimacionPersonaje` | Traducción de estado a Animator                   |
-| `AudioPersonaje`     | Pasos, salto y eventos de movimiento              |
-| `SuavizadoPosicion`  | Transición visual de posición                     |
-| `SuavizadoRotacion`  | Transición visual de rotación                     |
-
-## Ciclo de actualización [#ciclo-de-actualización]
-
-`Jugador` y `Personaje` separan trabajo entre `Update`, `FixedUpdate` y `LateUpdate`. La entrada y presentación se actualizan en el ciclo de frame; la resolución del movimiento y gravedad utiliza `FixedUpdate`; los sensores se actualizan después del movimiento cuando corresponde.
-
-## Por qué está separado [#por-qué-está-separado]
-
-La separación permite sustituir una fuente de movimiento sin reescribir la presentación. Un NPC puede utilizar una ruta mientras un jugador utiliza entrada humana y ambos reutilizan la misma locomoción, sensores y animación.
-
-
-# Controladores (/docs/personaje/v1/fundamentos/controladores)
-
-
-
-## Personaje [#personaje]
-
-`Personaje` está orientado a personajes que reciben posiciones objetivo mediante `camino`, representado por una lista de `PuntoRuta`.
-
-Su responsabilidad principal es calcular el vector hacia el punto actual, aplicar velocidad de movimiento y procesar gravedad.
-
-## Jugador [#jugador]
-
-`Jugador` añade control directo mediante `ControladorEntradaJugador`. Además incorpora salto, control aéreo, fricción, pendientes y estados como suelo, deslizamiento, ascenso, descenso y salto.
-
-## Comparación [#comparación]
-
-| Característica     | Personaje                     | Jugador                      |
-| ------------------ | ----------------------------- | ---------------------------- |
-| Ruta por puntos    | Sí                            | No es su mecanismo principal |
-| Entrada humana     | No                            | Sí                           |
-| Salto              | No es el foco                 | Sí                           |
-| Control aéreo      | Básico/no específico          | Sí                           |
-| Cámara relativa    | No                            | Sí, mediante `trCamara`      |
-| Detección de techo | No                            | Sí                           |
-| Animación          | Sí                            | Sí                           |
-| Audio              | Puede reutilizar presentación | Sí, integrado en `Jugador`   |
-
-## Elección recomendada [#elección-recomendada]
-
-Usa `Jugador` para el personaje controlado directamente por el usuario. Usa `Personaje` para actores que siguen rutas o para una base sencilla de movimiento que después sea especializada por otro controlador.
-
-
-# Entrada del jugador (/docs/personaje/v1/fundamentos/entrada-del-jugador)
-
-
-
-`Jugador` no acopla la lógica de movimiento a una acción concreta del teclado o mando. Utiliza `ControladorEntradaJugador` como capa intermedia.
-
-```text
-Input del usuario
-      ↓
-ControladorEntradaJugador
-      ↓
-Jugador
-      ↓
-Movimiento / salto
-```
-
-## Ventajas [#ventajas]
-
-* permite cambiar el backend de entrada sin reescribir el controlador;
-* separa intención de resolución física;
-* facilita pruebas del movimiento sin depender directamente de UI o dispositivos.
-
-## Movimiento relativo a cámara [#movimiento-relativo-a-cámara]
-
-`Jugador.trCamara` puede definir una referencia para calcular el movimiento respecto a la orientación de la cámara. Si no se asigna, el controlador utiliza sus propios ejes.
-
-## Salto [#salto]
-
-`Jugador` distingue entre salto pulsado, mantenido y soltado y utiliza `velSalto` y `duracionSalto` para controlar la respuesta. Esto permite implementar saltos variables sin mezclar la lectura de entrada con la aplicación física.
-
-
-# Fundamentos (/docs/personaje/v1/fundamentos/index)
-
-
-
-<Cards>
-  <Card title="Arquitectura" href="/docs/personaje/v1/fundamentos/arquitectura">
-    Cómo se separan control, locomoción, sensores y presentación.
-  </Card>
-
-  <Card title="Controladores" href="/docs/personaje/v1/fundamentos/controladores">
-    Diferencias entre `Personaje` y `Jugador`.
-  </Card>
-
-  <Card title="Locomoción y sensores" href="/docs/personaje/v1/fundamentos/locomocion-y-sensores">
-    Movimiento físico y detección del entorno.
-  </Card>
-
-  <Card title="Entrada del jugador" href="/docs/personaje/v1/fundamentos/entrada-del-jugador">
-    Separación entre input e implementación del movimiento.
-  </Card>
-
-  <Card title="Animación y audio" href="/docs/personaje/v1/fundamentos/animacion-y-audio">
-    Presentación basada en el estado del controlador.
-  </Card>
-
-  <Card title="Suavizado" href="/docs/personaje/v1/fundamentos/suavizado">
-    Transiciones visuales de posición y rotación.
-  </Card>
-</Cards>
-
-
-# Locomoción y sensores (/docs/personaje/v1/fundamentos/locomocion-y-sensores)
-
-
-
-`Locomocion` es la capa que recibe la velocidad calculada por el controlador y se encarga de afinar y aplicar el movimiento sobre el GameObject.
-
-## Flujo [#flujo]
-
-```text
-Controlador
-  ↓ velocidad
-Locomocion
-  ↓
-Sensor
-  ↓
-Estado físico
-  ↓
-Movimiento aplicado
-```
-
-## Sensor [#sensor]
-
-El sensor comprueba información del entorno necesaria para saber si el personaje está sobre una superficie, cómo responde a pendientes y cuándo deben actualizarse sus comprobaciones.
-
-Los controladores utilizan métodos como `ComprobarSuelo`, `EnSuelo`, `RangoExtendidoSensor` y `ActualizarSensor` para coordinar estas comprobaciones con el ciclo físico.
-
-## Jugador y pendientes [#jugador-y-pendientes]
-
-`Jugador` añade `limitePendiente` y `gravedadPendiente`. El estado puede pasar a `Deslizando` cuando la superficie excede el límite configurado.
-
-## DetectorTecho [#detectortecho]
-
-`DetectorTecho` es una capa específica del jugador que registra colisiones que representan un techo y permite reaccionar ante golpes verticales durante el salto.
-
-## Por qué no mover todo a un Rigidbody [#por-qué-no-mover-todo-a-un-rigidbody]
-
-La arquitectura mantiene el cálculo de movimiento en los controladores y centraliza la aplicación física en `Locomocion`, lo que facilita reutilizar la misma infraestructura entre distintos tipos de personaje.
-
-
-# Suavizado (/docs/personaje/v1/fundamentos/suavizado)
-
-
-
-El módulo incluye `SuavizadoPosicion` y `SuavizadoRotacion` para evitar transiciones bruscas entre estados de transform.
-
-## Cuándo utilizarlo [#cuándo-utilizarlo]
-
-Es útil cuando una posición o rotación cambia por una fuente discreta: red, teletransporte, cambio de objetivo o actualización externa.
-
-## Qué no hace [#qué-no-hace]
-
-El suavizado no resuelve la autoridad, la predicción ni la sincronización. Sólo decide cómo llegar visualmente de un estado a otro.
-
-```text
-Estado recibido
-     ↓
-Suavizado
-     ↓
-Transform visual
-```
-
-En un juego en red puede utilizarse junto a Eco, pero debe permanecer separado del estado autoritativo que se sincroniza.
 
 
 # APIs de bajo nivel (/docs/red/v1/referencia/api/bajo-nivel)
