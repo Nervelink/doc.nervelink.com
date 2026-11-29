@@ -100,7 +100,15 @@ Texto escrito
 | Terminal      | Motor lógico: registra, analiza y ejecuta comandos y mantiene el historial.         |
 | VistaTerminal | Compone los controles visuales y conecta la vista con el motor lógico.              |
 
-Nix utiliza infraestructura compartida de Nvs, especialmente `Log` y `CanalLog`. Nvs no forma parte del módulo propio de Nix. Nvh es otro sistema independiente.
+## Relación con otros sistemas [#relación-con-otros-sistemas]
+
+| Sistema             | Relación con Nix                                                                                                                                                           |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Nvs · NERvSDK**   | Proporciona `Log` y `CanalLog`, que Nix utiliza para registrar actividad. Es una dependencia compartida, no parte del módulo Nix.                                          |
+| **Eco · NetCode**   | Integra comandos de diagnóstico de red mediante `[Nix]`, `[NixDescripcion]` y parámetros inyectados de tipo `Terminal`. La integración vive en Eco; Nix no depende de Eco. |
+| **Nvh · Nerve Hub** | Puede distribuir Nix como producto, pero no participa en el runtime ni en el análisis de comandos.                                                                         |
+
+La frontera del código propio de Nix sigue siendo `src/Assets/NerveLink/Nix/`. Los comandos de Eco se implementan y mantienen en el repositorio de Eco.
 
 <Callout title="Fuente de verdad" type="info">
   La implementación de [Nervelink/nix](https://github.com/Nervelink/nix) define el comportamiento real. Cuando un ejemplo, test o comentario no coincida con el código, registra la discrepancia y no presentes la conducta como contrato estable hasta resolverla.

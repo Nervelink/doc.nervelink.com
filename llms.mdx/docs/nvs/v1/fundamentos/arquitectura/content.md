@@ -8,19 +8,20 @@ El código propio se encuentra bajo `src/Assets/NerveLink/Nvs/`. El repositorio 
 
 ## Mapa de módulos [#mapa-de-módulos]
 
-| Carpeta       | Responsabilidad                                               |
-| ------------- | ------------------------------------------------------------- |
-| `Sistemas`    | Cardinal, contratos, atributo de registro e identidad global. |
-| `Vesta`       | Pooling de GameObjects.                                       |
-| `Log`         | Logs por canal, severidad y sesión.                           |
-| `Dados`       | Fórmulas de dados y reglas avanzadas.                         |
-| `Produccion`  | Perfiles, validación, builds, versionado e integración Steam. |
-| `IMGUI`       | Controles y utilidades editoriales.                           |
-| `Iconos`      | Catálogo de iconos y temas visuales.                          |
-| `Lineas`      | API de dibujo y adaptadores para pipelines gráficos.          |
-| `Primitivas`  | Creación de objetos desde el Editor.                          |
-| `MiniScripts` | Componentes auxiliares.                                       |
-| `Editor`      | Configurador de proyecto y requisitos.                        |
+| Carpeta                       | Responsabilidad                                                          |
+| ----------------------------- | ------------------------------------------------------------------------ |
+| `Sistemas`                    | Cardinal, contratos, atributo de registro e identidad global.            |
+| `Vesta`                       | Pooling de GameObjects.                                                  |
+| `Log`                         | Logs por canal, severidad y sesión.                                      |
+| `Dados`                       | Fórmulas de dados y reglas avanzadas.                                    |
+| `Produccion`                  | Perfiles, validación, builds, versionado e integración Steam.            |
+| `IMGUI`                       | Controles y utilidades editoriales.                                      |
+| `Iconos`                      | Catálogo de iconos y temas visuales.                                     |
+| `Lineas`                      | API de dibujo y adaptadores para pipelines gráficos.                     |
+| `Primitivas`                  | Creación de objetos desde el Editor.                                     |
+| `MiniScripts`                 | Componentes auxiliares.                                                  |
+| `Editor/ConfiguradorProyecto` | Herramientas de Editor para revisar y comprobar requisitos del proyecto. |
+| `Editor`                      | Configurador de proyecto y requisitos.                                   |
 
 ## Runtime y Editor [#runtime-y-editor]
 

@@ -98,6 +98,15 @@ Publicar  ←  Desarrollo  ←  Actualizar / Retirar
   Esta documentación describe la implementación del repositorio [Nervelink/nvh](https://github.com/Nervelink/nvh). Si la documentación y el código discrepan, comprueba el comportamiento real del código y registra la discrepancia antes de modificar cualquiera de los dos.
 </Callout>
 
-## Ecosistema Nerve Link [#ecosistema-nerve-link]
+## Relación con el ecosistema Nerve Link [#relación-con-el-ecosistema-nerve-link]
 
-Nvh gestiona productos incorporados a un proyecto Unity. Nvs proporciona bibliotecas compartidas. Pandora mantiene un gestor independiente para sus módulos e integraciones. Nvh puede distribuir Pandora como producto, pero no administra sus paquetes internos ni comparte su almacén de repositorios.
+Nvh es una herramienta del Editor dedicada a administrar productos y sus instalaciones. No es una dependencia de runtime de los sistemas que distribuye.
+
+| Sistema           | Responsabilidad                                                          | Relación con Nvh                                                                                                   |
+| ----------------- | ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------ |
+| **Nvs · NERvSDK** | Bibliotecas compartidas, ciclo de vida, identidad, logging y utilidades. | Puede distribuirse como producto; Nvh no ejecuta sus sistemas.                                                     |
+| **Eco · NetCode** | Conexiones, canales, jugadores, objetos y comunicación de red.           | Puede distribuirse como producto; su runtime no depende de la ventana Nvh.                                         |
+| **Nix**           | Terminal interactiva de Unity para ejecutar comandos C# registrados.     | Puede distribuirse como producto; Nvh no interviene en la ejecución de comandos.                                   |
+| **Pandora**       | Gestor independiente de módulos e integraciones propios.                 | Nvh puede distribuir Pandora como producto, pero no administra sus módulos ni comparte su almacén de repositorios. |
+
+Nvh administra catálogo, fuentes, versiones e instalaciones. Las APIs y los ciclos de vida de Nvs, Eco y Nix pertenecen a sus respectivos repositorios.

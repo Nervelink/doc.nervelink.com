@@ -26,14 +26,14 @@ Esto identifica la versión del proyecto de desarrollo. No constituye por sí so
 
 ## Límites entre producto y entorno [#límites-entre-producto-y-entorno]
 
-| Elemento                    | Relación con Eco                                           | ¿Parte de NetCode? |
-| --------------------------- | ---------------------------------------------------------- | ------------------ |
-| `src/Assets/NerveLink/Red/` | Implementación propia de red                               | Sí                 |
-| Nvs                         | Contratos e infraestructura base utilizada por el proyecto | No                 |
-| Nix                         | Integración de comandos y diagnóstico de Eco               | No                 |
-| Nvh                         | Gestión de productos del ecosistema                        | No                 |
+| Elemento                    | Relación con Eco                                                              | ¿Parte de NetCode? |
+| --------------------------- | ----------------------------------------------------------------------------- | ------------------ |
+| `src/Assets/NerveLink/Red/` | Implementación propia de red.                                                 | Sí                 |
+| Nvs                         | Contratos e infraestructura base: `ISistema`, `IDGlobal`, logging y Cardinal. | No                 |
+| Nix                         | API de terminal usada por comandos de diagnóstico incluidos en `Eco.cs`.      | No                 |
+| Nvh                         | Gestión de productos desde Unity Editor.                                      | No                 |
 
-No incluyas APIs, funcionalidades o carpetas de esos sistemas en el inventario de módulos de Eco. Si una función de Red depende de ellos, documenta la dependencia y el punto de integración.
+Nvs y Nix son dependencias de código/integración de la revisión actual; Nvh es una herramienta externa de distribución. No incluyas sus APIs ni carpetas en el inventario de módulos de Eco.
 
 ## Matriz de integración [#matriz-de-integración]
 

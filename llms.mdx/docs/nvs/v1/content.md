@@ -70,6 +70,32 @@ NERvSDK (NVS) reúne bibliotecas y herramientas para proyectos Unity. El código
 | IMGUI e Iconos | Controles y recursos de Editor.                               |
 | Lineas         | Herramientas de dibujo y renderizado.                         |
 
+## Alcance de esta documentación [#alcance-de-esta-documentación]
+
+NERvSDK contiene más utilidades que las APIs desarrolladas en profundidad en esta sección. Las páginas de Fundamentos, Guías y Referencia cubren principalmente Cardinal, IDGlobal, Vesta, Log, Dados y Producción. Los módulos de interfaz, dibujo y Editor se describen a nivel de arquitectura cuando dependen de recursos o integraciones del proyecto anfitrión.
+
+| Área adicional           | Alcance                                                                          |
+| ------------------------ | -------------------------------------------------------------------------------- |
+| **IMGUI e Iconos**       | Controles, estilos, recursos e iconos para herramientas de Editor.               |
+| **Lineas**               | Utilidades de dibujo y adaptadores para pipelines gráficos.                      |
+| **ConfiguradorProyecto** | Herramientas de Editor y comprobación de requisitos del proyecto.                |
+| **Primitivas**           | Utilidades para crear y organizar objetos desde el Editor.                       |
+| **MiniScripts**          | Componentes auxiliares reutilizables; no constituyen un framework independiente. |
+
+La presencia de una carpeta no garantiza que todas sus clases sean runtime, autónomas o libres de recursos de Pandora. Consulta [Arquitectura y módulos](/docs/nvs/v1/fundamentos/arquitectura) y [Requisitos](/docs/nvs/v1/requisitos) antes de integrar una utilidad de forma aislada.
+
+## Relación con los demás sistemas [#relación-con-los-demás-sistemas]
+
+Nvs proporciona contratos e infraestructura compartida, pero no absorbe a los sistemas que la utilizan.
+
+| Sistema           | Uso comprobado de Nvs                                                                                    |
+| ----------------- | -------------------------------------------------------------------------------------------------------- |
+| **Eco · NetCode** | Implementa ISistema, hereda de IDGlobal y utiliza Log / CanalLog. Cardinal administra su inicialización. |
+| **Nix**           | Utiliza Log y CanalLog para registrar actividad.                                                         |
+| **Nvh**           | Gestor de productos del Editor. No forma parte del SDK runtime ni se inicializa mediante Cardinal.       |
+
+Eco integra además comandos de diagnóstico mediante Nix; esa relación pertenece a Eco, no convierte a Nix en un módulo de Nvs.
+
 ## Fuente de verdad [#fuente-de-verdad]
 
 <Callout title="Documentación ligada a la implementación" type="info">

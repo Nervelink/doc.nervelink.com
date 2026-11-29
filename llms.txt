@@ -158,7 +158,7 @@
   - Nucleo: SDK Core — Preview
     - [Inicio](/docs/nucleo/v2)
 - Nvh
-  - nvh
+  - Nerve Hub
 
     - **Introducción**
     - [Inicio Rápido](/docs/nvh/v1): Punto de entrada de la documentación de Nerve Hub.
@@ -187,7 +187,7 @@
       - [Enumeraciones](/docs/nvh/v1/referencia/enumeraciones): Categorías, métodos, estados, tipos de repositorio y fases.
       - [Rutas y persistencia](/docs/nvh/v1/referencia/rutas-y-persistencia): Rutas centralizadas y formatos de almacenamiento.
 - Nvs
-  - nvs
+  - NERvSDK
 
     - **Introducción**
     - [Inicio rápido](/docs/nvs/v1): Entrada a NERvSDK, sus módulos principales y los recorridos recomendados.
@@ -255,7 +255,7 @@
       - [SuavizadoRotacion](/docs/personaje/v1/referencia/suavizado-rotacion): Suavizado visual entre rotaciones.
       - [PuntoRuta](/docs/personaje/v1/referencia/punto-ruta): Punto de una ruta utilizada por el controlador Personaje.
 - Red
-  - Red
+  - Eco · NetCode
 
     - **Introducción**
     - [Inicio Rápido](/docs/red/v1): Instala la base conceptual de Eco NetCode y completa tu primera integración de red.

@@ -8,19 +8,25 @@ Una parte importante de la arquitectura de Eco ocurre fuera de las llamadas que 
 
 ## Arranque del sistema [#arranque-del-sistema]
 
-`Eco` se integra con el arranque de Pandora y se inicializa como sistema. Su `Iniciar()` registra sus RCR, instala los eventos internos y crea el servidor local cuando corresponde.
+`Eco` declara el contrato de sistema de Nvs mediante `[Sistema("Eco", 10)]` e implementa `ISistema`. Cardinal descubre el componente y administra la llamada a `Iniciar()`; no crees ni inicialices manualmente una segunda instancia.
+
+Durante `Iniciar()`, Eco prepara el registro de RCR, enlaza sus eventos internos y crea/inicia el servidor cuando corresponde.
 
 ```text
-Alexandria
-    │
-    └── Eco.Iniciar()
-          ├── Registrar RCR
-          ├── Inicializar eventos
-          ├── Crear / iniciar Servidor
-          └── Activar cliente y procesamiento
+Bootstrap del proyecto
+        │
+        ▼
+Cardinal (Nvs)
+        │ descubre [Sistema("Eco", 10)]
+        ▼
+     Eco.Iniciar()
+        ├── Registrar RCR
+        ├── Inicializar eventos
+        ├── Crear / iniciar Servidor
+        └── Activar procesamiento
 ```
 
-No necesitas llamar manualmente a `Eco.Iniciar()` en el uso normal.
+La integración del ciclo de vida pertenece a Cardinal/Nvs. Pandora no es el sistema que registra ni administra a Eco.
 
 ## Componente y ActualizadorRed [#componente-y-actualizadorred]
 

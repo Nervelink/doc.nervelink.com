@@ -77,6 +77,18 @@ Para conocer la versión de Unity del proyecto de referencia, las dependencias e
                   TCP / UDP
 ```
 
+## Relación con el ecosistema [#relación-con-el-ecosistema]
+
+Eco se limita al código de NetCode bajo `src/Assets/NerveLink/Red/`, aunque utiliza APIs de otros sistemas del proyecto:
+
+| Sistema           | Relación real                                                                                                                       |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| **Nvs · NERvSDK** | Dependencia base: Eco implementa `ISistema`, hereda de `IDGlobal` y utiliza `Log` / `CanalLog`. Cardinal gestiona su ciclo de vida. |
+| **Nix**           | Eco importa `Nvl.Nix` y registra comandos de diagnóstico con atributos como `[Nix]` y `[NixDescripcion]`.                           |
+| **Nvh**           | Herramienta de Editor para distribuir productos; no participa en el runtime ni en el protocolo de red.                              |
+
+Esta integración no amplía la frontera del producto: las clases de Nvs y Nix siguen perteneciendo a sus propios repositorios. Consulta [Requisitos y limitaciones](/docs/red/v1/requisitos) para las dependencias y [Mapa completo del sistema](/docs/red/v1/fundamentos/mapa-completo) para el inventario de módulos de NetCode.
+
 ## Qué leer después [#qué-leer-después]
 
 <Cards>
