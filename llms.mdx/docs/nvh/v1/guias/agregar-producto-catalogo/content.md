@@ -6,38 +6,79 @@
 
 Un producto se registra en el asset `CatalogoPaquetes`. Antes de darlo de alta, prepara el repositorio remoto o el archivo UnityPackage que distribuirá su contenido.
 
-## Datos básicos [#datos-básicos]
+## Preparar la definición [#preparar-la-definición]
 
-Completa la definición `Paquete`:
+Los datos de `Paquete` se pueden agrupar por propósito:
 
-* `paqueteID`: identificador único.
-* `nombre` y `descripcion`: información visible.
-* `version`: versión válida.
-* `categoria`: Base, Modulo, Integracion o Experimental.
-* `metodoInstalacion`: RepositorioGit o UnityPackage.
-* `dependencias`: identificadores y versiones mínimas requeridas.
-* `etiquetas`, `nombreAutor`, `sitioAutor` e `icono`: metadatos de presentación.
-* `rutasLogica`: contenido que pertenece al producto.
-* `fuente`: nombre local, URL, rama y directorio interno.
+| Grupo                   | Campos                                            |
+| ----------------------- | ------------------------------------------------- |
+| Identidad               | `paqueteID`, `nombre`, `descripcion`              |
+| Versión y clasificación | `version`, `categoria`                            |
+| Distribución            | `metodoInstalacion`, `fuente`                     |
+| Contenido               | `rutasLogica`                                     |
+| Requisitos              | `dependencias`                                    |
+| Presentación            | `etiquetas`, `nombreAutor`, `sitioAutor`, `icono` |
 
-## Rutas Git [#rutas-git]
+## Configurar la fuente [#configurar-la-fuente]
 
-Las rutas lógicas se expresan desde la raíz del proyecto Unity y deben comenzar por `Assets/`. El directorio de la fuente identifica la carpeta interna del repositorio. Nvh combina ambos valores al configurar Sparse Checkout y localizar el contenido.
+<Tabs items="['Repositorio Git', 'UnityPackage']">
+  <Tab value="Repositorio Git">
+    Configura nombre local, URL, rama y directorio interno del repositorio. Las rutas lógicas se expresan desde la raíz del proyecto Unity y deben comenzar por `Assets/`.
 
-Evita rutas absolutas, segmentos `.` o `..`, duplicados y solapamientos.
+    Nvh combina el directorio de la fuente con las rutas del producto para configurar Sparse Checkout y localizar el contenido.
+  </Tab>
 
-## UnityPackage [#unitypackage]
+  <Tab value="UnityPackage">
+    La fuente debe apuntar al directorio donde se encuentra el archivo de distribución. El nombre esperado es exactamente `<paqueteID>.unitypackage`.
+  </Tab>
+</Tabs>
 
-El archivo debe llamarse exactamente `<paqueteID>.unitypackage` y estar dentro del directorio configurado en la fuente.
+<Callout title="Las rutas son propiedad del producto" type="warn">
+  Evita rutas absolutas, segmentos `.` o `..`, duplicados y solapamientos con otros productos. Declara sólo contenido que el paquete pueda instalar, actualizar y retirar sin afectar a terceros.
+</Callout>
 
 ## Registrar y validar [#registrar-y-validar]
 
-La API `NervhubInicializador.OperacionesPaquetes` ofrece:
+<div className="fd-steps">
+  <div className="fd-step">
+    ### Preparar el contenido \[step] [#1-preparar-el-contenido-step]
 
-* `Agregar(Paquete)`: registra una definición nueva.
-* `Actualizar(Paquete)`: sustituye una definición existente.
-* `Eliminar(string)`: elimina una definición del catálogo.
+    Asegura que las rutas existen en el proyecto y que pertenecen al producto. Para Git, comprueba también que están presentes en la rama y el directorio configurados.
+  </div>
 
-El alta valida identificador, nombre, versión, categoría y método. La instalación y la publicación realizan validaciones adicionales sobre fuente, rutas y dependencias.
+  <div className="fd-step">
+    ### Completar `Paquete` \[step] [#2-completar-paquete-step]
 
-Prueba la instalación y desinstalación en un proyecto de desarrollo antes de distribuir el producto. Las rutas declaradas deben pertenecer al producto y no compartir contenido administrado por otro paquete.
+    Asigna un identificador único, nombre, versión válida, categoría, método, fuente y rutas. Añade dependencias sólo cuando sean necesarias.
+  </div>
+
+  <div className="fd-step">
+    ### Registrar la definición \[step] [#3-registrar-la-definición-step]
+
+    La API `NervhubInicializador.OperacionesPaquetes` ofrece:
+
+    | Método                | Efecto                               |
+    | --------------------- | ------------------------------------ |
+    | `Agregar(Paquete)`    | Registra una definición nueva.       |
+    | `Actualizar(Paquete)` | Sustituye una definición existente.  |
+    | `Eliminar(string)`    | Elimina una definición del catálogo. |
+  </div>
+
+  <div className="fd-step">
+    ### Probar el ciclo de vida \[step] [#4-probar-el-ciclo-de-vida-step]
+
+    Instala el producto en un proyecto de desarrollo, comprueba su contenido y prueba la desinstalación antes de distribuirlo.
+  </div>
+</div>
+
+## Qué valida cada fase [#qué-valida-cada-fase]
+
+| Fase             | Comprobaciones                                              |
+| ---------------- | ----------------------------------------------------------- |
+| Alta de catálogo | Identificador, nombre, versión, categoría y método.         |
+| Instalación      | Fuente, rutas, dependencias y estado instalado.             |
+| Publicación      | Fuente de Desarrollo, rutas declaradas y estado Git limpio. |
+
+<Callout title="Eliminar del catálogo no desinstala" type="info">
+  La definición del catálogo y la instalación del proyecto son registros distintos. Eliminar una definición no retira archivos ya instalados; utiliza [Desinstalar un producto](/docs/nvh/v1/guias/desinstalar-producto) para retirar una instalación.
+</Callout>

@@ -4,7 +4,25 @@
 
 # Modelo de datos [#modelo-de-datos]
 
-Nvh distingue la definición de un producto de su estado instalado y de la copia local de su repositorio.
+Nvh distingue tres conceptos que no deben confundirse: la definición disponible en el catálogo, el estado instalado en un proyecto y la copia local del repositorio que contiene el contenido.
+
+## Las tres piezas principales [#las-tres-piezas-principales]
+
+<Cards>
+  <Card title="Definición · Paquete" href="#definicion-del-producto">
+    Metadatos, versión, método, rutas y dependencias que describen un producto distribuible.
+  </Card>
+
+  <Card title="Instalación · Manifiesto" href="#instalacion-en-un-proyecto">
+    Estado y versión incorporados a un proyecto concreto, además de las rutas realmente registradas.
+  </Card>
+
+  <Card title="Fuente · Repositorio" href="/docs/nvh/v1/fundamentos/almacenamiento">
+    Ubicación remota y copia local utilizada para obtener o publicar contenido.
+  </Card>
+</Cards>
+
+## Tipos principales [#tipos-principales]
 
 | Tipo                 | Responsabilidad                                                         |
 | -------------------- | ----------------------------------------------------------------------- |
@@ -18,14 +36,53 @@ Nvh distingue la definición de un producto de su estado instalado y de la copia
 | `ManifiestoFuentes`  | Fuentes registradas en JSON.                                            |
 | `RepositorioLocal`   | Representación de una copia local de Git.                               |
 
-## Separación entre catálogo e instalación [#separación-entre-catálogo-e-instalación]
+## Definición del producto [#definición-del-producto]
 
-El catálogo describe los productos que se pueden distribuir. El manifiesto registra los productos incorporados a un proyecto concreto. La definición del catálogo puede cambiar después de una instalación; por eso el manifiesto conserva la versión, las rutas y las dependencias registradas en el momento de instalar.
+`Paquete` contiene la información que utiliza el catálogo para describir y distribuir un producto. Incluye identificador, nombre, descripción, versión, categoría, método de instalación, dependencias, metadatos de autor, rutas lógicas y fuente.
+
+La definición puede cambiar con el tiempo: por ejemplo, puede publicarse una versión nueva o corregirse una ruta.
+
+## Instalación en un proyecto [#instalación-en-un-proyecto]
+
+`InstalacionPaquete` conserva el registro de la instalación concreta: identificador, versión instalada, estado, método, rutas incorporadas y dependencias registradas.
+
+<Callout title="No reconstruyas la instalación desde el catálogo actual" type="warn">
+  El catálogo puede cambiar después de instalar un producto. Para actualizar o desinstalar, Nvh necesita respetar la versión y las rutas que el manifiesto registra para esa instalación.
+</Callout>
 
 ## Persistencia [#persistencia]
 
-* `CatalogoPaquetes` se almacena como asset de Unity.
-* `ManifiestoProyecto` y `ManifiestoFuentes` se serializan como JSON mediante `JsonUtility`.
-* Las copias Git se almacenan en directorios locales separados por tipo.
+<Tabs items="['Catálogo', 'Manifiestos', 'Repositorios']">
+  <Tab value="Catálogo">
+    `CatalogoPaquetes` se almacena como asset de Unity, dentro de `Assets`. Describe los productos disponibles.
+  </Tab>
 
-Consulta [Almacenamiento](./almacenamiento) para conocer las ubicaciones.
+  <Tab value="Manifiestos">
+    `ManifiestoProyecto` y `ManifiestoFuentes` se serializan como JSON mediante `JsonUtility`. Guardan el estado del proyecto y las fuentes registradas.
+  </Tab>
+
+  <Tab value="Repositorios">
+    Las copias Git viven fuera de `Assets`. Se separan por tipo: Caché temporal y Desarrollo persistente.
+  </Tab>
+</Tabs>
+
+## Relaciones [#relaciones]
+
+```text
+CatalogoPaquetes
+   └── Paquete
+       ├── VersionPaquete
+       ├── DependenciaPaquete (0..n)
+       ├── FuenteRepositorio
+       └── rutasLogica (0..n)
+
+ManifiestoProyecto
+   └── InstalacionPaquete (0..n)
+       ├── versión instalada
+       ├── estado
+       ├── método
+       ├── rutasInstaladas
+       └── dependencias registradas
+```
+
+Consulta [Almacenamiento](./almacenamiento) para conocer las ubicaciones y [Versiones y dependencias](./versionado-y-dependencias) para las reglas de validación.
