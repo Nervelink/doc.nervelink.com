@@ -2155,62 +2155,82 @@ El paquete `com.pandora.modulo.camara` declara actualmente:
 El difuminado puede aumentar coste de render y memoria. `Resolucion`, `RegionDifuminada` y `actualizacionMax` existen precisamente para limitar ese coste. fileciteturn419file0
 
 
-# Fundamentos (/docs/cid/v1/fundamentos)
+# Arquitectura (/docs/misiones/v1/fundamentos/arquitectura)
 
 
 
-Esta página será el punto de partida para explicar la arquitectura y los conceptos principales de `Cid`.
+`Misiones` está diseñado como una capa de datos apoyada sobre `Pandora.Motor`. El manifiesto declara una futura lógica de misión principal, secundarias y ramificaciones, pero la implementación actual visible en el repositorio se reduce a `DatosMisiones`. fileciteturn451file0
 
+```text
+Pandora.Motor
+      │
+      ▼
+    IDatos
+      │
+      ▼
+DatosMisiones
+      │
+      ▼
+Resources/Datos/DatosMisiones
+```
 
-# Guías (/docs/cid/v1/guias)
+La separación es útil porque permite que la definición de misiones permanezca fuera de los sistemas de gameplay que posteriormente consuman esos datos.
 
-
-
-Esta página reunirá los workflows y procedimientos recomendados para trabajar con `Cid`.
-
-
-# Inicio Rápido (/docs/cid/v1)
-
-
-
-<Callout title="Documentación en preparación" type="info">
-  Esta sección define la estructura base de `Cid`. El contenido específico se añadirá dentro de `Contenido`.
+<Callout title="Límite actual" type="warn">
+  No existe actualmente en el árbol analizado un controlador de estado de misión, evaluador de objetivos, gestor de ramas ni resolvedor de recompensas. La documentación no los trata como API disponible.
 </Callout>
 
-<Cards>
-  <Card title="Fundamentos" href="/docs/cid/v1/fundamentos">
-    Conceptos y arquitectura de Cid.
-  </Card>
 
-  <Card title="Guías" href="/docs/cid/v1/guias">
-    Workflows prácticos.
-  </Card>
-
-  <Card title="Referencia" href="/docs/cid/v1/referencia">
-    API y detalles técnicos.
-  </Card>
-</Cards>
-
-
-# Preguntas frecuentes (/docs/cid/v1/preguntas-frecuentes)
+# Ciclo de carga (/docs/misiones/v1/fundamentos/ciclo-de-carga)
 
 
 
-Esta página reunirá las dudas habituales sobre instalación, arquitectura, uso y limitaciones de `Cid`.
+El módulo utiliza dos rutas de acceso principales.
+
+<Steps>
+  <Step>
+    En el editor, `DatosMisiones` se inicializa mediante `IDatos.Inicializar<DatosMisiones>()`.
+  </Step>
+
+  <Step>
+    La ruta predeterminada de datos se define como `Assets/Pandora/Datos/Misiones/Resources`.
+  </Step>
+
+  <Step>
+    En ejecución, `DatosMisiones.I` busca `Datos/DatosMisiones` mediante `Resources.Load`.
+  </Step>
+
+  <Step>
+    Cuando se necesita una carga independiente, `DatosMisiones.Cargar()` delega en `IDatos.Cargar<DatosMisiones>()`.
+  </Step>
+</Steps>
+
+La ruta del editor y la ruta usada por `Resources.Load` cumplen funciones diferentes: la primera localiza los datos predeterminados del paquete; la segunda identifica el recurso que Unity puede cargar en ejecución. fileciteturn453file0
 
 
-# Referencia (/docs/cid/v1/referencia)
+# Modelo de datos (/docs/misiones/v1/fundamentos/modelo-de-datos)
 
 
 
-Esta página será la entrada de la referencia técnica de `Cid`: tipos, API, propiedades y detalles de implementación.
+La pieza disponible actualmente es `DatosMisiones`, una clase de datos que hereda de `IDatos` de `Pandora.Motor`. Su responsabilidad es localizar la base de datos de misiones y proporcionar acceso a ella. fileciteturn453file0
 
+## Acceso global [#acceso-global]
 
-# Requisitos (/docs/cid/v1/requisitos)
+`DatosMisiones.I` mantiene una instancia cargada desde:
 
+```text
+Resources/Datos/DatosMisiones
+```
 
+La carga utiliza `Resources.Load` y devuelve el recurso `DatosMisiones` existente. fileciteturn453file0
 
-Esta página establecerá los requisitos, dependencias, versiones compatibles y limitaciones conocidas de `Cid`.
+## Carga de una copia [#carga-de-una-copia]
+
+`DatosMisiones.Cargar()` delega en `IDatos.Cargar<DatosMisiones>()`. Esto debe entenderse como un mecanismo diferente al acceso de la propiedad `I`: la aplicación puede trabajar con una copia cargada mediante la infraestructura genérica de datos. fileciteturn453file0
+
+<Callout title="Datos frente a estado" type="info">
+  La base de datos define contenido. El estado de una misión activa —por ejemplo, si un objetivo fue completado— debe pertenecer al sistema de ejecución que consuma esos datos, no a `DatosMisiones`.
+</Callout>
 
 
 # Cargar los datos (/docs/misiones/v1/guias/cargar-datos)
@@ -2328,468 +2348,546 @@ Assets/Pandora/Datos/Misiones/Resources
 Esto forma parte del tooling de datos; no es una operación que el gameplay deba repetir manualmente. fileciteturn453file0
 
 
-# Arquitectura (/docs/misiones/v1/fundamentos/arquitectura)
+# Análisis y tokenización (/docs/nix/v1/fundamentos/analisis-y-tokenizacion)
 
 
 
-`Misiones` está diseñado como una capa de datos apoyada sobre `Pandora.Motor`. El manifiesto declara una futura lógica de misión principal, secundarias y ramificaciones, pero la implementación actual visible en el repositorio se reduce a `DatosMisiones`. fileciteturn451file0
+# Análisis y tokenización [#análisis-y-tokenización]
 
-```text
-Pandora.Motor
-      │
-      ▼
-    IDatos
-      │
-      ▼
-DatosMisiones
-      │
-      ▼
-Resources/Datos/DatosMisiones
-```
+AnalisisComando interpreta el nombre y compara los argumentos con las firmas registradas. Tokenizador delega cada valor a un analizador compatible con el tipo esperado.
 
-La separación es útil porque permite que la definición de misiones permanezca fuera de los sistemas de gameplay que posteriormente consuman esos datos.
+## Estados de análisis [#estados-de-análisis]
 
-<Callout title="Límite actual" type="warn">
-  No existe actualmente en el árbol analizado un controlador de estado de misión, evaluador de objetivos, gestor de ramas ni resolvedor de recompensas. La documentación no los trata como API disponible.
-</Callout>
+Los analizadores reconocen valores completos, prefijos parciales o entradas inválidas. Estos estados permiten mostrar feedback mientras el usuario escribe y diferenciar un comando desconocido de argumentos incorrectos.
 
+| Estado   | Significado                                              |
+| -------- | -------------------------------------------------------- |
+| Completo | El texto representa un valor válido del tipo esperado.   |
+| Parcial  | El texto puede completarse hasta formar un valor válido. |
+| Fallido  | El texto no puede convertirse en el valor esperado.      |
 
-# Ciclo de carga (/docs/misiones/v1/fundamentos/ciclo-de-carga)
+## Tipos con analizadores [#tipos-con-analizadores]
 
+La implementación incluye analizadores para booleanos, caracteres, cadenas, números, enumeraciones, Color, Quaternion, Rect, vectores y listas, además de tipos internos de Nix.
 
+## Formatos [#formatos]
 
-El módulo utiliza dos rutas de acceso principales.
-
-<Steps>
-  <Step>
-    En el editor, `DatosMisiones` se inicializa mediante `IDatos.Inicializar<DatosMisiones>()`.
-  </Step>
-
-  <Step>
-    La ruta predeterminada de datos se define como `Assets/Pandora/Datos/Misiones/Resources`.
-  </Step>
-
-  <Step>
-    En ejecución, `DatosMisiones.I` busca `Datos/DatosMisiones` mediante `Resources.Load`.
-  </Step>
-
-  <Step>
-    Cuando se necesita una carga independiente, `DatosMisiones.Cargar()` delega en `IDatos.Cargar<DatosMisiones>()`.
-  </Step>
-</Steps>
-
-La ruta del editor y la ruta usada por `Resources.Load` cumplen funciones diferentes: la primera localiza los datos predeterminados del paquete; la segunda identifica el recurso que Unity puede cargar en ejecución. fileciteturn453file0
-
-
-# Modelo de datos (/docs/misiones/v1/fundamentos/modelo-de-datos)
-
-
-
-La pieza disponible actualmente es `DatosMisiones`, una clase de datos que hereda de `IDatos` de `Pandora.Motor`. Su responsabilidad es localizar la base de datos de misiones y proporcionar acceso a ella. fileciteturn453file0
-
-## Acceso global [#acceso-global]
-
-`DatosMisiones.I` mantiene una instancia cargada desde:
-
-```text
-Resources/Datos/DatosMisiones
-```
-
-La carga utiliza `Resources.Load` y devuelve el recurso `DatosMisiones` existente. fileciteturn453file0
-
-## Carga de una copia [#carga-de-una-copia]
-
-`DatosMisiones.Cargar()` delega en `IDatos.Cargar<DatosMisiones>()`. Esto debe entenderse como un mecanismo diferente al acceso de la propiedad `I`: la aplicación puede trabajar con una copia cargada mediante la infraestructura genérica de datos. fileciteturn453file0
-
-<Callout title="Datos frente a estado" type="info">
-  La base de datos define contenido. El estado de una misión activa —por ejemplo, si un objetivo fue completado— debe pertenecer al sistema de ejecución que consuma esos datos, no a `DatosMisiones`.
-</Callout>
-
-
-# API Nix (/docs/nix/v1/referencia/api-nix)
-
-
-
-# API Nix [#api-nix]
-
-Nix es el controlador visual MonoBehaviour que conecta UI Toolkit con el motor lógico Terminal. Requiere PanelRenderer mediante RequireComponent.
-
-## Propiedades [#propiedades]
-
-<TypeTable
-  type="{
-  Terminal: {
-    type: 'Terminal',
-    description: 'Acceso directo al motor lógico asociado a la vista actual. Puede ser null antes de construir la vista.',
-  },
-  ConFoco: {
-    type: 'static bool',
-    description: 'Indica si el campo de entrada de Nix tiene el foco. El estado es estático.',
-  },
-}"
-/>
-
-## Métodos públicos [#métodos-públicos]
-
-<TypeTable
-  type="{
-  ForzarFoco: {
-    type: 'void ForzarFoco()',
-    description: 'Programa el foco del campo de entrada y selecciona su contenido.',
-  },
-  ObtenerVista: {
-    type: 'VistaTerminal ObtenerVista()',
-    description: 'Devuelve la vista actual.',
-  },
-  Activador: {
-    type: 'TerminalActivador Activador()',
-    description: 'Devuelve el activador de la terminal.',
-  },
-}"
-/>
-
-## Ciclo de vida visual [#ciclo-de-vida-visual]
-
-Nix registra el callback de recarga de PanelRenderer. Cuando recibe un árbol visual nuevo, comprueba su versión, valida que haya contenido y que exista TerminalConfig, crea VistaTerminal y localiza los elementos game-window e input-field.
-
-No llames a la construcción de vista por separado sin comprender ese ciclo.
-
-
-# API Terminal (/docs/nix/v1/referencia/api-terminal)
-
-
-
-# API Terminal [#api-terminal]
-
-Terminal es el motor lógico de Nix. Cada instancia mantiene su registro, tokenizador, analizador, inyector e historial.
-
-## Propiedades [#propiedades]
-
-<TypeTable
-  type="{
-  AnalisisComando: {
-    type: 'AnalisisComando',
-    description: 'Motor que analiza el nombre y los argumentos de una entrada.',
-  },
-  Entradas: {
-    type: 'IReadOnlyList<TerminalEntrada>',
-    description: 'Historial visible de la terminal.',
-  },
-  Registro: {
-    type: 'RegistroComando',
-    description: 'Catálogo de comandos, activación y caché de instancias.',
-  },
-  Inyector: {
-    type: 'Inyector',
-    description: 'Fábricas de dependencias para parámetros marcados con Injectar.',
-  },
-  Sugeridor: {
-    type: 'RegistroSugerencia',
-    description: 'Registro de proveedores de sugerencias.',
-  },
-  Tokenizador: {
-    type: 'Tokenizador',
-    description: 'Análisis y conversión de tokens.',
-  },
-  ResaltadorNucleo: {
-    type: 'TerminalResaltadorNucleo',
-    description: 'Construcción del resaltado sintáctico de una entrada.',
-  },
-  EntradasSilenciadas: {
-    type: 'HashSet<string>',
-    description: 'Entradas cuyo error no debe mostrarse normalmente.',
-  },
-}"
-/>
-
-## Constructor [#constructor]
-
-```csharp
-public Terminal(
-    PaletaResaltadores pR = null,
-    int maxEntrada = 1000)
-```
-
-El constructor configura el inyector, escanea comandos, prepara objetivos y sugerencias, crea analizadores y construye el ejecutor. El valor predeterminado del historial es 1000 entradas.
-
-## Métodos [#métodos]
-
-<TypeTable
-  type="{
-  Limpiar: {
-    type: 'void Limpiar()',
-    description: 'Vacía el historial y emite alLimpiar.',
-  },
-  Log: {
-    type: 'void Log(string texto, Color? color = null, CategoriaLog cat = CategoriaLog.Log)',
-    description: 'Añade una entrada al historial. Si se alcanza el máximo, elimina la más antigua.',
-  },
-  CrearTemporal: {
-    type: 'HandleTemporal CrearTemporal(string texto, Color? color = null)',
-    description: 'Añade una línea temporal y devuelve un handle para actualizarla.',
-  },
-  ActualizarTemporal: {
-    type: 'void ActualizarTemporal(HandleTemporal handle, string texto, Color? color = null)',
-    description: 'Actualiza el contenido de una línea temporal existente.',
-  },
-  CerrarTemporal: {
-    type: 'void CerrarTemporal(HandleTemporal handle)',
-    description: 'Deja fija la línea temporal en el historial.',
-  },
-  EliminarUltimaEntrada: {
-    type: 'void EliminarUltimaEntrada()',
-    description: 'Elimina la entrada más reciente.',
-  },
-  Enviar: {
-    type: 'void Enviar(string entrada)',
-    description: 'Emite los eventos de envío, añade el comando al historial y ejecuta el texto.',
-  },
-}"
-/>
-
-Consulta [Eventos](./eventos) para conocer el orden de invocación y los argumentos de cada evento. Recuerda que los eventos de envío ocurren antes de la ejecución.
-
-
-# Atributos (/docs/nix/v1/referencia/atributos)
-
-
-
-# Atributos [#atributos]
-
-## Métodos [#métodos]
-
-<TypeTable
-  type="{
-  Nix: {
-    description: 'Registra el método como comando de la terminal.',
-    type: '[Nix(string nombre = null, bool activo = true)]',
-    default: 'Nombre del método; activo = true',
-  },
-  NixDescripcion: {
-    description: 'Añade la descripción mostrada en la ayuda contextual.',
-    type: '[NixDescripcion(string descripcion)]',
-  },
-  NixEtiqueta: {
-    description: 'Asocia una o varias etiquetas al nombre del comando.',
-    type: '[NixEtiqueta(params string[] etiquetas)]',
-  },
-  NixObjetivo: {
-    description: 'Exige que el comando de instancia reciba un objetivo antes de los argumentos del método.',
-    type: '[NixObjetivo]',
-  },
-}"
-/>
-
-## Parámetros [#parámetros]
-
-<TypeTable
-  type="{
-  Injectar: {
-    description: 'Resuelve el parámetro desde una fábrica registrada en Terminal.Inyector.',
-    type: '[Injectar]',
-  },
-  Sugerencia: {
-    description: 'Añade sugerencias literales o crea un proveedor a partir de un tipo ISugerencia.',
-    type: '[Sugerencia(params string[] valores)] o [Sugerencia(Type tipo)]',
-  },
-}"
-/>
-
-## Proveedores [#proveedores]
-
-<TypeTable
-  type="{
-  SugeridorPara: {
-    description: 'Asocia una clase ISugerencia con un tipo de token. El atributo permite múltiples asociaciones.',
-    type: '[SugeridorPara(Type tipoToken)]',
-  },
-}"
-/>
-
-## Activación inicial [#activación-inicial]
-
-\[Nix("comando", activo: false)] registra el nombre como desactivado inicialmente. El estado se aplica por nombre, de modo que las sobrecargas comparten la activación.
-
-<Callout title="La activación no es autorización" type="warn">
-  Ocultar o desactivar un comando no protege el método frente a otras vías de invocación. Las operaciones sensibles deben validar permisos en su propia lógica.
-</Callout>
-
-
-# Eventos (/docs/nix/v1/referencia/eventos)
-
-
-
-# Eventos [#eventos]
-
-Terminal expone eventos para observar el ciclo de vida de las entradas.
-
-<TypeTable
-  type="{
-  alLimpiar: {
-    description: 'El historial se ha vaciado.',
-    type: 'Action',
-  },
-  alAgregarEntrada: {
-    description: 'Se añade una entrada al historial.',
-    type: 'Action<TerminalEntrada>',
-  },
-  alEnviar: {
-    description: 'Se inicia el envío de una entrada.',
-    type: 'Action',
-  },
-  alEnviarComando: {
-    description: 'Se notifica el texto del comando antes de analizarlo.',
-    type: 'Action<string>',
-  },
-  alActualizarEntrada: {
-    description: 'Se modifica una entrada existente, por ejemplo una temporal.',
-    type: 'Action<int, TerminalEntrada>',
-  },
-  alEliminarEntrada: {
-    description: 'Se elimina una entrada por índice.',
-    type: 'Action<int>',
-  },
-}"
-/>
-
-## Orden de envío [#orden-de-envío]
-
-Enviar(string) notifica alEnviarComando y alEnviar antes de analizar y ejecutar el texto. No existe garantía de que el comando se reconozca o complete correctamente en ese punto.
-
-Utiliza el resultado del ejecutor o el estado específico de la operación para detectar éxito. No uses el evento de envío como confirmación.
-
-## Entradas temporales [#entradas-temporales]
-
-CrearTemporal añade una línea y devuelve un handle. ActualizarTemporal actualiza la misma entrada y CerrarTemporal deja de gestionarla como temporal sin borrarla del historial.
-
-
-# Referencia (/docs/nix/v1/referencia)
-
-
-
-# Referencia [#referencia]
-
-<Cards>
-  <Card title="Atributos" href="/docs/nix/v1/referencia/atributos">
-    Atributos de comandos, parámetros y proveedores.
-  </Card>
-
-  <Card title="Interfaces" href="/docs/nix/v1/referencia/interfaces">
-    Contratos para analizadores y sugerencias.
-  </Card>
-
-  <Card title="Eventos" href="/docs/nix/v1/referencia/eventos">
-    Eventos del motor Terminal y su momento de invocación.
-  </Card>
-
-  <Card title="Tipos de token" href="/docs/nix/v1/referencia/tipos-de-token">
-    Tipos de datos reconocidos por el tokenizador.
-  </Card>
-
-  <Card title="API Terminal" href="/docs/nix/v1/referencia/api-terminal">
-    Propiedades, eventos y operaciones del motor.
-  </Card>
-
-  <Card title="API Nix" href="/docs/nix/v1/referencia/api-nix">
-    Controlador visual, foco y acceso a la vista.
-  </Card>
-</Cards>
-
-Para conocer cómo se utilizan estos elementos, consulta las [guías](/docs/nix/v1/guias). Las firmas exactas deben contrastarse con el código de la versión integrada.
-
-
-# Interfaces (/docs/nix/v1/referencia/interfaces)
-
-
-
-# Interfaces [#interfaces]
-
-## ITokenAnalisis [#itokenanalisis]
-
-Contrato de los analizadores que reconocen y convierten tokens tipados.
-
-```csharp
-public interface ITokenAnalisis
-{
-    Type Tipo { get; }
-    EstadoToken AnalizarEstadoToken(string original, Type tipoEsperado = null);
-    object ConvertirValor(string original, Type tipoEsperado = null);
-}
-```
-
-* Tipo identifica el tipo de dato que procesa el analizador.
-* AnalizarEstadoToken determina si la entrada está completa, parcial o es inválida.
-* ConvertirValor produce el valor final del tipo esperado.
-
-## ISugerencia [#isugerencia]
-
-```csharp
-public interface ISugerencia
-{
-    IReadOnlyList<string> ObtenerSugerencias(
-        string parcial,
-        Type tipoEsperado = null);
-}
-```
-
-Ofrece candidatos según el texto parcial y el tipo esperado. La sugerencia no reemplaza la conversión ni la validación del analizador.
-
-## IEtiquetaAyuda [#ietiquetaayuda]
-
-Permite que un analizador proporcione una etiqueta/formato legible para mostrar la sintaxis esperada de un argumento.
-
-## IAnalizadorRecursivo [#ianalizadorrecursivo]
-
-Permite que un analizador exponga sub-tokens cuando el valor contiene subelementos, como comandos delimitados u otras estructuras compuestas.
-
-<Callout title="Consulta el contrato actual" type="info">
-  Esta página resume las responsabilidades. Antes de implementar una clase, consulta su firma exacta en el código de Nix y las implementaciones existentes.
-</Callout>
-
-
-# Tipos de token (/docs/nix/v1/referencia/tipos-de-token)
-
-
-
-# Tipos de token [#tipos-de-token]
-
-La implementación incluye analizadores para las siguientes familias:
-
-| Familia       | Tipos                                                                   |
-| ------------- | ----------------------------------------------------------------------- |
-| Primitivos    | bool, char, string                                                      |
-| Numéricos     | int, long, float, double                                                |
-| Enumeraciones | enum, según el tipo esperado                                            |
-| Unity         | Color, Quaternion, Rect                                                 |
-| Vectores      | Vector2, Vector3, Vector2Int, Vector3Int                                |
-| Colecciones   | `List<T>` y listas anidadas cuando el tipo de elemento tiene analizador |
-| Internos      | NombreComando, Objetivo, ComandoDelimitado                              |
-
-## Formatos frecuentes [#formatos-frecuentes]
-
-<Tabs items="['Vectores', 'Colores', 'Colecciones', 'Cadenas']">
+<Tabs items="['Vectores', 'Color', 'Listas', 'Texto y booleanos']">
   <Tab value="Vectores">
-     (2, 3) y (2, 3, 4) 
+    Los vectores utilizan tuplas cuyos componentes se interpretan según el tipo esperado: (10, 4, 2) o (0.25, 0.5).
   </Tab>
 
-  <Tab value="Colores">
-     azul, #3366CC, #3366CCFF o (0.2, 0.4, 0.8, 1) 
+  <Tab value="Color">
+    Admite nombres de color, hexadecimal y tuplas de canales: rojo, #FF8800, (1, 0.5, 0, 1).
   </Tab>
 
-  <Tab value="Colecciones">
-     \[1, 2, 3] 
+  <Tab value="Listas">
+    Las listas usan corchetes. El tipo de cada elemento deriva del tipo esperado por el parámetro: [1, 2, 3].
   </Tab>
 
-  <Tab value="Cadenas">
-     "Nombre con espacios" 
+  <Tab value="Texto y booleanos">
+    Las cadenas con espacios se escriben entre comillas. El conversor booleano actual reconoce si y no.
   </Tab>
 </Tabs>
 
-## Límites conocidos [#límites-conocidos]
+No supongas que todos los tipos .NET o Unity son analizables. Comprueba el analizador concreto y el tipo esperado.
 
-No presupongas que cualquier clase o struct es compatible. El parser debe tener un analizador registrado para el tipo esperado.
+## Extender el parser [#extender-el-parser]
 
-Hay diferencias conocidas entre implementación y tests para los booleanos y comandos delimitados. Consulta [Análisis y tokenización](/docs/nix/v1/fundamentos/analisis-y-tokenizacion) antes de depender de esos formatos.
+Implementa ITokenAnalisis para declarar el tipo, analizar el estado del texto y convertirlo al valor final. Registra una fábrica en RegistroAnalisis cuando el analizador necesite una construcción específica.
+
+Las sugerencias se implementan aparte mediante ISugerencia y \[SugeridorPara]. Un proveedor de sugerencias no sustituye la validación del analizador.
+
+## Discrepancias conocidas [#discrepancias-conocidas]
+
+<Accordions>
+  <Accordion title="Booleanos: implementación frente a tests">
+    ConvertirBool implementa si/no y sus prefijos parciales. Algunos tests esperan true/false. No documentes estos últimos como soportados hasta que código y tests estén reconciliados.
+  </Accordion>
+
+  <Accordion title="Comandos delimitados: apertura y cierre">
+    ConvertirComandoDelimitado implementa <comando>: apertura con < y cierre con >. BoundCommandParserTests.cs espera el orden opuesto. La etiqueta de ayuda también indica <comando arg>.
+  </Accordion>
+</Accordions>
+
+
+# Arquitectura (/docs/nix/v1/fundamentos/arquitectura)
+
+
+
+# Arquitectura [#arquitectura]
+
+Nix se divide en dos áreas coordinadas: la terminal lógica y la interfaz Unity. La separación evita que el parser dependa de la presentación visual.
+
+## Componentes principales [#componentes-principales]
+
+| Componente         | Función                                                                           |
+| ------------------ | --------------------------------------------------------------------------------- |
+| Nix                | MonoBehaviour que controla activación, configuración y ciclo de vida de la vista. |
+| VistaTerminal      | Crea una instancia de Terminal y compone los elementos visuales.                  |
+| Terminal           | Mantiene registro, análisis, ejecución, eventos e historial.                      |
+| RegistroComando    | Descubre y agrupa métodos registrados.                                            |
+| AnalisisComando    | Evalúa la entrada frente a las firmas disponibles.                                |
+| Tokenizador        | Reconoce y convierte argumentos tipados.                                          |
+| EjecutorComando    | Resuelve inyección y objetivos e invoca el método.                                |
+| RegistroSugerencia | Descubre proveedores de autocompletado.                                           |
+| RegistroAnalisis   | Crea y ordena analizadores de tokens.                                             |
+
+## Estructura del código [#estructura-del-código]
+
+<Files>
+  <Folder name="src/Assets/NerveLink/Nix">
+    <Folder name="Scripts">
+      <Folder name="Terminal">
+        <Folder name="Atributos" />
+
+        <Folder name="Comando" />
+
+        <Folder name="Objetivos" />
+
+        <Folder name="Sugerencias" />
+
+        <Folder name="Token" />
+
+        <File name="Inyector.cs" />
+
+        <File name="Terminal.cs" />
+      </Folder>
+
+      <Folder name="UI">
+        <File name="Nix.cs" />
+
+        <File name="VistaTerminal.cs" />
+
+        <File name="EditorTerminalUI.cs" />
+      </Folder>
+
+      <Folder name="Comandos" />
+
+      <Folder name="ScriptableObjects" />
+
+      <Folder name="Editor">
+        <Folder name="Tests" />
+      </Folder>
+    </Folder>
+
+    <Folder name="UI">
+      <Folder name="UXML" />
+
+      <Folder name="USS" />
+
+      <Folder name="Icons" />
+    </Folder>
+
+    <Folder name="Resources">
+      <Folder name="Nix">
+        <File name="NixTerminal.prefab" />
+      </Folder>
+    </Folder>
+  </Folder>
+</Files>
+
+## Flujo general [#flujo-general]
+
+```text
+Nix (controlador Unity)
+  └── VistaTerminal
+        └── Terminal
+              ├── RegistroComando
+              ├── AnalisisComando
+              │     └── Tokenizador
+              ├── RegistroSugerencia
+              ├── ObjetivoEscena
+              └── EjecutorComando
+```
+
+## Dos entradas visuales [#dos-entradas-visuales]
+
+<Tabs items="['Runtime', 'Editor']">
+  <Tab value="Runtime">
+    El prefab Resources/Nix/NixTerminal.prefab contiene PanelRenderer y Nix. El componente carga TerminalConfig y construye VistaTerminal cuando el árbol visual está disponible.
+  </Tab>
+
+  <Tab value="Editor">
+    EditorTerminalUI abre una ventana desde Nerve Link → Nix. Utiliza TerminalSingleton para cargar UXML, StyleSheet y TerminalConfig.
+  </Tab>
+</Tabs>
+
+## Límites entre capas [#límites-entre-capas]
+
+* La UI presenta controles, foco, historial y sugerencias; no decide las sobrecargas por su cuenta.
+* Terminal coordina registro, análisis, inyección y ejecución.
+* Los analizadores convierten valores según el tipo que exige la firma.
+* Los proveedores de sugerencias proponen candidatos; no sustituyen la validación del parser.
+* EjecutorComando invoca métodos mediante reflexión y resuelve las instancias de escena.
+
+Nix utiliza APIs de Nvs, especialmente logging. Esta relación no convierte a Nvs en parte del módulo Nix. Nvh es también independiente. Mantén las responsabilidades y los contratos en sus respectivos repositorios.
+
+
+# Fundamentos (/docs/nix/v1/fundamentos)
+
+
+
+# Fundamentos [#fundamentos]
+
+Nix combina un motor lógico de comandos con una interfaz visual para Unity. La separación permite utilizar el motor sin acoplar la lógica de análisis a los elementos visuales.
+
+<Cards>
+  <Card title="Arquitectura" href="/docs/nix/v1/fundamentos/arquitectura">
+    Responsabilidades y estructura del módulo.
+  </Card>
+
+  <Card title="Motor Terminal" href="/docs/nix/v1/fundamentos/motor-terminal">
+    Construcción, eventos, historial y ejecución.
+  </Card>
+
+  <Card title="Registro de comandos" href="/docs/nix/v1/fundamentos/registro-de-comandos">
+    Descubrimiento por reflexión, atributos y sobrecargas.
+  </Card>
+
+  <Card title="Análisis y tokenización" href="/docs/nix/v1/fundamentos/analisis-y-tokenizacion">
+    Estados de token, conversiones y analizadores.
+  </Card>
+
+  <Card title="Inyección y objetivos" href="/docs/nix/v1/fundamentos/inyeccion-y-objetivos">
+    Resolución de dependencias y selección de objetos.
+  </Card>
+
+  <Card title="Interfaz y ciclo de vida" href="/docs/nix/v1/fundamentos/interfaz-y-ciclo-de-vida">
+    Runtime, Editor, PanelRenderer y VistaTerminal.
+  </Card>
+</Cards>
+
+## Orden recomendado [#orden-recomendado]
+
+<Steps>
+  <Step>
+    Empieza por la 
+
+    [arquitectura](./arquitectura)
+
+     para separar el controlador visual del motor lógico.
+  </Step>
+
+  <Step>
+    Comprende cómo Terminal recibe y procesa las 
+
+    [entradas](./motor-terminal)
+
+    .
+  </Step>
+
+  <Step>
+    Revisa cómo se descubren los 
+
+    [comandos](./registro-de-comandos)
+
+    .
+  </Step>
+
+  <Step>
+    Profundiza en el 
+
+    [parser](./analisis-y-tokenizacion)
+
+     y en la 
+
+    [inyección y los objetivos](./inyeccion-y-objetivos)
+
+    .
+  </Step>
+
+  <Step>
+    Consulta el 
+
+    [ciclo de vida de la interfaz](./interfaz-y-ciclo-de-vida)
+
+     si vas a modificar UI Toolkit.
+  </Step>
+</Steps>
+
+
+# Interfaz y ciclo de vida (/docs/nix/v1/fundamentos/interfaz-y-ciclo-de-vida)
+
+
+
+# Interfaz y ciclo de vida [#interfaz-y-ciclo-de-vida]
+
+La clase `Nix` es el `MonoBehaviour` que controla la terminal visual. `Terminal` es el motor lógico; no son intercambiables.
+
+## Runtime [#runtime]
+
+<Steps>
+  <Step>
+    El prefab 
+
+    `Resources/Nix/NixTerminal.prefab`
+
+     incorpora 
+
+    `PanelRenderer`
+
+     y el componente 
+
+    `Nix`
+
+    . El renderer tiene asignado el UXML raíz de runtime.
+  </Step>
+
+  <Step>
+    En 
+
+    `Awake`
+
+    , 
+
+    `Nix`
+
+     obtiene el renderer y prepara el ejecutor de enlaces si todavía no existe.
+  </Step>
+
+  <Step>
+    Al recargarse el árbol visual, 
+
+    `AlActualizarUI`
+
+     comprueba su versión y construye 
+
+    `VistaTerminal`
+
+     una sola vez por versión.
+  </Step>
+
+  <Step>
+    La vista localiza 
+
+    `game-window`
+
+     e 
+
+    `input-field`
+
+    , registra el foco y añade 
+
+    `TerminalActivador`
+
+     cuando existe el control esperado.
+  </Step>
+</Steps>
+
+## Unity Editor [#unity-editor]
+
+`EditorTerminalUI` abre una ventana desde **Nerve Link → Nix**. `TerminalSingleton.I` localiza el asset mediante `AssetDatabase` y carga el UXML raíz del Editor, la hoja de estilos y `TerminalConfig`.
+
+## PanelRenderer y recargas [#panelrenderer-y-recargas]
+
+`Nix` registra `AlActualizarUI` en `OnEnable` y retira el callback en `OnDisable`. Cuando cambia la versión del árbol visual, crea una nueva vista.
+
+Al modificar esta ruta, revisa:
+
+* Las suscripciones y su retirada al desactivar el componente.
+* Los nombres de los elementos UXML consultados por código.
+* El foco del `TextField`.
+* Las referencias a controles que pertenecían al árbol anterior.
+* La reconstrucción de los componentes visuales de `VistaTerminal`.
+
+## Configuración [#configuración]
+
+`TerminalConfig` define la tecla activadora, las plantillas UXML de entrada y sugerencias, los cursores, las restricciones de arrastre y la paleta de resaltadores. El asset de referencia del prefab utiliza F1.
+
+El UXML raíz de runtime pertenece al `sourceAsset` del `PanelRenderer`; no se obtiene de `TerminalConfig`. En el Editor, el UXML raíz y la hoja de estilos se cargan desde `TerminalSingleton`.
+
+## Assets serializados [#assets-serializados]
+
+El prefab y otros assets conservan identificadores de clase históricos en `m_EditorClassIdentifier`. Antes de concluir que una referencia está rota, comprueba el GUID del script y su archivo `.meta`.
+
+
+# Inyección y objetivos (/docs/nix/v1/fundamentos/inyeccion-y-objetivos)
+
+
+
+# Inyección y objetivos [#inyección-y-objetivos]
+
+Nix puede resolver algunos parámetros fuera de la línea de comandos. También permite dirigir métodos de instancia a componentes de escena.
+
+## Parámetros inyectados [#parámetros-inyectados]
+
+Marca el parámetro con \[Injectar]. El usuario no escribe ese argumento: el ejecutor solicita el valor a Terminal.Inyector.
+
+```csharp
+[Nix("estado")]
+private static void Estado([Injectar] Terminal terminal)
+{
+    terminal.Log("Terminal disponible");
+}
+```
+
+El constructor de Terminal registra automáticamente una fábrica para la propia instancia de Terminal. Otros tipos requieren una fábrica explícita.
+
+Inyector utiliza un diccionario indexado por el tipo exacto. No resuelve automáticamente cualquier clase derivada o interfaz compatible.
+
+```csharp
+terminal.Inyector.Registrar(() => servicioInventario);
+```
+
+## Objetivos de escena [#objetivos-de-escena]
+
+Los métodos de instancia deben pertenecer a componentes MonoBehaviour concretos.
+
+* Sin \[NixObjetivo], el método se ejecuta en todas las instancias encontradas del tipo.
+* Con \[NixObjetivo], se analiza un parámetro de tipo Objetivo antes de los argumentos normales.
+* @todos selecciona todas las instancias del tipo.
+* @NombreGameObject compara el nombre del GameObject y ejecuta el método en las instancias coincidentes.
+* Si hay nombres duplicados, pueden seleccionarse varias instancias.
+
+```csharp
+public sealed class ControlEnemigo : MonoBehaviour
+{
+    [Nix("curar")]
+    [NixObjetivo]
+    private void Curar(int cantidad) { }
+}
+```
+
+Entrada:
+
+```text
+curar @EnemigoOrco 25
+curar @todos 10
+```
+
+## Caché de instancias [#caché-de-instancias]
+
+El registro mantiene una caché de instancias por tipo. Si el conjunto de componentes cambia durante la ejecución, revisa InvalidarInstanciaCache(Type) y el momento en que se consulta la lista.
+
+
+# Motor Terminal (/docs/nix/v1/fundamentos/motor-terminal)
+
+
+
+# Motor Terminal [#motor-terminal]
+
+Terminal es el núcleo lógico de Nix. No es el MonoBehaviour visual: representa una instancia del motor que recibe entradas, resuelve comandos y expone eventos.
+
+## Construcción [#construcción]
+
+Al crearse, prepara el inyector, el registro de comandos, el resolvedor de objetivos, los proveedores de sugerencias, los analizadores, el tokenizador, el analizador principal y el ejecutor. También inicializa el resaltado y conecta la integración de enlaces de teclado.
+
+El constructor recibe opcionalmente una PaletaResaltadores y limita el historial a 1000 entradas por defecto.
+
+## Pipeline de entrada [#pipeline-de-entrada]
+
+```text
+Enviar(texto)
+  ├─ alEnviarComando(texto)
+  ├─ alEnviar()
+  ├─ resaltado de la entrada
+  ├─ registro en historial
+  └─ EjecutorComando.Ejecutar(texto)
+       ├─ AnalisisComando.Analizar
+       ├─ Tokenizador.ConvertirValor
+       ├─ Inyector.Resolver
+       └─ MethodInfo.Invoke
+```
+
+## Eventos [#eventos]
+
+| Evento                                    | Momento                                                              |
+| ----------------------------------------- | -------------------------------------------------------------------- |
+| alLimpiar                                 | Cuando se vacía el historial.                                        |
+| alAgregarEntrada                          | Cuando se añade una entrada o log.                                   |
+| alEnviar                                  | Al comenzar el envío de una entrada, antes de la ejecución.          |
+| alEnviarComando(string)                   | Antes de analizar el texto del comando.                              |
+| alActualizarEntrada(int, TerminalEntrada) | Cuando se actualiza una entrada existente, por ejemplo una temporal. |
+| alEliminarEntrada(int)                    | Cuando se elimina una entrada del historial.                         |
+
+<Callout title="El evento no confirma el éxito" type="warn">
+  alEnviarComando y alEnviar se invocan antes de analizar y ejecutar el texto. No utilices estos eventos como confirmación de que el comando existe o terminó correctamente.
+</Callout>
+
+## API de historial [#api-de-historial]
+
+* Log(...) añade una entrada normal y elimina la más antigua cuando se alcanza el máximo configurado.
+* CrearTemporal(...) añade una entrada temporal y devuelve un HandleTemporal.
+* ActualizarTemporal(...) actualiza la entrada asociada a ese handle.
+* CerrarTemporal(...) deja de gestionar esa entrada como temporal, manteniéndola en el historial.
+* EliminarUltimaEntrada() elimina la última entrada.
+* Limpiar() vacía el historial.
+
+## Entradas silenciadas [#entradas-silenciadas]
+
+EntradasSilenciadas contiene textos que no deben mostrarse como errores normales al ejecutar. El ejecutor consulta ese conjunto antes de registrar el error de análisis.
+
+## Nota sobre varias terminales [#nota-sobre-varias-terminales]
+
+Cada instancia de Terminal construye sus registros y analizadores. Sin embargo, la integración de enlaces guarda una referencia estática (ComandosEnlazar.Terminal) y el canal de logging (Nix.canalNix) también es estático. No asumas aislamiento completo entre múltiples instancias sin revisar esos puntos.
+
+
+# Registro de comandos (/docs/nix/v1/fundamentos/registro-de-comandos)
+
+
+
+# Registro de comandos [#registro-de-comandos]
+
+Los comandos se registran mediante métodos C# decorados con \[Nix]. RegistroComando.Escanear() inspecciona los ensamblados cargados al construir Terminal.
+
+## Métodos compatibles [#métodos-compatibles]
+
+* Métodos estáticos públicos y privados.
+* Métodos de instancia en tipos concretos derivados de MonoBehaviour.
+
+Se omiten ensamblados dinámicos y ensamblados que referencian nunit.framework. Al recorrer un ensamblado con tipos parcialmente cargados, el registro utiliza los tipos disponibles de ReflectionTypeLoadException.
+
+## Nombre y sobrecargas [#nombre-y-sobrecargas]
+
+El nombre indicado en \[Nix("nombre")] es el que escribe el usuario. Si se omite, se utiliza el nombre del método. Varias firmas pueden compartir el mismo nombre para ofrecer sobrecargas.
+
+```csharp
+[Nix("teleport")]
+private static void Teleport(Vector3 posicion) { }
+
+[Nix("teleport")]
+private static void Teleport(string nombreDestino) { }
+```
+
+El analizador compara los argumentos con cada firma registrada y devuelve una coincidencia completa cuando la encuentra. Si no hay coincidencia completa, conserva la firma con mayor número de tokens completos/parciales para poder mostrar feedback de error.
+
+## Métodos estáticos y de instancia [#métodos-estáticos-y-de-instancia]
+
+<Tabs items="['Estático', 'Instancia']">
+  <Tab value="Estático">
+    El método se invoca una vez, con destino null en la reflexión.
+  </Tab>
+
+  <Tab value="Instancia">
+    El método debe pertenecer a un MonoBehaviour concreto. Sin [NixObjetivo], se ejecuta en todas las instancias encontradas de ese tipo.
+  </Tab>
+</Tabs>
+
+## Atributos asociados [#atributos-asociados]
+
+| Atributo          | Uso                                                        |
+| ----------------- | ---------------------------------------------------------- |
+| \[Nix]            | Registra método, nombre visible y activación inicial.      |
+| \[NixDescripcion] | Proporciona descripción para ayuda y presentación.         |
+| \[NixEtiqueta]    | Agrupa nombres de comandos mediante etiquetas.             |
+| \[NixObjetivo]    | Exige seleccionar un objetivo para un método de instancia. |
+
+## Registro manual [#registro-manual]
+
+RegistrarTipo(Type) permite escanear explícitamente los métodos de un tipo. El registro inicial no se repite automáticamente cada vez que aparece un nuevo componente o ensamblado en escena.
+
+## Caché de instancias [#caché-de-instancias]
+
+El registro cachea las instancias de cada tipo mediante Object.FindObjectsByType. InvalidarInstanciaCache(Type) elimina una entrada de caché. El ejecutor vuelve a consultar el tipo si detecta referencias nulas en la lista cacheada.
+
+## Activación y etiquetas [#activación-y-etiquetas]
+
+El estado de activación se aplica por nombre de comando. Las sobrecargas que comparten nombre comparten estado. ActivarEtiqueta y DesactivarEtiqueta actúan sobre los nombres asociados a esa etiqueta.
+
+<Callout title="No es un sistema de permisos" type="warn">
+  Desactivar u ocultar un comando no protege su método frente a otras vías de invocación. Los comandos sensibles deben validar permisos en su propia lógica.
+</Callout>
 
 
 # Abrir la terminal (/docs/nix/v1/guias/abrir-terminal)
@@ -3250,6 +3348,392 @@ La instancia de `Terminal` se registra automáticamente. Para cualquier otro tip
 <Callout title="La inyección no crea servicios por convención" type="warn">
   Si no existe una fábrica para el tipo del parámetro, el inyector no puede resolverlo. Registra explícitamente el tipo que declara el método y comprueba que la fábrica devuelve una instancia válida.
 </Callout>
+
+
+# API Nix (/docs/nix/v1/referencia/api-nix)
+
+
+
+# API Nix [#api-nix]
+
+Nix es el controlador visual MonoBehaviour que conecta UI Toolkit con el motor lógico Terminal. Requiere PanelRenderer mediante RequireComponent.
+
+## Propiedades [#propiedades]
+
+<TypeTable
+  type="{
+  Terminal: {
+    type: 'Terminal',
+    description: 'Acceso directo al motor lógico asociado a la vista actual. Puede ser null antes de construir la vista.',
+  },
+  ConFoco: {
+    type: 'static bool',
+    description: 'Indica si el campo de entrada de Nix tiene el foco. El estado es estático.',
+  },
+}"
+/>
+
+## Métodos públicos [#métodos-públicos]
+
+<TypeTable
+  type="{
+  ForzarFoco: {
+    type: 'void ForzarFoco()',
+    description: 'Programa el foco del campo de entrada y selecciona su contenido.',
+  },
+  ObtenerVista: {
+    type: 'VistaTerminal ObtenerVista()',
+    description: 'Devuelve la vista actual.',
+  },
+  Activador: {
+    type: 'TerminalActivador Activador()',
+    description: 'Devuelve el activador de la terminal.',
+  },
+}"
+/>
+
+## Ciclo de vida visual [#ciclo-de-vida-visual]
+
+Nix registra el callback de recarga de PanelRenderer. Cuando recibe un árbol visual nuevo, comprueba su versión, valida que haya contenido y que exista TerminalConfig, crea VistaTerminal y localiza los elementos game-window e input-field.
+
+No llames a la construcción de vista por separado sin comprender ese ciclo.
+
+
+# API Terminal (/docs/nix/v1/referencia/api-terminal)
+
+
+
+# API Terminal [#api-terminal]
+
+Terminal es el motor lógico de Nix. Cada instancia mantiene su registro, tokenizador, analizador, inyector e historial.
+
+## Propiedades [#propiedades]
+
+<TypeTable
+  type="{
+  AnalisisComando: {
+    type: 'AnalisisComando',
+    description: 'Motor que analiza el nombre y los argumentos de una entrada.',
+  },
+  Entradas: {
+    type: 'IReadOnlyList<TerminalEntrada>',
+    description: 'Historial visible de la terminal.',
+  },
+  Registro: {
+    type: 'RegistroComando',
+    description: 'Catálogo de comandos, activación y caché de instancias.',
+  },
+  Inyector: {
+    type: 'Inyector',
+    description: 'Fábricas de dependencias para parámetros marcados con Injectar.',
+  },
+  Sugeridor: {
+    type: 'RegistroSugerencia',
+    description: 'Registro de proveedores de sugerencias.',
+  },
+  Tokenizador: {
+    type: 'Tokenizador',
+    description: 'Análisis y conversión de tokens.',
+  },
+  ResaltadorNucleo: {
+    type: 'TerminalResaltadorNucleo',
+    description: 'Construcción del resaltado sintáctico de una entrada.',
+  },
+  EntradasSilenciadas: {
+    type: 'HashSet<string>',
+    description: 'Entradas cuyo error no debe mostrarse normalmente.',
+  },
+}"
+/>
+
+## Constructor [#constructor]
+
+```csharp
+public Terminal(
+    PaletaResaltadores pR = null,
+    int maxEntrada = 1000)
+```
+
+El constructor configura el inyector, escanea comandos, prepara objetivos y sugerencias, crea analizadores y construye el ejecutor. El valor predeterminado del historial es 1000 entradas.
+
+## Métodos [#métodos]
+
+<TypeTable
+  type="{
+  Limpiar: {
+    type: 'void Limpiar()',
+    description: 'Vacía el historial y emite alLimpiar.',
+  },
+  Log: {
+    type: 'void Log(string texto, Color? color = null, CategoriaLog cat = CategoriaLog.Log)',
+    description: 'Añade una entrada al historial. Si se alcanza el máximo, elimina la más antigua.',
+  },
+  CrearTemporal: {
+    type: 'HandleTemporal CrearTemporal(string texto, Color? color = null)',
+    description: 'Añade una línea temporal y devuelve un handle para actualizarla.',
+  },
+  ActualizarTemporal: {
+    type: 'void ActualizarTemporal(HandleTemporal handle, string texto, Color? color = null)',
+    description: 'Actualiza el contenido de una línea temporal existente.',
+  },
+  CerrarTemporal: {
+    type: 'void CerrarTemporal(HandleTemporal handle)',
+    description: 'Deja fija la línea temporal en el historial.',
+  },
+  EliminarUltimaEntrada: {
+    type: 'void EliminarUltimaEntrada()',
+    description: 'Elimina la entrada más reciente.',
+  },
+  Enviar: {
+    type: 'void Enviar(string entrada)',
+    description: 'Emite los eventos de envío, añade el comando al historial y ejecuta el texto.',
+  },
+}"
+/>
+
+Consulta [Eventos](./eventos) para conocer el orden de invocación y los argumentos de cada evento. Recuerda que los eventos de envío ocurren antes de la ejecución.
+
+
+# Atributos (/docs/nix/v1/referencia/atributos)
+
+
+
+# Atributos [#atributos]
+
+## Métodos [#métodos]
+
+<TypeTable
+  type="{
+  Nix: {
+    description: 'Registra el método como comando de la terminal.',
+    type: '[Nix(string nombre = null, bool activo = true)]',
+    default: 'Nombre del método; activo = true',
+  },
+  NixDescripcion: {
+    description: 'Añade la descripción mostrada en la ayuda contextual.',
+    type: '[NixDescripcion(string descripcion)]',
+  },
+  NixEtiqueta: {
+    description: 'Asocia una o varias etiquetas al nombre del comando.',
+    type: '[NixEtiqueta(params string[] etiquetas)]',
+  },
+  NixObjetivo: {
+    description: 'Exige que el comando de instancia reciba un objetivo antes de los argumentos del método.',
+    type: '[NixObjetivo]',
+  },
+}"
+/>
+
+## Parámetros [#parámetros]
+
+<TypeTable
+  type="{
+  Injectar: {
+    description: 'Resuelve el parámetro desde una fábrica registrada en Terminal.Inyector.',
+    type: '[Injectar]',
+  },
+  Sugerencia: {
+    description: 'Añade sugerencias literales o crea un proveedor a partir de un tipo ISugerencia.',
+    type: '[Sugerencia(params string[] valores)] o [Sugerencia(Type tipo)]',
+  },
+}"
+/>
+
+## Proveedores [#proveedores]
+
+<TypeTable
+  type="{
+  SugeridorPara: {
+    description: 'Asocia una clase ISugerencia con un tipo de token. El atributo permite múltiples asociaciones.',
+    type: '[SugeridorPara(Type tipoToken)]',
+  },
+}"
+/>
+
+## Activación inicial [#activación-inicial]
+
+\[Nix("comando", activo: false)] registra el nombre como desactivado inicialmente. El estado se aplica por nombre, de modo que las sobrecargas comparten la activación.
+
+<Callout title="La activación no es autorización" type="warn">
+  Ocultar o desactivar un comando no protege el método frente a otras vías de invocación. Las operaciones sensibles deben validar permisos en su propia lógica.
+</Callout>
+
+
+# Eventos (/docs/nix/v1/referencia/eventos)
+
+
+
+# Eventos [#eventos]
+
+Terminal expone eventos para observar el ciclo de vida de las entradas.
+
+<TypeTable
+  type="{
+  alLimpiar: {
+    description: 'El historial se ha vaciado.',
+    type: 'Action',
+  },
+  alAgregarEntrada: {
+    description: 'Se añade una entrada al historial.',
+    type: 'Action<TerminalEntrada>',
+  },
+  alEnviar: {
+    description: 'Se inicia el envío de una entrada.',
+    type: 'Action',
+  },
+  alEnviarComando: {
+    description: 'Se notifica el texto del comando antes de analizarlo.',
+    type: 'Action<string>',
+  },
+  alActualizarEntrada: {
+    description: 'Se modifica una entrada existente, por ejemplo una temporal.',
+    type: 'Action<int, TerminalEntrada>',
+  },
+  alEliminarEntrada: {
+    description: 'Se elimina una entrada por índice.',
+    type: 'Action<int>',
+  },
+}"
+/>
+
+## Orden de envío [#orden-de-envío]
+
+Enviar(string) notifica alEnviarComando y alEnviar antes de analizar y ejecutar el texto. No existe garantía de que el comando se reconozca o complete correctamente en ese punto.
+
+Utiliza el resultado del ejecutor o el estado específico de la operación para detectar éxito. No uses el evento de envío como confirmación.
+
+## Entradas temporales [#entradas-temporales]
+
+CrearTemporal añade una línea y devuelve un handle. ActualizarTemporal actualiza la misma entrada y CerrarTemporal deja de gestionarla como temporal sin borrarla del historial.
+
+
+# Referencia (/docs/nix/v1/referencia)
+
+
+
+# Referencia [#referencia]
+
+<Cards>
+  <Card title="Atributos" href="/docs/nix/v1/referencia/atributos">
+    Atributos de comandos, parámetros y proveedores.
+  </Card>
+
+  <Card title="Interfaces" href="/docs/nix/v1/referencia/interfaces">
+    Contratos para analizadores y sugerencias.
+  </Card>
+
+  <Card title="Eventos" href="/docs/nix/v1/referencia/eventos">
+    Eventos del motor Terminal y su momento de invocación.
+  </Card>
+
+  <Card title="Tipos de token" href="/docs/nix/v1/referencia/tipos-de-token">
+    Tipos de datos reconocidos por el tokenizador.
+  </Card>
+
+  <Card title="API Terminal" href="/docs/nix/v1/referencia/api-terminal">
+    Propiedades, eventos y operaciones del motor.
+  </Card>
+
+  <Card title="API Nix" href="/docs/nix/v1/referencia/api-nix">
+    Controlador visual, foco y acceso a la vista.
+  </Card>
+</Cards>
+
+Para conocer cómo se utilizan estos elementos, consulta las [guías](/docs/nix/v1/guias). Las firmas exactas deben contrastarse con el código de la versión integrada.
+
+
+# Interfaces (/docs/nix/v1/referencia/interfaces)
+
+
+
+# Interfaces [#interfaces]
+
+## ITokenAnalisis [#itokenanalisis]
+
+Contrato de los analizadores que reconocen y convierten tokens tipados.
+
+```csharp
+public interface ITokenAnalisis
+{
+    Type Tipo { get; }
+    EstadoToken AnalizarEstadoToken(string original, Type tipoEsperado = null);
+    object ConvertirValor(string original, Type tipoEsperado = null);
+}
+```
+
+* Tipo identifica el tipo de dato que procesa el analizador.
+* AnalizarEstadoToken determina si la entrada está completa, parcial o es inválida.
+* ConvertirValor produce el valor final del tipo esperado.
+
+## ISugerencia [#isugerencia]
+
+```csharp
+public interface ISugerencia
+{
+    IReadOnlyList<string> ObtenerSugerencias(
+        string parcial,
+        Type tipoEsperado = null);
+}
+```
+
+Ofrece candidatos según el texto parcial y el tipo esperado. La sugerencia no reemplaza la conversión ni la validación del analizador.
+
+## IEtiquetaAyuda [#ietiquetaayuda]
+
+Permite que un analizador proporcione una etiqueta/formato legible para mostrar la sintaxis esperada de un argumento.
+
+## IAnalizadorRecursivo [#ianalizadorrecursivo]
+
+Permite que un analizador exponga sub-tokens cuando el valor contiene subelementos, como comandos delimitados u otras estructuras compuestas.
+
+<Callout title="Consulta el contrato actual" type="info">
+  Esta página resume las responsabilidades. Antes de implementar una clase, consulta su firma exacta en el código de Nix y las implementaciones existentes.
+</Callout>
+
+
+# Tipos de token (/docs/nix/v1/referencia/tipos-de-token)
+
+
+
+# Tipos de token [#tipos-de-token]
+
+La implementación incluye analizadores para las siguientes familias:
+
+| Familia       | Tipos                                                                   |
+| ------------- | ----------------------------------------------------------------------- |
+| Primitivos    | bool, char, string                                                      |
+| Numéricos     | int, long, float, double                                                |
+| Enumeraciones | enum, según el tipo esperado                                            |
+| Unity         | Color, Quaternion, Rect                                                 |
+| Vectores      | Vector2, Vector3, Vector2Int, Vector3Int                                |
+| Colecciones   | `List<T>` y listas anidadas cuando el tipo de elemento tiene analizador |
+| Internos      | NombreComando, Objetivo, ComandoDelimitado                              |
+
+## Formatos frecuentes [#formatos-frecuentes]
+
+<Tabs items="['Vectores', 'Colores', 'Colecciones', 'Cadenas']">
+  <Tab value="Vectores">
+     (2, 3) y (2, 3, 4) 
+  </Tab>
+
+  <Tab value="Colores">
+     azul, #3366CC, #3366CCFF o (0.2, 0.4, 0.8, 1) 
+  </Tab>
+
+  <Tab value="Colecciones">
+     \[1, 2, 3] 
+  </Tab>
+
+  <Tab value="Cadenas">
+     "Nombre con espacios" 
+  </Tab>
+</Tabs>
+
+## Límites conocidos [#límites-conocidos]
+
+No presupongas que cualquier clase o struct es compatible. El parser debe tener un analizador registrado para el tipo esperado.
+
+Hay diferencias conocidas entre implementación y tests para los booleanos y comandos delimitados. Consulta [Análisis y tokenización](/docs/nix/v1/fundamentos/analisis-y-tokenizacion) antes de depender de esos formatos.
 
 
 # Alexandria (/docs/nucleo/v1/sistemas/alexandria)
@@ -14815,52 +15299,46 @@ Cuando una página de Eco haga referencia a un concepto heredado, puede utilizar
 
 # Diferencias de Eco [#diferencias-de-eco]
 
-Eco comienza como una adaptación de TNet 3, pero su objetivo es que la infraestructura pueda evolucionar dentro de la arquitectura de Nervelink sin depender de la nomenclatura histórica de TNet.
+Eco nació como un fork de TNet 3 y conserva gran parte de su modelo de red. Desde entonces ha evolucionado con cambios de nomenclatura, organización, contratos e integraciones propias.
 
 ## Renombrado de la API [#renombrado-de-la-api]
 
-La primera capa de cambio es la nomenclatura:
+Algunos nombres se adaptaron al vocabulario del proyecto:
 
-```text
-TNManager      → Eco
-TNObject       → Objeto
-TNBehaviour    → Componente
-TNChannel      → Canal
-Player         → Jugador
-Packet         → Paquete
-DataNode       → Nodo
-```
+| TNet                    | Eco             | Función                              |
+| ----------------------- | --------------- | ------------------------------------ |
+| `TNManager`             | `Eco`           | Fachada de red.                      |
+| `TNObject`              | `Objeto`        | Identidad de red.                    |
+| `TNBehaviour`           | `Componente`    | Comportamiento asociado a un objeto. |
+| `TNChannel` / `Channel` | `Canal`         | Ámbito de estado compartido.         |
+| `Player`                | `Jugador`       | Participante de la sesión.           |
+| `Packet`                | `Paquete`       | Tipo de mensaje del protocolo.       |
+| `DataNode`              | `Nodo`          | Datos jerárquicos.                   |
+| `GameClient`            | `ClienteJuego`  | Implementación del cliente.          |
+| `GameServer`            | `ServidorJuego` | Implementación del servidor.         |
 
-Estos cambios no pretenden modificar por sí mismos la semántica de cada sistema. Su objetivo inicial es adaptar la API al vocabulario de Pandora.
+La correspondencia es conceptual. No garantiza igualdad de nombres, firmas o valores predeterminados.
 
-## Refactorizaciones [#refactorizaciones]
+## Evolución propia [#evolución-propia]
 
-Además del renombrado, Eco introduce tipos y organización propios. Por eso no debe tratarse como una simple sustitución textual de nombres.
+Eco mantiene su código NetCode bajo `src/Assets/NerveLink/Red/` y utiliza Nvs para ciclo de vida, identidad y logging. También incorpora integraciones externas, como los comandos de diagnóstico mediante Nix.
 
-Algunos ejemplos son la organización bajo `Pandora`, las abstracciones `Lista<T>`, `Nodo`, `Entidad` y la integración con los sistemas propios del proyecto.
+Estas dependencias no convierten sus APIs en parte del núcleo de Red. Mantén claro qué código pertenece a Eco y qué código pertenece a otro sistema del ecosistema.
 
-## Evolución independiente [#evolución-independiente]
+## Términos históricos [#términos-históricos]
 
-TNet continúa evolucionando upstream. Eco puede incorporar cambios seleccionados, refactorizarlos o mantener decisiones propias aunque la implementación de TNet cambie posteriormente.
+El código heredado conserva nombres internos en inglés, comentarios originales y nomenclatura de RFC/RCC en algunas estructuras del protocolo. La API y documentación actual de Eco utiliza RMR/RCR y los nombres públicos españoles.
 
-Esto hace necesario documentar siempre el comportamiento real de Eco y utilizar TNet como referencia secundaria.
+No cambies los identificadores serializados ni los valores de protocolo sólo por uniformidad de nomenclatura.
 
 ## Regla documental [#regla-documental]
 
-Cuando exista una diferencia entre un ejemplo de TNet y Eco, la documentación de Eco debe mostrar primero la solución de Eco y, cuando resulte útil, explicar la equivalencia o diferencia con TNet en una sección de referencia.
+Cuando exista una diferencia entre un ejemplo upstream y Eco, documenta primero la solución actual de Eco. Utiliza TNet como referencia secundaria para explicar el origen de un concepto, no como contrato de la versión integrada.
 
-```text
-TNet upstream
-      │
-      ├── concepto aprovechado
-      ├── cambio
-      └── funcionalidad no adoptada
-             │
-             ▼
-            Eco
-```
+## Fuentes [#fuentes]
 
-La comparación detallada debe mantenerse aquí o en la página específica del sistema afectado, no dentro de cada guía de uso.
+* [Eco NetCode](https://github.com/Nervelink/eco): implementación actual.
+* [TNet upstream](https://github.com/tasharen/tnet): origen técnico.
 
 
 # Equivalencias Eco ↔ TNet (/docs/red/v1/referencia/equivalencias)
@@ -14905,7 +15383,7 @@ Objeto
 
 ## Cambios de nomenclatura [#cambios-de-nomenclatura]
 
-La refactorización de Eco busca que los nombres estén alineados con la nomenclatura de Pandora. Esto permite que el código de red se integre con el resto del proyecto sin mantener permanentemente la terminología histórica de TNet.
+Eco mantiene sus propias fronteras de código en `src/Assets/NerveLink/Red/` y consume infraestructura compartida de Nvs. Las integraciones externas, como Nix, conservan sus propios namespaces y repositorios.
 
 ## Cambios de comportamiento [#cambios-de-comportamiento]
 
@@ -14972,7 +15450,7 @@ La base de Eco mantiene conceptos como:
 * transporte TCP/UDP;
 * persistencia y estado del servidor.
 
-Eco modifica principalmente la nomenclatura y la organización para integrarlas en la arquitectura de Nervelink y Pandora.
+Eco conserva el código de NetCode bajo `src/Assets/NerveLink/Red/` y utiliza Nvs como infraestructura compartida. Las integraciones con otros sistemas de Nerve Link se mantienen separadas del producto.
 
 ## Consultar TNet sin confundir APIs [#consultar-tnet-sin-confundir-apis]
 
@@ -17642,546 +18120,62 @@ En términos de arquitectura, la vista debe responder a:
 Esto permite que el componente `Camara` permanezca estable mientras el contexto cambia.
 
 
-# Análisis y tokenización (/docs/nix/v1/fundamentos/analisis-y-tokenizacion)
+# Fundamentos (/docs/cid/v1/fundamentos)
 
 
 
-# Análisis y tokenización [#análisis-y-tokenización]
-
-AnalisisComando interpreta el nombre y compara los argumentos con las firmas registradas. Tokenizador delega cada valor a un analizador compatible con el tipo esperado.
-
-## Estados de análisis [#estados-de-análisis]
-
-Los analizadores reconocen valores completos, prefijos parciales o entradas inválidas. Estos estados permiten mostrar feedback mientras el usuario escribe y diferenciar un comando desconocido de argumentos incorrectos.
-
-| Estado   | Significado                                              |
-| -------- | -------------------------------------------------------- |
-| Completo | El texto representa un valor válido del tipo esperado.   |
-| Parcial  | El texto puede completarse hasta formar un valor válido. |
-| Fallido  | El texto no puede convertirse en el valor esperado.      |
-
-## Tipos con analizadores [#tipos-con-analizadores]
-
-La implementación incluye analizadores para booleanos, caracteres, cadenas, números, enumeraciones, Color, Quaternion, Rect, vectores y listas, además de tipos internos de Nix.
-
-## Formatos [#formatos]
-
-<Tabs items="['Vectores', 'Color', 'Listas', 'Texto y booleanos']">
-  <Tab value="Vectores">
-    Los vectores utilizan tuplas cuyos componentes se interpretan según el tipo esperado: (10, 4, 2) o (0.25, 0.5).
-  </Tab>
-
-  <Tab value="Color">
-    Admite nombres de color, hexadecimal y tuplas de canales: rojo, #FF8800, (1, 0.5, 0, 1).
-  </Tab>
-
-  <Tab value="Listas">
-    Las listas usan corchetes. El tipo de cada elemento deriva del tipo esperado por el parámetro: [1, 2, 3].
-  </Tab>
-
-  <Tab value="Texto y booleanos">
-    Las cadenas con espacios se escriben entre comillas. El conversor booleano actual reconoce si y no.
-  </Tab>
-</Tabs>
-
-No supongas que todos los tipos .NET o Unity son analizables. Comprueba el analizador concreto y el tipo esperado.
-
-## Extender el parser [#extender-el-parser]
-
-Implementa ITokenAnalisis para declarar el tipo, analizar el estado del texto y convertirlo al valor final. Registra una fábrica en RegistroAnalisis cuando el analizador necesite una construcción específica.
-
-Las sugerencias se implementan aparte mediante ISugerencia y \[SugeridorPara]. Un proveedor de sugerencias no sustituye la validación del analizador.
-
-## Discrepancias conocidas [#discrepancias-conocidas]
-
-<Accordions>
-  <Accordion title="Booleanos: implementación frente a tests">
-    ConvertirBool implementa si/no y sus prefijos parciales. Algunos tests esperan true/false. No documentes estos últimos como soportados hasta que código y tests estén reconciliados.
-  </Accordion>
-
-  <Accordion title="Comandos delimitados: apertura y cierre">
-    ConvertirComandoDelimitado implementa <comando>: apertura con < y cierre con >. BoundCommandParserTests.cs espera el orden opuesto. La etiqueta de ayuda también indica <comando arg>.
-  </Accordion>
-</Accordions>
+Esta página será el punto de partida para explicar la arquitectura y los conceptos principales de `Cid`.
 
 
-# Arquitectura (/docs/nix/v1/fundamentos/arquitectura)
+# Guías (/docs/cid/v1/guias)
 
 
 
-# Arquitectura [#arquitectura]
-
-Nix se divide en dos áreas coordinadas: la terminal lógica y la interfaz Unity. La separación evita que el parser dependa de la presentación visual.
-
-## Componentes principales [#componentes-principales]
-
-| Componente         | Función                                                                           |
-| ------------------ | --------------------------------------------------------------------------------- |
-| Nix                | MonoBehaviour que controla activación, configuración y ciclo de vida de la vista. |
-| VistaTerminal      | Crea una instancia de Terminal y compone los elementos visuales.                  |
-| Terminal           | Mantiene registro, análisis, ejecución, eventos e historial.                      |
-| RegistroComando    | Descubre y agrupa métodos registrados.                                            |
-| AnalisisComando    | Evalúa la entrada frente a las firmas disponibles.                                |
-| Tokenizador        | Reconoce y convierte argumentos tipados.                                          |
-| EjecutorComando    | Resuelve inyección y objetivos e invoca el método.                                |
-| RegistroSugerencia | Descubre proveedores de autocompletado.                                           |
-| RegistroAnalisis   | Crea y ordena analizadores de tokens.                                             |
-
-## Estructura del código [#estructura-del-código]
-
-<Files>
-  <Folder name="src/Assets/NerveLink/Nix">
-    <Folder name="Scripts">
-      <Folder name="Terminal">
-        <Folder name="Atributos" />
-
-        <Folder name="Comando" />
-
-        <Folder name="Objetivos" />
-
-        <Folder name="Sugerencias" />
-
-        <Folder name="Token" />
-
-        <File name="Inyector.cs" />
-
-        <File name="Terminal.cs" />
-      </Folder>
-
-      <Folder name="UI">
-        <File name="Nix.cs" />
-
-        <File name="VistaTerminal.cs" />
-
-        <File name="EditorTerminalUI.cs" />
-      </Folder>
-
-      <Folder name="Comandos" />
-
-      <Folder name="ScriptableObjects" />
-
-      <Folder name="Editor">
-        <Folder name="Tests" />
-      </Folder>
-    </Folder>
-
-    <Folder name="UI">
-      <Folder name="UXML" />
-
-      <Folder name="USS" />
-
-      <Folder name="Icons" />
-    </Folder>
-
-    <Folder name="Resources">
-      <Folder name="Nix">
-        <File name="NixTerminal.prefab" />
-      </Folder>
-    </Folder>
-  </Folder>
-</Files>
-
-## Flujo general [#flujo-general]
-
-```text
-Nix (controlador Unity)
-  └── VistaTerminal
-        └── Terminal
-              ├── RegistroComando
-              ├── AnalisisComando
-              │     └── Tokenizador
-              ├── RegistroSugerencia
-              ├── ObjetivoEscena
-              └── EjecutorComando
-```
-
-## Dos entradas visuales [#dos-entradas-visuales]
-
-<Tabs items="['Runtime', 'Editor']">
-  <Tab value="Runtime">
-    El prefab Resources/Nix/NixTerminal.prefab contiene PanelRenderer y Nix. El componente carga TerminalConfig y construye VistaTerminal cuando el árbol visual está disponible.
-  </Tab>
-
-  <Tab value="Editor">
-    EditorTerminalUI abre una ventana desde Nerve Link → Nix. Utiliza TerminalSingleton para cargar UXML, StyleSheet y TerminalConfig.
-  </Tab>
-</Tabs>
-
-## Límites entre capas [#límites-entre-capas]
-
-* La UI presenta controles, foco, historial y sugerencias; no decide las sobrecargas por su cuenta.
-* Terminal coordina registro, análisis, inyección y ejecución.
-* Los analizadores convierten valores según el tipo que exige la firma.
-* Los proveedores de sugerencias proponen candidatos; no sustituyen la validación del parser.
-* EjecutorComando invoca métodos mediante reflexión y resuelve las instancias de escena.
-
-Nix utiliza APIs de Nvs, especialmente logging. Esta relación no convierte a Nvs en parte del módulo Nix. Nvh es también independiente. Mantén las responsabilidades y los contratos en sus respectivos repositorios.
+Esta página reunirá los workflows y procedimientos recomendados para trabajar con `Cid`.
 
 
-# Fundamentos (/docs/nix/v1/fundamentos)
+# Inicio Rápido (/docs/cid/v1)
 
 
 
-# Fundamentos [#fundamentos]
-
-Nix combina un motor lógico de comandos con una interfaz visual para Unity. La separación permite utilizar el motor sin acoplar la lógica de análisis a los elementos visuales.
+<Callout title="Documentación en preparación" type="info">
+  Esta sección define la estructura base de `Cid`. El contenido específico se añadirá dentro de `Contenido`.
+</Callout>
 
 <Cards>
-  <Card title="Arquitectura" href="/docs/nix/v1/fundamentos/arquitectura">
-    Responsabilidades y estructura del módulo.
+  <Card title="Fundamentos" href="/docs/cid/v1/fundamentos">
+    Conceptos y arquitectura de Cid.
   </Card>
 
-  <Card title="Motor Terminal" href="/docs/nix/v1/fundamentos/motor-terminal">
-    Construcción, eventos, historial y ejecución.
+  <Card title="Guías" href="/docs/cid/v1/guias">
+    Workflows prácticos.
   </Card>
 
-  <Card title="Registro de comandos" href="/docs/nix/v1/fundamentos/registro-de-comandos">
-    Descubrimiento por reflexión, atributos y sobrecargas.
-  </Card>
-
-  <Card title="Análisis y tokenización" href="/docs/nix/v1/fundamentos/analisis-y-tokenizacion">
-    Estados de token, conversiones y analizadores.
-  </Card>
-
-  <Card title="Inyección y objetivos" href="/docs/nix/v1/fundamentos/inyeccion-y-objetivos">
-    Resolución de dependencias y selección de objetos.
-  </Card>
-
-  <Card title="Interfaz y ciclo de vida" href="/docs/nix/v1/fundamentos/interfaz-y-ciclo-de-vida">
-    Runtime, Editor, PanelRenderer y VistaTerminal.
+  <Card title="Referencia" href="/docs/cid/v1/referencia">
+    API y detalles técnicos.
   </Card>
 </Cards>
 
-## Orden recomendado [#orden-recomendado]
 
-<Steps>
-  <Step>
-    Empieza por la 
+# Preguntas frecuentes (/docs/cid/v1/preguntas-frecuentes)
 
-    [arquitectura](./arquitectura)
 
-     para separar el controlador visual del motor lógico.
-  </Step>
 
-  <Step>
-    Comprende cómo Terminal recibe y procesa las 
+Esta página reunirá las dudas habituales sobre instalación, arquitectura, uso y limitaciones de `Cid`.
 
-    [entradas](./motor-terminal)
 
-    .
-  </Step>
+# Referencia (/docs/cid/v1/referencia)
 
-  <Step>
-    Revisa cómo se descubren los 
 
-    [comandos](./registro-de-comandos)
 
-    .
-  </Step>
+Esta página será la entrada de la referencia técnica de `Cid`: tipos, API, propiedades y detalles de implementación.
 
-  <Step>
-    Profundiza en el 
 
-    [parser](./analisis-y-tokenizacion)
+# Requisitos (/docs/cid/v1/requisitos)
 
-     y en la 
 
-    [inyección y los objetivos](./inyeccion-y-objetivos)
 
-    .
-  </Step>
-
-  <Step>
-    Consulta el 
-
-    [ciclo de vida de la interfaz](./interfaz-y-ciclo-de-vida)
-
-     si vas a modificar UI Toolkit.
-  </Step>
-</Steps>
-
-
-# Interfaz y ciclo de vida (/docs/nix/v1/fundamentos/interfaz-y-ciclo-de-vida)
-
-
-
-# Interfaz y ciclo de vida [#interfaz-y-ciclo-de-vida]
-
-La clase `Nix` es el `MonoBehaviour` que controla la terminal visual. `Terminal` es el motor lógico; no son intercambiables.
-
-## Runtime [#runtime]
-
-<Steps>
-  <Step>
-    El prefab 
-
-    `Resources/Nix/NixTerminal.prefab`
-
-     incorpora 
-
-    `PanelRenderer`
-
-     y el componente 
-
-    `Nix`
-
-    . El renderer tiene asignado el UXML raíz de runtime.
-  </Step>
-
-  <Step>
-    En 
-
-    `Awake`
-
-    , 
-
-    `Nix`
-
-     obtiene el renderer y prepara el ejecutor de enlaces si todavía no existe.
-  </Step>
-
-  <Step>
-    Al recargarse el árbol visual, 
-
-    `AlActualizarUI`
-
-     comprueba su versión y construye 
-
-    `VistaTerminal`
-
-     una sola vez por versión.
-  </Step>
-
-  <Step>
-    La vista localiza 
-
-    `game-window`
-
-     e 
-
-    `input-field`
-
-    , registra el foco y añade 
-
-    `TerminalActivador`
-
-     cuando existe el control esperado.
-  </Step>
-</Steps>
-
-## Unity Editor [#unity-editor]
-
-`EditorTerminalUI` abre una ventana desde **Nerve Link → Nix**. `TerminalSingleton.I` localiza el asset mediante `AssetDatabase` y carga el UXML raíz del Editor, la hoja de estilos y `TerminalConfig`.
-
-## PanelRenderer y recargas [#panelrenderer-y-recargas]
-
-`Nix` registra `AlActualizarUI` en `OnEnable` y retira el callback en `OnDisable`. Cuando cambia la versión del árbol visual, crea una nueva vista.
-
-Al modificar esta ruta, revisa:
-
-* Las suscripciones y su retirada al desactivar el componente.
-* Los nombres de los elementos UXML consultados por código.
-* El foco del `TextField`.
-* Las referencias a controles que pertenecían al árbol anterior.
-* La reconstrucción de los componentes visuales de `VistaTerminal`.
-
-## Configuración [#configuración]
-
-`TerminalConfig` define la tecla activadora, las plantillas UXML de entrada y sugerencias, los cursores, las restricciones de arrastre y la paleta de resaltadores. El asset de referencia del prefab utiliza F1.
-
-El UXML raíz de runtime pertenece al `sourceAsset` del `PanelRenderer`; no se obtiene de `TerminalConfig`. En el Editor, el UXML raíz y la hoja de estilos se cargan desde `TerminalSingleton`.
-
-## Assets serializados [#assets-serializados]
-
-El prefab y otros assets conservan identificadores de clase históricos en `m_EditorClassIdentifier`. Antes de concluir que una referencia está rota, comprueba el GUID del script y su archivo `.meta`.
-
-
-# Inyección y objetivos (/docs/nix/v1/fundamentos/inyeccion-y-objetivos)
-
-
-
-# Inyección y objetivos [#inyección-y-objetivos]
-
-Nix puede resolver algunos parámetros fuera de la línea de comandos. También permite dirigir métodos de instancia a componentes de escena.
-
-## Parámetros inyectados [#parámetros-inyectados]
-
-Marca el parámetro con \[Injectar]. El usuario no escribe ese argumento: el ejecutor solicita el valor a Terminal.Inyector.
-
-```csharp
-[Nix("estado")]
-private static void Estado([Injectar] Terminal terminal)
-{
-    terminal.Log("Terminal disponible");
-}
-```
-
-El constructor de Terminal registra automáticamente una fábrica para la propia instancia de Terminal. Otros tipos requieren una fábrica explícita.
-
-Inyector utiliza un diccionario indexado por el tipo exacto. No resuelve automáticamente cualquier clase derivada o interfaz compatible.
-
-```csharp
-terminal.Inyector.Registrar(() => servicioInventario);
-```
-
-## Objetivos de escena [#objetivos-de-escena]
-
-Los métodos de instancia deben pertenecer a componentes MonoBehaviour concretos.
-
-* Sin \[NixObjetivo], el método se ejecuta en todas las instancias encontradas del tipo.
-* Con \[NixObjetivo], se analiza un parámetro de tipo Objetivo antes de los argumentos normales.
-* @todos selecciona todas las instancias del tipo.
-* @NombreGameObject compara el nombre del GameObject y ejecuta el método en las instancias coincidentes.
-* Si hay nombres duplicados, pueden seleccionarse varias instancias.
-
-```csharp
-public sealed class ControlEnemigo : MonoBehaviour
-{
-    [Nix("curar")]
-    [NixObjetivo]
-    private void Curar(int cantidad) { }
-}
-```
-
-Entrada:
-
-```text
-curar @EnemigoOrco 25
-curar @todos 10
-```
-
-## Caché de instancias [#caché-de-instancias]
-
-El registro mantiene una caché de instancias por tipo. Si el conjunto de componentes cambia durante la ejecución, revisa InvalidarInstanciaCache(Type) y el momento en que se consulta la lista.
-
-
-# Motor Terminal (/docs/nix/v1/fundamentos/motor-terminal)
-
-
-
-# Motor Terminal [#motor-terminal]
-
-Terminal es el núcleo lógico de Nix. No es el MonoBehaviour visual: representa una instancia del motor que recibe entradas, resuelve comandos y expone eventos.
-
-## Construcción [#construcción]
-
-Al crearse, prepara el inyector, el registro de comandos, el resolvedor de objetivos, los proveedores de sugerencias, los analizadores, el tokenizador, el analizador principal y el ejecutor. También inicializa el resaltado y conecta la integración de enlaces de teclado.
-
-El constructor recibe opcionalmente una PaletaResaltadores y limita el historial a 1000 entradas por defecto.
-
-## Pipeline de entrada [#pipeline-de-entrada]
-
-```text
-Enviar(texto)
-  ├─ alEnviarComando(texto)
-  ├─ alEnviar()
-  ├─ resaltado de la entrada
-  ├─ registro en historial
-  └─ EjecutorComando.Ejecutar(texto)
-       ├─ AnalisisComando.Analizar
-       ├─ Tokenizador.ConvertirValor
-       ├─ Inyector.Resolver
-       └─ MethodInfo.Invoke
-```
-
-## Eventos [#eventos]
-
-| Evento                                    | Momento                                                              |
-| ----------------------------------------- | -------------------------------------------------------------------- |
-| alLimpiar                                 | Cuando se vacía el historial.                                        |
-| alAgregarEntrada                          | Cuando se añade una entrada o log.                                   |
-| alEnviar                                  | Al comenzar el envío de una entrada, antes de la ejecución.          |
-| alEnviarComando(string)                   | Antes de analizar el texto del comando.                              |
-| alActualizarEntrada(int, TerminalEntrada) | Cuando se actualiza una entrada existente, por ejemplo una temporal. |
-| alEliminarEntrada(int)                    | Cuando se elimina una entrada del historial.                         |
-
-<Callout title="El evento no confirma el éxito" type="warn">
-  alEnviarComando y alEnviar se invocan antes de analizar y ejecutar el texto. No utilices estos eventos como confirmación de que el comando existe o terminó correctamente.
-</Callout>
-
-## API de historial [#api-de-historial]
-
-* Log(...) añade una entrada normal y elimina la más antigua cuando se alcanza el máximo configurado.
-* CrearTemporal(...) añade una entrada temporal y devuelve un HandleTemporal.
-* ActualizarTemporal(...) actualiza la entrada asociada a ese handle.
-* CerrarTemporal(...) deja de gestionar esa entrada como temporal, manteniéndola en el historial.
-* EliminarUltimaEntrada() elimina la última entrada.
-* Limpiar() vacía el historial.
-
-## Entradas silenciadas [#entradas-silenciadas]
-
-EntradasSilenciadas contiene textos que no deben mostrarse como errores normales al ejecutar. El ejecutor consulta ese conjunto antes de registrar el error de análisis.
-
-## Nota sobre varias terminales [#nota-sobre-varias-terminales]
-
-Cada instancia de Terminal construye sus registros y analizadores. Sin embargo, la integración de enlaces guarda una referencia estática (ComandosEnlazar.Terminal) y el canal de logging (Nix.canalNix) también es estático. No asumas aislamiento completo entre múltiples instancias sin revisar esos puntos.
-
-
-# Registro de comandos (/docs/nix/v1/fundamentos/registro-de-comandos)
-
-
-
-# Registro de comandos [#registro-de-comandos]
-
-Los comandos se registran mediante métodos C# decorados con \[Nix]. RegistroComando.Escanear() inspecciona los ensamblados cargados al construir Terminal.
-
-## Métodos compatibles [#métodos-compatibles]
-
-* Métodos estáticos públicos y privados.
-* Métodos de instancia en tipos concretos derivados de MonoBehaviour.
-
-Se omiten ensamblados dinámicos y ensamblados que referencian nunit.framework. Al recorrer un ensamblado con tipos parcialmente cargados, el registro utiliza los tipos disponibles de ReflectionTypeLoadException.
-
-## Nombre y sobrecargas [#nombre-y-sobrecargas]
-
-El nombre indicado en \[Nix("nombre")] es el que escribe el usuario. Si se omite, se utiliza el nombre del método. Varias firmas pueden compartir el mismo nombre para ofrecer sobrecargas.
-
-```csharp
-[Nix("teleport")]
-private static void Teleport(Vector3 posicion) { }
-
-[Nix("teleport")]
-private static void Teleport(string nombreDestino) { }
-```
-
-El analizador compara los argumentos con cada firma registrada y devuelve una coincidencia completa cuando la encuentra. Si no hay coincidencia completa, conserva la firma con mayor número de tokens completos/parciales para poder mostrar feedback de error.
-
-## Métodos estáticos y de instancia [#métodos-estáticos-y-de-instancia]
-
-<Tabs items="['Estático', 'Instancia']">
-  <Tab value="Estático">
-    El método se invoca una vez, con destino null en la reflexión.
-  </Tab>
-
-  <Tab value="Instancia">
-    El método debe pertenecer a un MonoBehaviour concreto. Sin [NixObjetivo], se ejecuta en todas las instancias encontradas de ese tipo.
-  </Tab>
-</Tabs>
-
-## Atributos asociados [#atributos-asociados]
-
-| Atributo          | Uso                                                        |
-| ----------------- | ---------------------------------------------------------- |
-| \[Nix]            | Registra método, nombre visible y activación inicial.      |
-| \[NixDescripcion] | Proporciona descripción para ayuda y presentación.         |
-| \[NixEtiqueta]    | Agrupa nombres de comandos mediante etiquetas.             |
-| \[NixObjetivo]    | Exige seleccionar un objetivo para un método de instancia. |
-
-## Registro manual [#registro-manual]
-
-RegistrarTipo(Type) permite escanear explícitamente los métodos de un tipo. El registro inicial no se repite automáticamente cada vez que aparece un nuevo componente o ensamblado en escena.
-
-## Caché de instancias [#caché-de-instancias]
-
-El registro cachea las instancias de cada tipo mediante Object.FindObjectsByType. InvalidarInstanciaCache(Type) elimina una entrada de caché. El ejecutor vuelve a consultar el tipo si detecta referencias nulas en la lista cacheada.
-
-## Activación y etiquetas [#activación-y-etiquetas]
-
-El estado de activación se aplica por nombre de comando. Las sobrecargas que comparten nombre comparten estado. ActivarEtiqueta y DesactivarEtiqueta actúan sobre los nombres asociados a esa etiqueta.
-
-<Callout title="No es un sistema de permisos" type="warn">
-  Desactivar u ocultar un comando no protege su método frente a otras vías de invocación. Los comandos sensibles deben validar permisos en su propia lógica.
-</Callout>
+Esta página establecerá los requisitos, dependencias, versiones compatibles y limitaciones conocidas de `Cid`.
 
 
 # APIs de bajo nivel (/docs/red/v1/referencia/api/bajo-nivel)
@@ -18193,7 +18187,7 @@ El estado de activación se aplica por nombre de comando. Las sobrecargas que co
 Estas APIs permiten trabajar por debajo de `Eco`, `Objeto` y `Componente`. Son útiles para extensiones del protocolo, herramientas de diagnóstico y transportes personalizados.
 
 <Callout title="API de infraestructura" type="warn">
-  Empieza siempre por la API de alto nivel. Manipular `Paquete` y `Buffer` implica asumir manualmente responsabilidades que Eco normalmente resuelve por ti.
+  Empieza por la API de alto nivel. Manipular `Paquete` y `Buffer` implica asumir manualmente responsabilidades que Eco normalmente resuelve por ti.
 </Callout>
 
 ## Capas [#capas]
@@ -18207,113 +18201,100 @@ Paquete
    ↓
 Buffer
    ↓
-ClienteJuego / Servidor
+ClienteJuego / ServidorJuego
    ↓
 TCP / UDP / IConnection
 ```
 
 ## Paquete [#paquete]
 
-`Paquete` representa una operación del protocolo. Los tipos internos cubren conexión, canales, objetos, datos, archivos, RFC y transporte.
+`Paquete` es el catálogo de mensajes del protocolo. Sus valores identifican operaciones de conexión, canales, jugadores, objetos, persistencia, archivos, administración y reenvío.
 
-Cuando necesitas una extensión de protocolo, registra un controlador para un identificador que no interfiera con los paquetes utilizados por Eco.
-
-```csharp
-Eco.EstablecerControlPaquete(miID, (cliente, buffer) =>
-{
-    // Leer y procesar el paquete personalizado.
-});
-```
-
-La lógica del controlador debe consumir el `Buffer` exactamente en el mismo orden en que fue escrito por el emisor.
+No construyas un identificador nuevo sin comprobar el enum `Paquete`: la familia reservada para mensajes de usuario comienza en `UserPacket = 128`.
 
 ## Buffer [#buffer]
 
-`Buffer` es la capa de lectura y escritura binaria.
+`Buffer` gestiona el contenido binario. Su constructor es privado y se obtiene una instancia mediante `Buffer.Create()`.
 
 ```csharp
-Buffer buffer = new Buffer();
-buffer.Write(42);
-buffer.Write("Eco");
+Buffer buffer = Buffer.Create();
+BinaryWriter writer = buffer.BeginWriting();
+writer.Write(42);
+buffer.EndWriting();
 
-int numero = buffer.ReadInt();
-string texto = buffer.ReadString();
+BinaryReader reader = buffer.BeginReading();
+int valor = reader.ReadInt32();
+
+buffer.Recycle();
 ```
 
-No confundas el `Buffer` de protocolo con almacenamiento persistente. Es una representación temporal de datos transportables.
+Para más detalle consulta [Buffer](/docs/red/v1/referencia/api/buffer).
 
-## RFC y retorno [#rfc-y-retorno]
+## Extensiones de paquete personalizadas [#extensiones-de-paquete-personalizadas]
 
-Eco conserva mecanismos para esperar a que operaciones remotas anteriores hayan sido procesadas:
+El enum `Paquete` reserva IDs a partir de `UserPacket = 128`. En el lado servidor, los paquetes no procesados por los handlers internos pueden llegar al callback `ServidorJuego.onCustomPacket`.
+
+El callback recibe la entidad de jugador, el buffer, un `BinaryReader`, el ID de paquete y el indicador de fiabilidad. Verifica el origen, consume los bytes en el orden esperado y valida cada dato antes de modificar el estado.
+
+No existe una API pública de alto nivel llamada `Eco.EstablecerControlPaquete`; utiliza los puntos de extensión que ofrece el servidor para la revisión de Eco que estés integrando.
+
+## FuncionCacheada [#funcioncacheada]
+
+`FuncionCacheada` conserva la referencia al objeto, el `MethodInfo` y los tipos esperados. Se utiliza internamente para ejecutar métodos descubiertos mediante reflexión, incluidos los marcados con `[RMR]` y `[RCR]`.
 
 ```csharp
-Eco.EnviarConRetorno(() =>
+[RMR]
+private void RecibirMensaje(string mensaje)
 {
-    // El procesamiento anterior ha alcanzado el retorno.
-});
+    // Validar y procesar la solicitud.
+}
 ```
 
-Y en workflows basados en coroutine:
+El juego normalmente no crea ni ejecuta un `FuncionCacheada` manualmente. Declara el método con el atributo y permite que Eco gestione el registro.
 
-```csharp
-yield return Eco.EsperarRetorno();
-```
+## Serialización [#serialización]
 
-Úsalo como punto de coordinación; no como mecanismo de sincronización de gameplay continuo.
+`Serializacion` ofrece conversiones y extensiones de lectura/escritura para tipos básicos, estructuras de Unity y tipos de Eco. Para tipos propios se pueden implementar `IBinarySerializable` o `IDataNodeSerializable`.
 
-## Caché y archivos [#caché-y-archivos]
-
-La caché y la API de archivos son capas distintas de la persistencia de objetos:
-
-```text
-Nodo / datos       → estado estructurado
-Persistencia       → mundo y objetos
-Archivos           → almacenamiento de ficheros
-Caché              → datos auxiliares asociados al servidor
-```
+Consulta [Serialización](/docs/red/v1/referencia/api/serializacion).
 
 ## Tiempo y diagnóstico [#tiempo-y-diagnóstico]
 
-Para mediciones de red utiliza el tiempo de servidor y las métricas expuestas por Eco:
+Para medir la sesión utiliza propiedades verificadas de Eco o del cliente:
 
 ```csharp
-double tiempo = Eco.TiempoServidor;
 int ping = Eco.Ping;
+long tiempoServidor = Eco.Cliente.serverTime;
 long bytesEnviados = Eco.BytesEnviados;
 long bytesRecibidos = Eco.BytesRecibidos;
 ```
 
-Estas métricas sirven para instrumentación y diagnóstico sin inspeccionar manualmente los sockets.
+`serverTime` pertenece a `ClienteJuego`; no lo confundas con una propiedad pública llamada `Eco.TiempoServidor`.
 
 ## Conexiones personalizadas [#conexiones-personalizadas]
 
-Una conexión personalizada permite conservar el modelo de Eco mientras se sustituye la capa física de transporte. El punto de extensión es `IConnection` y se utiliza en integraciones como Steam Networking.
+Una conexión personalizada sustituye el transporte físico mediante `IConnection`, pero mantiene el protocolo de Eco. La propiedad de integración es `Eco.ProtocoloPersonalizado`.
 
-<Card title="Transportes personalizados" href="/docs/red/v1/avanzado/transportes-personalizados">
-  Arquitectura de `IConnection` y sustitución del transporte.
-</Card>
+Consulta [Transportes personalizados](/docs/red/v1/avanzado/transportes-personalizados).
 
 ## Cuándo bajar de nivel [#cuándo-bajar-de-nivel]
 
-| Necesidad         | API recomendada                |
-| ----------------- | ------------------------------ |
-| Gameplay          | `Eco`, `Objeto`, `Componente`  |
-| Estado            | `Set` / `Get` / sincronización |
-| Acción remota     | RFC                            |
-| Crear objeto      | `Eco.Instanciar`               |
-| Diagnóstico       | métricas de `Eco`              |
-| Protocolo propio  | `Paquete` + `Buffer`           |
-| Transporte propio | `IConnection`                  |
+| Necesidad              | API recomendada                             |
+| ---------------------- | ------------------------------------------- |
+| Gameplay               | `Eco`, `Objeto`, `Componente`               |
+| Estado                 | `Set` / `Get` / sincronización              |
+| Acción remota          | `[RMR]` y `Objeto.Enviar`                   |
+| Crear objeto           | `Eco.Instanciar` / `Componente.Instantiate` |
+| Diagnóstico            | métricas de `Eco`                           |
+| Extensión de protocolo | `Paquete` + `Buffer` + callback de servidor |
+| Transporte propio      | `IConnection`                               |
 
 ## Código fuente [#código-fuente]
 
-<Card title="ClienteJuego.cs" href="https://github.com/Nervelink/eco/blob/main/src/Assets/Pandora/Logica/Nucleo/Core/Red/Cliente/ClienteJuego.cs">
-  Procesamiento de paquetes en el cliente.
-</Card>
-
-<Card title="ServidorJuego.cs" href="https://github.com/Nervelink/eco/blob/main/src/Assets/Pandora/Logica/Nucleo/Core/Red/Servidor/ServidorJuego.cs">
-  Procesamiento y gestión de red en el servidor.
-</Card>
+* [ClienteJuego.cs](https://github.com/Nervelink/eco/blob/main/src/Assets/NerveLink/Red/Cliente/ClienteJuego.cs)
+* [ServidorJuego.cs](https://github.com/Nervelink/eco/blob/main/src/Assets/NerveLink/Red/Servidor/ServidorJuego.cs)
+* [Paquete.cs](https://github.com/Nervelink/eco/blob/main/src/Assets/NerveLink/Red/Comun/Paquete.cs)
+* [Buffer.cs](https://github.com/Nervelink/eco/blob/main/src/Assets/NerveLink/Red/Comun/Buffer.cs)
 
 
 # Buffer (/docs/red/v1/referencia/api/buffer)
@@ -18322,104 +18303,106 @@ Una conexión personalizada permite conservar el modelo de Eco mientras se susti
 
 # Buffer [#buffer]
 
-`Buffer` es la estructura binaria que Eco utiliza para construir y leer mensajes de red. Se encuentra debajo de `Objeto`, `Componente` y RFC, pero por encima del transporte físico.
+`Buffer` es un contenedor binario que combina un `MemoryStream`, un `BinaryWriter` y un `BinaryReader`. Eco lo utiliza para construir y leer mensajes de red.
 
-```text
-Gameplay
-   ↓
-RFC / estado
-   ↓
-Paquete
-   ↓
-Buffer
-   ↓
-TCP / UDP / conexión personalizada
-```
+Namespace: `Nvl.Red`.
 
-## Para qué sirve [#para-qué-sirve]
-
-Un `Buffer` mantiene los bytes y la posición de lectura/escritura necesarios para serializar parámetros, identificadores y datos de protocolo.
-
-En el uso normal no necesitas construir buffers manualmente.
-
-<Callout title="API avanzada" type="warn">
-  Manipular `Buffer` directamente significa asumir responsabilidad por el orden, tipos y longitud exacta de los datos. Utilízalo para protocolos personalizados, herramientas de red y extensiones del runtime.
+<Callout title="No se instancia con new" type="info">
+  El constructor de `Buffer` es privado. Para obtener una instancia utiliza `Buffer.Create()`. No intentes crearla mediante `new Buffer()`.
 </Callout>
 
-## Escritura [#escritura]
-
-El buffer dispone de operaciones especializadas para los tipos soportados por `Serializacion` y por el protocolo de Eco.
+## Ciclo de escritura y lectura [#ciclo-de-escritura-y-lectura]
 
 ```csharp
-var buffer = new Buffer();
-buffer.Write(42);
-buffer.Write("Arena");
-buffer.Write(Vector3.zero);
+using System.IO;
+using Nvl.Red;
+
+Buffer buffer = Buffer.Create();
+
+BinaryWriter writer = buffer.BeginWriting();
+writer.Write(42);
+writer.Write("Arena");
+buffer.EndWriting();
+
+BinaryReader reader = buffer.BeginReading();
+int id = reader.ReadInt32();
+string nombre = reader.ReadString();
+
+buffer.Recycle();
 ```
 
-El ejemplo conceptual anterior representa el patrón; para paquetes reales debes utilizar los helpers proporcionados por la implementación del protocolo.
+El escritor y el lector son los de .NET. Las extensiones de serialización de Eco añaden soporte para tipos de Unity y estructuras propias.
 
-## Lectura [#lectura]
+## Propiedades principales [#propiedades-principales]
 
-La lectura consume los datos en el mismo orden en que fueron escritos:
+| Miembro     | Significado                                           |
+| ----------- | ----------------------------------------------------- |
+| `isWriting` | Indica si el buffer está en modo escritura.           |
+| `writer`    | `BinaryWriter`, sólo mientras está en modo escritura. |
+| `size`      | Tamaño útil según la posición y el modo actual.       |
+| `position`  | Posición del stream.                                  |
+| `stream`    | `MemoryStream` subyacente.                            |
+| `buffer`    | Array de bytes del stream.                            |
+
+## Métodos de ciclo de vida [#métodos-de-ciclo-de-vida]
+
+| Método                              | Función                                                              |
+| ----------------------------------- | -------------------------------------------------------------------- |
+| `Buffer.Create()`                   | Obtiene una instancia.                                               |
+| `BeginWriting(bool append = false)` | Inicia o reinicia la escritura.                                      |
+| `EndWriting()`                      | Finaliza la escritura y devuelve el tamaño.                          |
+| `BeginReading()`                    | Cambia a modo lectura.                                               |
+| `BeginReading(int startOffset)`     | Inicia lectura desde una posición.                                   |
+| `Clear()`                           | Limpia el contenido y devuelve el buffer a modo escritura.           |
+| `Recycle()`                         | Devuelve la instancia al mecanismo de reciclado, si está habilitado. |
+
+## Escritura de paquetes [#escritura-de-paquetes]
+
+`BeginPacket` y `EndPacket` reservan y actualizan la cabecera de tamaño del paquete:
 
 ```csharp
-int id = buffer.Read<int>();
-string nombre = buffer.Read<string>();
-Vector3 posicion = buffer.Read<Vector3>();
+Buffer buffer = Buffer.Create();
+BinaryWriter writer = buffer.BeginPacket((byte)Paquete.RequestPing);
+
+// Escribir el contenido en el orden establecido por el protocolo.
+writer.Write(identificador);
+
+buffer.EndPacket();
 ```
 
-<Callout title="El orden importa" type="error">
-  Un paquete que escriba `int → string → Vector3` debe leerse exactamente en ese orden. Leer un tipo diferente desplaza el cursor y puede corromper el resto del mensaje.
-</Callout>
+Este patrón es de infraestructura. En gameplay no construyas manualmente paquetes cuando una API de Eco ya realiza la operación.
 
-## Arrays y bloques [#arrays-y-bloques]
+## Serialización de tipos de Unity [#serialización-de-tipos-de-unity]
 
-Eco incluye operaciones para escribir y leer arrays y bloques de bytes. Para mensajes grandes, conserva la longitud y evita crear copias innecesarias cuando el protocolo ya conoce el tamaño.
+Las extensiones de `Serializacion` amplían `BinaryWriter` y `BinaryReader`:
 
-## Buffer reutilizable [#buffer-reutilizable]
-
-El runtime utiliza buffers en numerosas rutas de red para reducir asignaciones. Por ese motivo, una extensión que retenga una instancia más tiempo del necesario puede provocar problemas difíciles de diagnosticar.
-
-```text
-Recibir
-  ↓
-Leer
-  ↓
-Procesar
-  ↓
-Liberar / reutilizar
+```csharp
+writer.Write(posicion);
+Vector3 posicionLeida = reader.ReadVector3();
 ```
 
-## Buffer frente a Nodo [#buffer-frente-a-nodo]
+Para estructuras adicionales consulta [Serialización](/docs/red/v1/referencia/api/serializacion). El tipo y orden deben coincidir entre escritor y lector.
 
-| Tipo            | Uso                                     |
-| --------------- | --------------------------------------- |
-| `Nodo`          | Datos estructurados y persistencia      |
-| `Buffer`        | Datos binarios del protocolo            |
-| `Paquete`       | Significado de un mensaje               |
-| `Serializacion` | Conversión entre tipos y representación |
+## Reciclado y propiedad [#reciclado-y-propiedad]
 
-## Diagnóstico [#diagnóstico]
+El código utiliza `Buffer.Create()` y `Recycle()` como puntos de vida útil. El reciclado automático está condicionado por el símbolo `RECYCLE_BUFFERS`, que aparece deshabilitado por defecto en el archivo actual.
 
-Cuando un paquete falla durante la lectura, comprueba primero:
+No reutilices ni recicles un buffer mientras otro consumidor todavía dependa de sus bytes, writer o reader.
 
-1. que el identificador de `Paquete` sea el esperado;
-2. que escritor y lector utilicen el mismo orden;
-3. que las longitudes de arrays sean correctas;
-4. que el transporte no haya entregado un mensaje distinto al handler esperado.
+## Buffer frente a otros tipos [#buffer-frente-a-otros-tipos]
 
-<Card title="Paquete" href="/docs/red/v1/referencia/api/paquete">
-  Tipos de mensajes que utilizan el buffer.
-</Card>
+| Tipo            | Responsabilidad                                   |
+| --------------- | ------------------------------------------------- |
+| `Paquete`       | Identifica el mensaje del protocolo.              |
+| `Buffer`        | Almacena bytes y posiciones de lectura/escritura. |
+| `Nodo`          | Representa datos jerárquicos.                     |
+| `Serializacion` | Convierte valores entre tipos y representaciones. |
+| `Datagrama`     | Unidad asociada al transporte UDP.                |
 
-<Card title="Serialización" href="/docs/red/v1/referencia/api/serializacion">
-  Conversión de valores antes de escribirlos en el buffer.
-</Card>
+## Código fuente [#código-fuente]
 
-<Card title="Buffer.cs" href="https://github.com/Nervelink/eco/blob/main/src/Assets/Pandora/Logica/Nucleo/Core/Red/Comun/Buffer.cs">
-  Implementación actual.
-</Card>
+* [Buffer.cs](https://github.com/Nervelink/eco/blob/main/src/Assets/NerveLink/Red/Comun/Buffer.cs)
+* [Serializacion.cs](https://github.com/Nervelink/eco/blob/main/src/Assets/NerveLink/Red/Comun/Serializacion.cs)
 
 
 # CampoOPropiedad (/docs/red/v1/referencia/api/campo-o-propiedad)
@@ -18449,6 +18432,8 @@ CampoOPropiedad
 ## Lectura [#lectura]
 
 ```csharp
+using Nvl.Red;
+
 var miembro = objeto.GetFieldOrProperty("vida");
 int vida = miembro.GetValue<int>(objeto);
 ```
@@ -18514,7 +18499,7 @@ Cache
   Conversión de valores utilizada por la infraestructura de reflexión.
 </Card>
 
-<Card title="Código fuente" href="https://github.com/Nervelink/eco/blob/main/src/Assets/Pandora/Logica/Nucleo/Core/Red/Comun/CampoOPropiedad.cs">
+<Card title="Código fuente" href="https://github.com/Nervelink/eco/blob/main/src/Assets/NerveLink/Red/Comun/CampoOPropiedad.cs">
   Implementación actual de `CampoOPropiedad`.
 </Card>
 
@@ -19198,25 +19183,30 @@ Si los tipos recibidos no coinciden exactamente con los parámetros declarados, 
 Esto permite cierta tolerancia entre versiones del protocolo o representaciones compatibles.
 
 <Callout title="No dependas de la conversión implícita" type="warn">
-  Los parámetros de una RFC deben diseñarse con tipos estables. La conversión automática es una capacidad de compatibilidad, no una sustitución de un contrato de red bien definido.
+  Los parámetros de una RMR deben diseñarse con tipos estables. La conversión automática es una capacidad de compatibilidad, no una sustitución de un contrato de red bien definido.
 </Callout>
 
 ## `RMR` y `RCR` [#rmr-y-rcr]
 
-`FuncionCacheada` participa en el mecanismo que descubre y ejecuta métodos marcados con atributos de red:
+`FuncionCacheada` participa en el mecanismo que ejecuta métodos descubiertos mediante sus atributos:
 
 ```csharp
-[RMR]
-void RecibirMensaje(string mensaje)
-{
-}
-```
+using Nvl;
+using Nvl.Red;
+using UnityEngine;
 
-```csharp
-[RCR]
-static GameObject CrearUnidad(Vector3 posicion)
+public sealed class Unidad : Componente
 {
-    return ...;
+    [RMR]
+    private void RecibirMensaje(string mensaje)
+    {
+    }
+
+    [RCR]
+    private static GameObject CrearUnidad(Vector3 posicion)
+    {
+        return new GameObject("Unidad");
+    }
 }
 ```
 
@@ -19230,11 +19220,11 @@ Usar IDs puede ahorrar bytes en rutas extremadamente frecuentes, pero dificulta 
 
 ## Referencias [#referencias]
 
-<Card title="Comunicación · RFC" href="/docs/red/v1/comunicacion/rfc">
-  Concepto de llamadas remotas desde gameplay.
+<Card title="Comunicación · RFC" href="/docs/red/v1/comunicacion/rmr">
+  Concepto actual de llamadas remotas (RMR).
 </Card>
 
-<Card title="Código fuente" href="https://github.com/Nervelink/eco/blob/main/src/Assets/Pandora/Logica/Nucleo/Core/Red/Comun/FuncionCacheada.cs">
+<Card title="Código fuente" href="https://github.com/Nervelink/eco/blob/main/src/Assets/NerveLink/Red/Comun/FuncionCacheada.cs">
   Implementación actual de `FuncionCacheada`, `RMR` y `RCR`.
 </Card>
 
@@ -19550,9 +19540,9 @@ Retira las suscripciones cuando el consumidor deje de estar activo.
 
 # Nodo [#nodo]
 
-`Nodo` es la estructura jerárquica de datos que Eco utiliza para representar información estructurada sin depender de una clase concreta de gameplay.
+`Nodo` es la estructura jerárquica de datos que Eco utiliza para representar información estructurada sin depender de una clase concreta de gameplay. Cada nodo tiene un nombre, un valor opcional y una colección de nodos hijos.
 
-Su modelo es sencillo: un nodo tiene un nombre, un valor opcional y una colección de nodos hijos.
+Namespace: `Nvl.Red`.
 
 ```text
 Nodo
@@ -19566,19 +19556,17 @@ Nodo
         └── Vida
 ```
 
-<Callout title="Nodo no es un diccionario plano" type="info">
-  Los datos pueden organizarse por rutas jerárquicas como `Perfil/Nivel` o `Estado/Vida`. Esto permite representar estructuras complejas y serializarlas como una única entidad.
-</Callout>
-
 ## Crear un nodo [#crear-un-nodo]
 
 ```csharp
+using Nvl.Red;
+
 var datos = new Nodo("Perfil");
 datos.SetChild("Nivel", 25);
 datos.SetChild("Clase", "Caballero");
 ```
 
-También puedes asignar directamente un valor:
+Un nodo también puede guardar un valor directamente:
 
 ```csharp
 var nivel = new Nodo("Nivel", 25);
@@ -19587,65 +19575,56 @@ int valor = nivel.Get<int>();
 
 ## Rutas jerárquicas [#rutas-jerárquicas]
 
-Eco permite leer y escribir usando rutas separadas por `/`:
-
 ```csharp
 datos.SetHierarchy("Perfil/Nivel", 25);
 datos.SetHierarchy("Perfil/Clase", "Caballero");
 
-int nivel = datos.GetHierarchy<int>("Perfil/Nivel", 1);
+int nivelActual = datos.GetHierarchy<int>("Perfil/Nivel", 1);
 ```
 
-Esto hace que `Nodo` sea especialmente útil para datos de servidor, canal, jugador y objeto.
+La ruta permite navegar por niveles de nodos sin buscar manualmente cada hijo.
 
-## Añadir y reemplazar hijos [#añadir-y-reemplazar-hijos]
+## Añadir y actualizar hijos [#añadir-y-actualizar-hijos]
 
-```csharp
-datos.AddChild("Nivel", 25);
-datos.AddMissingChild("Clase", "Caballero");
-datos.ReplaceChild(new Nodo("Nivel", 30));
-datos.UpdateChild("Nivel", 31, true);
-```
-
-La diferencia importante es si quieres añadir siempre, añadir sólo cuando falta o reemplazar el valor existente.
-
-## Lectura tipada [#lectura-tipada]
-
-```csharp
-int nivel = datos.GetHierarchy<int>("Perfil/Nivel", 1);
-float velocidad = datos.GetHierarchy<float>("Estadisticas/Velocidad", 5f);
-```
-
-`Nodo` utiliza `Serializacion.Convert` cuando el valor almacenado no coincide exactamente con el tipo solicitado.
+| Método                                                              | Función                                  |
+| ------------------------------------------------------------------- | ---------------------------------------- |
+| `AddChild(string name, object value)`                               | Añade un hijo.                           |
+| `AddMissingChild(string name, object value = null)`                 | Añade sólo si todavía no existe.         |
+| `SetChild(string name, object value)`                               | Añade o actualiza el hijo.               |
+| `UpdateChild(string name, object value, bool addIfMissing = false)` | Actualiza y opcionalmente crea si falta. |
+| `ReplaceChild(Nodo child)`                                          | Reemplaza el hijo con el mismo nombre.   |
+| `FindChild(string name, string path = null)`                        | Busca un hijo.                           |
+| `GetHierarchy(string path)`                                         | Obtiene el nodo de una ruta.             |
+| `RemoveHierarchy(string path)`                                      | Elimina una ruta.                        |
 
 ## Caché de búsquedas [#caché-de-búsquedas]
 
-Las búsquedas de hijos pueden utilizar una caché interna cuando un nodo contiene suficientes hijos. Si manipulas manualmente la colección `children`, debes invalidarla:
+Las búsquedas de hijos pueden utilizar una caché interna cuando el nodo contiene muchos hijos. Si modificas directamente la colección `children`, invalida esa caché:
 
 ```csharp
 datos.MarkChildrenAsChanged();
 ```
 
-Normalmente no necesitas hacerlo cuando utilizas `AddChild`, `SetChild` o los métodos de alto nivel.
+Normalmente no necesitas hacerlo si utilizas `AddChild`, `SetChild` o los métodos de alto nivel, porque éstos actualizan la caché.
 
 ## Serialización [#serialización]
 
-`Nodo` puede representarse en texto, binario o comprimido. La capacidad está integrada con las herramientas de serialización de Eco y se utiliza para persistencia y transmisión de estructuras de datos.
-
-```text
-Nodo
- ↓
-Serializacion
- ├── Texto
- ├── Binario
- └── Comprimido
-```
-
-## Implementar serialización propia [#implementar-serialización-propia]
-
-Una clase puede implementar `IDataNodeSerializable` para controlar cómo se representa en `Nodo`:
+`Nodo` puede serializarse como texto, binario o comprimido:
 
 ```csharp
+byte[] datosBinarios = datos.ToArray(Nodo.SaveType.Binary);
+Nodo restaurado = Nodo.Read(datosBinarios);
+```
+
+También puede escribirse o leerse desde rutas de archivo mediante los métodos `Write` y `Read`.
+
+## Serialización de clases propias [#serialización-de-clases-propias]
+
+`IDataNodeSerializable` permite controlar cómo se representa una clase:
+
+```csharp
+using Nvl.Red;
+
 public class DatosUnidad : IDataNodeSerializable
 {
     public int nivel;
@@ -19667,32 +19646,12 @@ public class DatosUnidad : IDataNodeSerializable
 
 ## Cuándo utilizarlo [#cuándo-utilizarlo]
 
-`Nodo` es apropiado para:
-
-* datos persistentes;
-* configuración de canales;
-* datos del jugador;
-* estado de objetos;
-* serialización de estructuras complejas;
-* almacenamiento que deba sobrevivir a cambios de versión.
-
-Para una acción puntual no necesitas construir manualmente un `Nodo` si los parámetros de la RFC ya son serializables.
-
-## Errores habituales [#errores-habituales]
-
-<Callout title="No abuses de rutas de texto" type="warn">
-  Las rutas son cómodas, pero en código de alta frecuencia conviene evitar reconstruir árboles innecesariamente. Mantén referencias a nodos cuando una estructura se consulta continuamente.
-</Callout>
+`Nodo` es apropiado para datos persistentes, configuración de canales, datos de jugadores, estado de objetos y estructuras complejas que deban serializarse.
 
 ## Código fuente [#código-fuente]
 
-<Card title="Nodo.cs" href="https://github.com/Nervelink/eco/blob/main/src/Assets/Pandora/Logica/Nucleo/Core/Red/Comun/Nodo.cs">
-  Implementación actual de la estructura jerárquica.
-</Card>
-
-<Card title="Serialización" href="/docs/red/v1/referencia/api/serializacion">
-  Conversión entre tipos de C# y representaciones de Eco.
-</Card>
+* [Nodo.cs](https://github.com/Nervelink/eco/blob/main/src/Assets/NerveLink/Red/Comun/Nodo.cs)
+* [Serialización](/docs/red/v1/referencia/api/serializacion)
 
 
 # Objetivo (/docs/red/v1/referencia/api/objetivo)
@@ -19987,7 +19946,9 @@ Tráfico no fiable cuando corresponda
 
 ## Paquetes personalizados [#paquetes-personalizados]
 
-Los paquetes reservados para extensiones permiten integrar protocolos de herramientas o transportes específicos. El receptor debe registrar el handler correspondiente antes de utilizarlos.
+El enum reserva los identificadores a partir de `UserPacket = 128` para extensiones. En el lado servidor, Eco expone `ServidorJuego.onCustomPacket` para procesar paquetes de usuario que llegan por el protocolo.
+
+El callback recibe la entidad del jugador, el `Buffer`, un `BinaryReader`, el ID de paquete y el indicador de fiabilidad. Define un formato de bytes estable y valida origen y contenido antes de modificar el estado.
 
 <Callout title="No confundas Paquete con RFC" type="info">
   Una RFC es una operación de alto nivel asociada a un objeto. Un `Paquete` es una unidad del protocolo que también puede representar conexión, canal, archivos, UDP, reenvíos y otras operaciones internas.
@@ -20011,7 +19972,7 @@ Handler receptor
 
 ## Código fuente [#código-fuente]
 
-<Card title="Paquete.cs" href="https://github.com/Nervelink/eco/blob/main/src/Assets/Pandora/Logica/Nucleo/Core/Red/Comun/Paquete.cs">
+<Card title="Paquete.cs" href="https://github.com/Nervelink/eco/blob/main/src/Assets/NerveLink/Red/Comun/Paquete.cs">
   Catálogo actual del protocolo.
 </Card>
 
@@ -20114,7 +20075,7 @@ Cuando un cambio de datos no aparece en otro cliente, comprueba:
 `Paquete` es un catálogo de operaciones de protocolo. La intención de esta página no es obligar a memorizar cada valor del enum, sino explicar qué familia representa cada mensaje y qué flujo implementa.
 
 <Callout title="API de infraestructura" type="warn">
-  La mayoría de estos paquetes son utilizados internamente por `Eco`, `ClienteJuego` y `ServidorJuego`. Para gameplay utiliza primero `Eco`, `Objeto`, `Componente` y RFC.
+  La mayoría de estos paquetes son utilizados internamente por `Eco`, `ClienteJuego` y `ServidorJuego`. Para gameplay utiliza primero `Eco`, `Objeto`, `Componente` y RMR.
 </Callout>
 
 ## Conexión y handshake [#conexión-y-handshake]
@@ -20278,7 +20239,7 @@ Esa información permite distinguir un error de gameplay de un error de protocol
 
 ## Fuentes [#fuentes]
 
-<Card title="Paquete.cs" href="https://github.com/Nervelink/eco/blob/main/src/Assets/Pandora/Logica/Nucleo/Core/Red/Comun/Paquete.cs">
+<Card title="Paquete.cs" href="https://github.com/Nervelink/eco/blob/main/src/Assets/NerveLink/Red/Comun/Paquete.cs">
   Catálogo real de paquetes de Eco.
 </Card>
 
@@ -20299,6 +20260,8 @@ Esa información permite distinguir un error de gameplay de un error de protocol
 
 `Serializacion` contiene los conversores y extensiones que permiten representar tipos de C# en datos que Eco puede enviar o guardar.
 
+Namespace: `Nvl.Red`.
+
 Hay dos caminos principales:
 
 ```text
@@ -20312,9 +20275,13 @@ Hay dos caminos principales:
 
 ## Serialización binaria [#serialización-binaria]
 
-`IBinarySerializable` permite controlar manualmente cómo una clase se escribe en un `BinaryWriter` y se reconstruye desde un `BinaryReader`.
+`IBinarySerializable` permite controlar cómo una clase se escribe en un `BinaryWriter` y se reconstruye desde un `BinaryReader`.
 
 ```csharp
+using System.IO;
+using UnityEngine;
+using Nvl.Red;
+
 public class EstadoUnidad : IBinarySerializable
 {
     public int vida;
@@ -20329,92 +20296,86 @@ public class EstadoUnidad : IBinarySerializable
     public void Deserialize(BinaryReader reader)
     {
         vida = reader.ReadInt32();
-        posicion = reader.Read<Vector3>();
+        posicion = reader.ReadVector3();
     }
 }
 ```
 
-El objetivo habitual es reducir tamaño y coste frente a serializar automáticamente todos los campos de una clase.
+Eco proporciona extensiones de `BinaryWriter` y `BinaryReader` para tipos de Unity. Por ejemplo, el escritor dispone de `Write(Vector3)` y el lector de `ReadVector3()`.
 
 ## Serialización con Nodo [#serialización-con-nodo]
 
 `IDataNodeSerializable` está orientado a representaciones jerárquicas:
 
 ```csharp
-public void Serialize(Nodo node)
+using Nvl.Red;
+
+public class DatosUnidad : IDataNodeSerializable
 {
-    node.SetChild("Vida", vida);
-    node.SetChild("Posicion", posicion);
+    public int vida;
+
+    public void Serialize(Nodo node)
+    {
+        node.SetChild("Vida", vida);
+    }
+
+    public void Deserialize(Nodo node)
+    {
+        vida = node.GetHierarchy<int>("Vida", 0);
+    }
 }
 ```
 
-Se utiliza especialmente cuando los datos deben ser legibles, versionables o persistirse en una estructura jerárquica.
+Se utiliza cuando los datos deben ser inspeccionables, versionables o persistirse en una estructura jerárquica.
 
 ## Conversión de tipos [#conversión-de-tipos]
 
-`Serializacion.Convert` permite adaptar valores cuando el dato almacenado no coincide exactamente con el tipo solicitado por el consumidor.
+`Serializacion` ofrece varias operaciones:
+
+| API                                                  | Función                                              |
+| ---------------------------------------------------- | ---------------------------------------------------- |
+| `Convert<T>(object value)`                           | Convierte al tipo solicitado.                        |
+| `Convert<T>(object value, T defaultValue)`           | Convierte y utiliza un valor predeterminado.         |
+| `ConvertObject(object value, Type desiredType, ...)` | Conversión basada en un tipo en tiempo de ejecución. |
+| `Cast<T>(object value)`                              | Conversión mediante el mecanismo de CastValue.       |
+| `CastValue(object value, Type desiredType)`          | Conversión a un tipo indicado.                       |
+
+Ejemplo:
 
 ```csharp
 int vida = Serializacion.Convert(valor, 100);
 ```
 
-Esto también se utiliza internamente por `Nodo.Get<T>()` y `Nodo.GetHierarchy<T>()`.
+Estas operaciones también se utilizan internamente por `Nodo.Get<T>()`, `Nodo.GetHierarchy<T>()` y el mecanismo de conversión de parámetros.
 
-## Tipos conocidos [#tipos-conocidos]
+## Tipos y nombres [#tipos-y-nombres]
 
-La implementación contiene soporte explícito para numerosos tipos básicos y estructuras de Unity, además de `Vector2D`, `Vector3D`, arrays, listas y `Nodo`.
-
-No debes asumir que cualquier objeto arbitrario es serializable de la misma forma: las clases complejas se benefician de implementar interfaces propias o de utilizar datos simples.
-
-## Compatibilidad de versiones [#compatibilidad-de-versiones]
-
-Cuando un dato persistente pueda sobrevivir a actualizaciones del juego, evita depender de detalles frágiles de nombres de tipos internos. Prefiere estructuras de `Nodo` con rutas estables y valores versionables.
-
-<Callout title="Datos persistentes" type="info">
-  La serialización es parte del contrato de los datos. Cambiar un nombre, tipo o estructura puede hacer incompatibles partidas o mensajes existentes.
-</Callout>
-
-## Texto frente a binario [#texto-frente-a-binario]
-
-| Formato      | Ventaja                       | Uso                          |
-| ------------ | ----------------------------- | ---------------------------- |
-| Nodo / texto | Más inspeccionable y flexible | Datos y herramientas         |
-| Binario      | Compacto y rápido             | Red y persistencia eficiente |
-| Comprimido   | Reduce tamaño                 | Archivos grandes             |
-
-## `TypeToName` y `NameToType` [#typetoname-y-nametotype]
-
-Eco mantiene una representación textual estable para distintos tipos:
+`TypeToName` y `NameToType` traducen tipos a una representación textual y viceversa:
 
 ```csharp
 string nombre = Serializacion.TypeToName(typeof(Vector3));
 Type tipo = Serializacion.NameToType(nombre);
 ```
 
-Esto es relevante cuando la representación necesita sobrevivir fuera de la instancia de C# que la creó.
+También existen métodos de lectura y escritura para bytes, nodos, matrices, colores, vectores, quaternions y otros tipos conocidos.
+
+## Compatibilidad de versiones [#compatibilidad-de-versiones]
+
+Cuando un dato persistente pueda sobrevivir a actualizaciones del juego, evita depender de detalles frágiles de tipos internos. Prefiere estructuras de `Nodo` con rutas estables y valores versionables.
+
+<Callout title="Datos persistentes" type="info">
+  La serialización forma parte del contrato de los datos. Cambiar un nombre, tipo o estructura puede hacer incompatibles partidas o mensajes existentes.
+</Callout>
 
 ## Cuándo crear un serializer propio [#cuándo-crear-un-serializer-propio]
 
-Implementa serialización propia cuando:
+Implementa serialización propia cuando el objeto se transmite con mucha frecuencia, contiene datos que pueden compactarse, necesita controlar compatibilidad entre versiones o requiere evitar reflexión en una ruta crítica.
 
-* el objeto se transmite con mucha frecuencia;
-* el objeto contiene datos que pueden compactarse considerablemente;
-* necesitas controlar compatibilidad entre versiones;
-* necesitas evitar reflexión en una ruta crítica.
+## Referencias [#referencias]
 
-No la añadas sólo por reutilizar una clase una vez: el serializer también se convierte en una responsabilidad de mantenimiento.
-
-<Card title="Nodo" href="/docs/red/v1/referencia/api/nodo">
-  Estructura jerárquica utilizada para datos.
-</Card>
-
-<Card title="Buffer" href="/docs/red/v1/referencia/api/buffer">
-  Contenedor binario de bajo nivel.
-</Card>
-
-<Card title="Serializacion.cs" href="https://github.com/Nervelink/eco/blob/main/src/Assets/Pandora/Logica/Nucleo/Core/Red/Comun/Serializacion.cs">
-  Implementación de la serialización actual.
-</Card>
+* [Nodo](/docs/red/v1/referencia/api/nodo)
+* [Buffer](/docs/red/v1/referencia/api/buffer)
+* [Serializacion.cs](https://github.com/Nervelink/eco/blob/main/src/Assets/NerveLink/Red/Comun/Serializacion.cs)
 
 
 # ServidorJuego (/docs/red/v1/referencia/api/servidor-juego)

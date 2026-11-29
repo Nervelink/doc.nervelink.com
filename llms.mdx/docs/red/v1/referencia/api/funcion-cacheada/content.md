@@ -37,25 +37,30 @@ Si los tipos recibidos no coinciden exactamente con los parámetros declarados, 
 Esto permite cierta tolerancia entre versiones del protocolo o representaciones compatibles.
 
 <Callout title="No dependas de la conversión implícita" type="warn">
-  Los parámetros de una RFC deben diseñarse con tipos estables. La conversión automática es una capacidad de compatibilidad, no una sustitución de un contrato de red bien definido.
+  Los parámetros de una RMR deben diseñarse con tipos estables. La conversión automática es una capacidad de compatibilidad, no una sustitución de un contrato de red bien definido.
 </Callout>
 
 ## `RMR` y `RCR` [#rmr-y-rcr]
 
-`FuncionCacheada` participa en el mecanismo que descubre y ejecuta métodos marcados con atributos de red:
+`FuncionCacheada` participa en el mecanismo que ejecuta métodos descubiertos mediante sus atributos:
 
 ```csharp
-[RMR]
-void RecibirMensaje(string mensaje)
-{
-}
-```
+using Nvl;
+using Nvl.Red;
+using UnityEngine;
 
-```csharp
-[RCR]
-static GameObject CrearUnidad(Vector3 posicion)
+public sealed class Unidad : Componente
 {
-    return ...;
+    [RMR]
+    private void RecibirMensaje(string mensaje)
+    {
+    }
+
+    [RCR]
+    private static GameObject CrearUnidad(Vector3 posicion)
+    {
+        return new GameObject("Unidad");
+    }
 }
 ```
 
@@ -69,10 +74,10 @@ Usar IDs puede ahorrar bytes en rutas extremadamente frecuentes, pero dificulta 
 
 ## Referencias [#referencias]
 
-<Card title="Comunicación · RFC" href="/docs/red/v1/comunicacion/rfc">
-  Concepto de llamadas remotas desde gameplay.
+<Card title="Comunicación · RFC" href="/docs/red/v1/comunicacion/rmr">
+  Concepto actual de llamadas remotas (RMR).
 </Card>
 
-<Card title="Código fuente" href="https://github.com/Nervelink/eco/blob/main/src/Assets/Pandora/Logica/Nucleo/Core/Red/Comun/FuncionCacheada.cs">
+<Card title="Código fuente" href="https://github.com/Nervelink/eco/blob/main/src/Assets/NerveLink/Red/Comun/FuncionCacheada.cs">
   Implementación actual de `FuncionCacheada`, `RMR` y `RCR`.
 </Card>

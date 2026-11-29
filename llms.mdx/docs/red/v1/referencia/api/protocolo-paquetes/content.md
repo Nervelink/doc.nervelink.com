@@ -7,7 +7,7 @@
 `Paquete` es un catálogo de operaciones de protocolo. La intención de esta página no es obligar a memorizar cada valor del enum, sino explicar qué familia representa cada mensaje y qué flujo implementa.
 
 <Callout title="API de infraestructura" type="warn">
-  La mayoría de estos paquetes son utilizados internamente por `Eco`, `ClienteJuego` y `ServidorJuego`. Para gameplay utiliza primero `Eco`, `Objeto`, `Componente` y RFC.
+  La mayoría de estos paquetes son utilizados internamente por `Eco`, `ClienteJuego` y `ServidorJuego`. Para gameplay utiliza primero `Eco`, `Objeto`, `Componente` y RMR.
 </Callout>
 
 ## Conexión y handshake [#conexión-y-handshake]
@@ -171,7 +171,7 @@ Esa información permite distinguir un error de gameplay de un error de protocol
 
 ## Fuentes [#fuentes]
 
-<Card title="Paquete.cs" href="https://github.com/Nervelink/eco/blob/main/src/Assets/Pandora/Logica/Nucleo/Core/Red/Comun/Paquete.cs">
+<Card title="Paquete.cs" href="https://github.com/Nervelink/eco/blob/main/src/Assets/NerveLink/Red/Comun/Paquete.cs">
   Catálogo real de paquetes de Eco.
 </Card>
 

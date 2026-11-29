@@ -85,7 +85,9 @@ Tráfico no fiable cuando corresponda
 
 ## Paquetes personalizados [#paquetes-personalizados]
 
-Los paquetes reservados para extensiones permiten integrar protocolos de herramientas o transportes específicos. El receptor debe registrar el handler correspondiente antes de utilizarlos.
+El enum reserva los identificadores a partir de `UserPacket = 128` para extensiones. En el lado servidor, Eco expone `ServidorJuego.onCustomPacket` para procesar paquetes de usuario que llegan por el protocolo.
+
+El callback recibe la entidad del jugador, el `Buffer`, un `BinaryReader`, el ID de paquete y el indicador de fiabilidad. Define un formato de bytes estable y valida origen y contenido antes de modificar el estado.
 
 <Callout title="No confundas Paquete con RFC" type="info">
   Una RFC es una operación de alto nivel asociada a un objeto. Un `Paquete` es una unidad del protocolo que también puede representar conexión, canal, archivos, UDP, reenvíos y otras operaciones internas.
@@ -109,7 +111,7 @@ Handler receptor
 
 ## Código fuente [#código-fuente]
 
-<Card title="Paquete.cs" href="https://github.com/Nervelink/eco/blob/main/src/Assets/Pandora/Logica/Nucleo/Core/Red/Comun/Paquete.cs">
+<Card title="Paquete.cs" href="https://github.com/Nervelink/eco/blob/main/src/Assets/NerveLink/Red/Comun/Paquete.cs">
   Catálogo actual del protocolo.
 </Card>
 

@@ -27,7 +27,7 @@ La base de Eco mantiene conceptos como:
 * transporte TCP/UDP;
 * persistencia y estado del servidor.
 
-Eco modifica principalmente la nomenclatura y la organización para integrarlas en la arquitectura de Nervelink y Pandora.
+Eco conserva el código de NetCode bajo `src/Assets/NerveLink/Red/` y utiliza Nvs como infraestructura compartida. Las integraciones con otros sistemas de Nerve Link se mantienen separadas del producto.
 
 ## Consultar TNet sin confundir APIs [#consultar-tnet-sin-confundir-apis]
 

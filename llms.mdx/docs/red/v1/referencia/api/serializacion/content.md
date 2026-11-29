@@ -6,6 +6,8 @@
 
 `Serializacion` contiene los conversores y extensiones que permiten representar tipos de C# en datos que Eco puede enviar o guardar.
 
+Namespace: `Nvl.Red`.
+
 Hay dos caminos principales:
 
 ```text
@@ -19,9 +21,13 @@ Hay dos caminos principales:
 
 ## Serialización binaria [#serialización-binaria]
 
-`IBinarySerializable` permite controlar manualmente cómo una clase se escribe en un `BinaryWriter` y se reconstruye desde un `BinaryReader`.
+`IBinarySerializable` permite controlar cómo una clase se escribe en un `BinaryWriter` y se reconstruye desde un `BinaryReader`.
 
 ```csharp
+using System.IO;
+using UnityEngine;
+using Nvl.Red;
+
 public class EstadoUnidad : IBinarySerializable
 {
     public int vida;
@@ -36,89 +42,83 @@ public class EstadoUnidad : IBinarySerializable
     public void Deserialize(BinaryReader reader)
     {
         vida = reader.ReadInt32();
-        posicion = reader.Read<Vector3>();
+        posicion = reader.ReadVector3();
     }
 }
 ```
 
-El objetivo habitual es reducir tamaño y coste frente a serializar automáticamente todos los campos de una clase.
+Eco proporciona extensiones de `BinaryWriter` y `BinaryReader` para tipos de Unity. Por ejemplo, el escritor dispone de `Write(Vector3)` y el lector de `ReadVector3()`.
 
 ## Serialización con Nodo [#serialización-con-nodo]
 
 `IDataNodeSerializable` está orientado a representaciones jerárquicas:
 
 ```csharp
-public void Serialize(Nodo node)
+using Nvl.Red;
+
+public class DatosUnidad : IDataNodeSerializable
 {
-    node.SetChild("Vida", vida);
-    node.SetChild("Posicion", posicion);
+    public int vida;
+
+    public void Serialize(Nodo node)
+    {
+        node.SetChild("Vida", vida);
+    }
+
+    public void Deserialize(Nodo node)
+    {
+        vida = node.GetHierarchy<int>("Vida", 0);
+    }
 }
 ```
 
-Se utiliza especialmente cuando los datos deben ser legibles, versionables o persistirse en una estructura jerárquica.
+Se utiliza cuando los datos deben ser inspeccionables, versionables o persistirse en una estructura jerárquica.
 
 ## Conversión de tipos [#conversión-de-tipos]
 
-`Serializacion.Convert` permite adaptar valores cuando el dato almacenado no coincide exactamente con el tipo solicitado por el consumidor.
+`Serializacion` ofrece varias operaciones:
+
+| API                                                  | Función                                              |
+| ---------------------------------------------------- | ---------------------------------------------------- |
+| `Convert<T>(object value)`                           | Convierte al tipo solicitado.                        |
+| `Convert<T>(object value, T defaultValue)`           | Convierte y utiliza un valor predeterminado.         |
+| `ConvertObject(object value, Type desiredType, ...)` | Conversión basada en un tipo en tiempo de ejecución. |
+| `Cast<T>(object value)`                              | Conversión mediante el mecanismo de CastValue.       |
+| `CastValue(object value, Type desiredType)`          | Conversión a un tipo indicado.                       |
+
+Ejemplo:
 
 ```csharp
 int vida = Serializacion.Convert(valor, 100);
 ```
 
-Esto también se utiliza internamente por `Nodo.Get<T>()` y `Nodo.GetHierarchy<T>()`.
+Estas operaciones también se utilizan internamente por `Nodo.Get<T>()`, `Nodo.GetHierarchy<T>()` y el mecanismo de conversión de parámetros.
 
-## Tipos conocidos [#tipos-conocidos]
+## Tipos y nombres [#tipos-y-nombres]
 
-La implementación contiene soporte explícito para numerosos tipos básicos y estructuras de Unity, además de `Vector2D`, `Vector3D`, arrays, listas y `Nodo`.
-
-No debes asumir que cualquier objeto arbitrario es serializable de la misma forma: las clases complejas se benefician de implementar interfaces propias o de utilizar datos simples.
-
-## Compatibilidad de versiones [#compatibilidad-de-versiones]
-
-Cuando un dato persistente pueda sobrevivir a actualizaciones del juego, evita depender de detalles frágiles de nombres de tipos internos. Prefiere estructuras de `Nodo` con rutas estables y valores versionables.
-
-<Callout title="Datos persistentes" type="info">
-  La serialización es parte del contrato de los datos. Cambiar un nombre, tipo o estructura puede hacer incompatibles partidas o mensajes existentes.
-</Callout>
-
-## Texto frente a binario [#texto-frente-a-binario]
-
-| Formato      | Ventaja                       | Uso                          |
-| ------------ | ----------------------------- | ---------------------------- |
-| Nodo / texto | Más inspeccionable y flexible | Datos y herramientas         |
-| Binario      | Compacto y rápido             | Red y persistencia eficiente |
-| Comprimido   | Reduce tamaño                 | Archivos grandes             |
-
-## `TypeToName` y `NameToType` [#typetoname-y-nametotype]
-
-Eco mantiene una representación textual estable para distintos tipos:
+`TypeToName` y `NameToType` traducen tipos a una representación textual y viceversa:
 
 ```csharp
 string nombre = Serializacion.TypeToName(typeof(Vector3));
 Type tipo = Serializacion.NameToType(nombre);
 ```
 
-Esto es relevante cuando la representación necesita sobrevivir fuera de la instancia de C# que la creó.
+También existen métodos de lectura y escritura para bytes, nodos, matrices, colores, vectores, quaternions y otros tipos conocidos.
+
+## Compatibilidad de versiones [#compatibilidad-de-versiones]
+
+Cuando un dato persistente pueda sobrevivir a actualizaciones del juego, evita depender de detalles frágiles de tipos internos. Prefiere estructuras de `Nodo` con rutas estables y valores versionables.
+
+<Callout title="Datos persistentes" type="info">
+  La serialización forma parte del contrato de los datos. Cambiar un nombre, tipo o estructura puede hacer incompatibles partidas o mensajes existentes.
+</Callout>
 
 ## Cuándo crear un serializer propio [#cuándo-crear-un-serializer-propio]
 
-Implementa serialización propia cuando:
+Implementa serialización propia cuando el objeto se transmite con mucha frecuencia, contiene datos que pueden compactarse, necesita controlar compatibilidad entre versiones o requiere evitar reflexión en una ruta crítica.
 
-* el objeto se transmite con mucha frecuencia;
-* el objeto contiene datos que pueden compactarse considerablemente;
-* necesitas controlar compatibilidad entre versiones;
-* necesitas evitar reflexión en una ruta crítica.
+## Referencias [#referencias]
 
-No la añadas sólo por reutilizar una clase una vez: el serializer también se convierte en una responsabilidad de mantenimiento.
-
-<Card title="Nodo" href="/docs/red/v1/referencia/api/nodo">
-  Estructura jerárquica utilizada para datos.
-</Card>
-
-<Card title="Buffer" href="/docs/red/v1/referencia/api/buffer">
-  Contenedor binario de bajo nivel.
-</Card>
-
-<Card title="Serializacion.cs" href="https://github.com/Nervelink/eco/blob/main/src/Assets/Pandora/Logica/Nucleo/Core/Red/Comun/Serializacion.cs">
-  Implementación de la serialización actual.
-</Card>
+* [Nodo](/docs/red/v1/referencia/api/nodo)
+* [Buffer](/docs/red/v1/referencia/api/buffer)
+* [Serializacion.cs](https://github.com/Nervelink/eco/blob/main/src/Assets/NerveLink/Red/Comun/Serializacion.cs)

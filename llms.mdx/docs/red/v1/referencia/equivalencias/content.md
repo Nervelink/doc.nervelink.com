@@ -40,7 +40,7 @@ Objeto
 
 ## Cambios de nomenclatura [#cambios-de-nomenclatura]
 
-La refactorización de Eco busca que los nombres estén alineados con la nomenclatura de Pandora. Esto permite que el código de red se integre con el resto del proyecto sin mantener permanentemente la terminología histórica de TNet.
+Eco mantiene sus propias fronteras de código en `src/Assets/NerveLink/Red/` y consume infraestructura compartida de Nvs. Las integraciones externas, como Nix, conservan sus propios namespaces y repositorios.
 
 ## Cambios de comportamiento [#cambios-de-comportamiento]
 

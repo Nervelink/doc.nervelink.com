@@ -4,9 +4,9 @@
 
 # Nodo [#nodo]
 
-`Nodo` es la estructura jerárquica de datos que Eco utiliza para representar información estructurada sin depender de una clase concreta de gameplay.
+`Nodo` es la estructura jerárquica de datos que Eco utiliza para representar información estructurada sin depender de una clase concreta de gameplay. Cada nodo tiene un nombre, un valor opcional y una colección de nodos hijos.
 
-Su modelo es sencillo: un nodo tiene un nombre, un valor opcional y una colección de nodos hijos.
+Namespace: `Nvl.Red`.
 
 ```text
 Nodo
@@ -20,19 +20,17 @@ Nodo
         └── Vida
 ```
 
-<Callout title="Nodo no es un diccionario plano" type="info">
-  Los datos pueden organizarse por rutas jerárquicas como `Perfil/Nivel` o `Estado/Vida`. Esto permite representar estructuras complejas y serializarlas como una única entidad.
-</Callout>
-
 ## Crear un nodo [#crear-un-nodo]
 
 ```csharp
+using Nvl.Red;
+
 var datos = new Nodo("Perfil");
 datos.SetChild("Nivel", 25);
 datos.SetChild("Clase", "Caballero");
 ```
 
-También puedes asignar directamente un valor:
+Un nodo también puede guardar un valor directamente:
 
 ```csharp
 var nivel = new Nodo("Nivel", 25);
@@ -41,65 +39,56 @@ int valor = nivel.Get<int>();
 
 ## Rutas jerárquicas [#rutas-jerárquicas]
 
-Eco permite leer y escribir usando rutas separadas por `/`:
-
 ```csharp
 datos.SetHierarchy("Perfil/Nivel", 25);
 datos.SetHierarchy("Perfil/Clase", "Caballero");
 
-int nivel = datos.GetHierarchy<int>("Perfil/Nivel", 1);
+int nivelActual = datos.GetHierarchy<int>("Perfil/Nivel", 1);
 ```
 
-Esto hace que `Nodo` sea especialmente útil para datos de servidor, canal, jugador y objeto.
+La ruta permite navegar por niveles de nodos sin buscar manualmente cada hijo.
 
-## Añadir y reemplazar hijos [#añadir-y-reemplazar-hijos]
+## Añadir y actualizar hijos [#añadir-y-actualizar-hijos]
 
-```csharp
-datos.AddChild("Nivel", 25);
-datos.AddMissingChild("Clase", "Caballero");
-datos.ReplaceChild(new Nodo("Nivel", 30));
-datos.UpdateChild("Nivel", 31, true);
-```
-
-La diferencia importante es si quieres añadir siempre, añadir sólo cuando falta o reemplazar el valor existente.
-
-## Lectura tipada [#lectura-tipada]
-
-```csharp
-int nivel = datos.GetHierarchy<int>("Perfil/Nivel", 1);
-float velocidad = datos.GetHierarchy<float>("Estadisticas/Velocidad", 5f);
-```
-
-`Nodo` utiliza `Serializacion.Convert` cuando el valor almacenado no coincide exactamente con el tipo solicitado.
+| Método                                                              | Función                                  |
+| ------------------------------------------------------------------- | ---------------------------------------- |
+| `AddChild(string name, object value)`                               | Añade un hijo.                           |
+| `AddMissingChild(string name, object value = null)`                 | Añade sólo si todavía no existe.         |
+| `SetChild(string name, object value)`                               | Añade o actualiza el hijo.               |
+| `UpdateChild(string name, object value, bool addIfMissing = false)` | Actualiza y opcionalmente crea si falta. |
+| `ReplaceChild(Nodo child)`                                          | Reemplaza el hijo con el mismo nombre.   |
+| `FindChild(string name, string path = null)`                        | Busca un hijo.                           |
+| `GetHierarchy(string path)`                                         | Obtiene el nodo de una ruta.             |
+| `RemoveHierarchy(string path)`                                      | Elimina una ruta.                        |
 
 ## Caché de búsquedas [#caché-de-búsquedas]
 
-Las búsquedas de hijos pueden utilizar una caché interna cuando un nodo contiene suficientes hijos. Si manipulas manualmente la colección `children`, debes invalidarla:
+Las búsquedas de hijos pueden utilizar una caché interna cuando el nodo contiene muchos hijos. Si modificas directamente la colección `children`, invalida esa caché:
 
 ```csharp
 datos.MarkChildrenAsChanged();
 ```
 
-Normalmente no necesitas hacerlo cuando utilizas `AddChild`, `SetChild` o los métodos de alto nivel.
+Normalmente no necesitas hacerlo si utilizas `AddChild`, `SetChild` o los métodos de alto nivel, porque éstos actualizan la caché.
 
 ## Serialización [#serialización]
 
-`Nodo` puede representarse en texto, binario o comprimido. La capacidad está integrada con las herramientas de serialización de Eco y se utiliza para persistencia y transmisión de estructuras de datos.
-
-```text
-Nodo
- ↓
-Serializacion
- ├── Texto
- ├── Binario
- └── Comprimido
-```
-
-## Implementar serialización propia [#implementar-serialización-propia]
-
-Una clase puede implementar `IDataNodeSerializable` para controlar cómo se representa en `Nodo`:
+`Nodo` puede serializarse como texto, binario o comprimido:
 
 ```csharp
+byte[] datosBinarios = datos.ToArray(Nodo.SaveType.Binary);
+Nodo restaurado = Nodo.Read(datosBinarios);
+```
+
+También puede escribirse o leerse desde rutas de archivo mediante los métodos `Write` y `Read`.
+
+## Serialización de clases propias [#serialización-de-clases-propias]
+
+`IDataNodeSerializable` permite controlar cómo se representa una clase:
+
+```csharp
+using Nvl.Red;
+
 public class DatosUnidad : IDataNodeSerializable
 {
     public int nivel;
@@ -121,29 +110,9 @@ public class DatosUnidad : IDataNodeSerializable
 
 ## Cuándo utilizarlo [#cuándo-utilizarlo]
 
-`Nodo` es apropiado para:
-
-* datos persistentes;
-* configuración de canales;
-* datos del jugador;
-* estado de objetos;
-* serialización de estructuras complejas;
-* almacenamiento que deba sobrevivir a cambios de versión.
-
-Para una acción puntual no necesitas construir manualmente un `Nodo` si los parámetros de la RFC ya son serializables.
-
-## Errores habituales [#errores-habituales]
-
-<Callout title="No abuses de rutas de texto" type="warn">
-  Las rutas son cómodas, pero en código de alta frecuencia conviene evitar reconstruir árboles innecesariamente. Mantén referencias a nodos cuando una estructura se consulta continuamente.
-</Callout>
+`Nodo` es apropiado para datos persistentes, configuración de canales, datos de jugadores, estado de objetos y estructuras complejas que deban serializarse.
 
 ## Código fuente [#código-fuente]
 
-<Card title="Nodo.cs" href="https://github.com/Nervelink/eco/blob/main/src/Assets/Pandora/Logica/Nucleo/Core/Red/Comun/Nodo.cs">
-  Implementación actual de la estructura jerárquica.
-</Card>
-
-<Card title="Serialización" href="/docs/red/v1/referencia/api/serializacion">
-  Conversión entre tipos de C# y representaciones de Eco.
-</Card>
+* [Nodo.cs](https://github.com/Nervelink/eco/blob/main/src/Assets/NerveLink/Red/Comun/Nodo.cs)
+* [Serialización](/docs/red/v1/referencia/api/serializacion)

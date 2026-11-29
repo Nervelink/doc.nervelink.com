@@ -4,49 +4,43 @@
 
 # Diferencias de Eco [#diferencias-de-eco]
 
-Eco comienza como una adaptación de TNet 3, pero su objetivo es que la infraestructura pueda evolucionar dentro de la arquitectura de Nervelink sin depender de la nomenclatura histórica de TNet.
+Eco nació como un fork de TNet 3 y conserva gran parte de su modelo de red. Desde entonces ha evolucionado con cambios de nomenclatura, organización, contratos e integraciones propias.
 
 ## Renombrado de la API [#renombrado-de-la-api]
 
-La primera capa de cambio es la nomenclatura:
+Algunos nombres se adaptaron al vocabulario del proyecto:
 
-```text
-TNManager      → Eco
-TNObject       → Objeto
-TNBehaviour    → Componente
-TNChannel      → Canal
-Player         → Jugador
-Packet         → Paquete
-DataNode       → Nodo
-```
+| TNet                    | Eco             | Función                              |
+| ----------------------- | --------------- | ------------------------------------ |
+| `TNManager`             | `Eco`           | Fachada de red.                      |
+| `TNObject`              | `Objeto`        | Identidad de red.                    |
+| `TNBehaviour`           | `Componente`    | Comportamiento asociado a un objeto. |
+| `TNChannel` / `Channel` | `Canal`         | Ámbito de estado compartido.         |
+| `Player`                | `Jugador`       | Participante de la sesión.           |
+| `Packet`                | `Paquete`       | Tipo de mensaje del protocolo.       |
+| `DataNode`              | `Nodo`          | Datos jerárquicos.                   |
+| `GameClient`            | `ClienteJuego`  | Implementación del cliente.          |
+| `GameServer`            | `ServidorJuego` | Implementación del servidor.         |
 
-Estos cambios no pretenden modificar por sí mismos la semántica de cada sistema. Su objetivo inicial es adaptar la API al vocabulario de Pandora.
+La correspondencia es conceptual. No garantiza igualdad de nombres, firmas o valores predeterminados.
 
-## Refactorizaciones [#refactorizaciones]
+## Evolución propia [#evolución-propia]
 
-Además del renombrado, Eco introduce tipos y organización propios. Por eso no debe tratarse como una simple sustitución textual de nombres.
+Eco mantiene su código NetCode bajo `src/Assets/NerveLink/Red/` y utiliza Nvs para ciclo de vida, identidad y logging. También incorpora integraciones externas, como los comandos de diagnóstico mediante Nix.
 
-Algunos ejemplos son la organización bajo `Pandora`, las abstracciones `Lista<T>`, `Nodo`, `Entidad` y la integración con los sistemas propios del proyecto.
+Estas dependencias no convierten sus APIs en parte del núcleo de Red. Mantén claro qué código pertenece a Eco y qué código pertenece a otro sistema del ecosistema.
 
-## Evolución independiente [#evolución-independiente]
+## Términos históricos [#términos-históricos]
 
-TNet continúa evolucionando upstream. Eco puede incorporar cambios seleccionados, refactorizarlos o mantener decisiones propias aunque la implementación de TNet cambie posteriormente.
+El código heredado conserva nombres internos en inglés, comentarios originales y nomenclatura de RFC/RCC en algunas estructuras del protocolo. La API y documentación actual de Eco utiliza RMR/RCR y los nombres públicos españoles.
 
-Esto hace necesario documentar siempre el comportamiento real de Eco y utilizar TNet como referencia secundaria.
+No cambies los identificadores serializados ni los valores de protocolo sólo por uniformidad de nomenclatura.
 
 ## Regla documental [#regla-documental]
 
-Cuando exista una diferencia entre un ejemplo de TNet y Eco, la documentación de Eco debe mostrar primero la solución de Eco y, cuando resulte útil, explicar la equivalencia o diferencia con TNet en una sección de referencia.
+Cuando exista una diferencia entre un ejemplo upstream y Eco, documenta primero la solución actual de Eco. Utiliza TNet como referencia secundaria para explicar el origen de un concepto, no como contrato de la versión integrada.
 
-```text
-TNet upstream
-      │
-      ├── concepto aprovechado
-      ├── cambio
-      └── funcionalidad no adoptada
-             │
-             ▼
-            Eco
-```
+## Fuentes [#fuentes]
 
-La comparación detallada debe mantenerse aquí o en la página específica del sistema afectado, no dentro de cada guía de uso.
+* [Eco NetCode](https://github.com/Nervelink/eco): implementación actual.
+* [TNet upstream](https://github.com/tasharen/tnet): origen técnico.

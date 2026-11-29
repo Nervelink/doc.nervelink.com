@@ -25,6 +25,8 @@ CampoOPropiedad
 ## Lectura [#lectura]
 
 ```csharp
+using Nvl.Red;
+
 var miembro = objeto.GetFieldOrProperty("vida");
 int vida = miembro.GetValue<int>(objeto);
 ```
@@ -90,6 +92,6 @@ Cache
   Conversión de valores utilizada por la infraestructura de reflexión.
 </Card>
 
-<Card title="Código fuente" href="https://github.com/Nervelink/eco/blob/main/src/Assets/Pandora/Logica/Nucleo/Core/Red/Comun/CampoOPropiedad.cs">
+<Card title="Código fuente" href="https://github.com/Nervelink/eco/blob/main/src/Assets/NerveLink/Red/Comun/CampoOPropiedad.cs">
   Implementación actual de `CampoOPropiedad`.
 </Card>

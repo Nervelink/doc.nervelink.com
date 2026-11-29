@@ -4,101 +4,103 @@
 
 # Buffer [#buffer]
 
-`Buffer` es la estructura binaria que Eco utiliza para construir y leer mensajes de red. Se encuentra debajo de `Objeto`, `Componente` y RFC, pero por encima del transporte físico.
+`Buffer` es un contenedor binario que combina un `MemoryStream`, un `BinaryWriter` y un `BinaryReader`. Eco lo utiliza para construir y leer mensajes de red.
 
-```text
-Gameplay
-   ↓
-RFC / estado
-   ↓
-Paquete
-   ↓
-Buffer
-   ↓
-TCP / UDP / conexión personalizada
-```
+Namespace: `Nvl.Red`.
 
-## Para qué sirve [#para-qué-sirve]
-
-Un `Buffer` mantiene los bytes y la posición de lectura/escritura necesarios para serializar parámetros, identificadores y datos de protocolo.
-
-En el uso normal no necesitas construir buffers manualmente.
-
-<Callout title="API avanzada" type="warn">
-  Manipular `Buffer` directamente significa asumir responsabilidad por el orden, tipos y longitud exacta de los datos. Utilízalo para protocolos personalizados, herramientas de red y extensiones del runtime.
+<Callout title="No se instancia con new" type="info">
+  El constructor de `Buffer` es privado. Para obtener una instancia utiliza `Buffer.Create()`. No intentes crearla mediante `new Buffer()`.
 </Callout>
 
-## Escritura [#escritura]
-
-El buffer dispone de operaciones especializadas para los tipos soportados por `Serializacion` y por el protocolo de Eco.
+## Ciclo de escritura y lectura [#ciclo-de-escritura-y-lectura]
 
 ```csharp
-var buffer = new Buffer();
-buffer.Write(42);
-buffer.Write("Arena");
-buffer.Write(Vector3.zero);
+using System.IO;
+using Nvl.Red;
+
+Buffer buffer = Buffer.Create();
+
+BinaryWriter writer = buffer.BeginWriting();
+writer.Write(42);
+writer.Write("Arena");
+buffer.EndWriting();
+
+BinaryReader reader = buffer.BeginReading();
+int id = reader.ReadInt32();
+string nombre = reader.ReadString();
+
+buffer.Recycle();
 ```
 
-El ejemplo conceptual anterior representa el patrón; para paquetes reales debes utilizar los helpers proporcionados por la implementación del protocolo.
+El escritor y el lector son los de .NET. Las extensiones de serialización de Eco añaden soporte para tipos de Unity y estructuras propias.
 
-## Lectura [#lectura]
+## Propiedades principales [#propiedades-principales]
 
-La lectura consume los datos en el mismo orden en que fueron escritos:
+| Miembro     | Significado                                           |
+| ----------- | ----------------------------------------------------- |
+| `isWriting` | Indica si el buffer está en modo escritura.           |
+| `writer`    | `BinaryWriter`, sólo mientras está en modo escritura. |
+| `size`      | Tamaño útil según la posición y el modo actual.       |
+| `position`  | Posición del stream.                                  |
+| `stream`    | `MemoryStream` subyacente.                            |
+| `buffer`    | Array de bytes del stream.                            |
+
+## Métodos de ciclo de vida [#métodos-de-ciclo-de-vida]
+
+| Método                              | Función                                                              |
+| ----------------------------------- | -------------------------------------------------------------------- |
+| `Buffer.Create()`                   | Obtiene una instancia.                                               |
+| `BeginWriting(bool append = false)` | Inicia o reinicia la escritura.                                      |
+| `EndWriting()`                      | Finaliza la escritura y devuelve el tamaño.                          |
+| `BeginReading()`                    | Cambia a modo lectura.                                               |
+| `BeginReading(int startOffset)`     | Inicia lectura desde una posición.                                   |
+| `Clear()`                           | Limpia el contenido y devuelve el buffer a modo escritura.           |
+| `Recycle()`                         | Devuelve la instancia al mecanismo de reciclado, si está habilitado. |
+
+## Escritura de paquetes [#escritura-de-paquetes]
+
+`BeginPacket` y `EndPacket` reservan y actualizan la cabecera de tamaño del paquete:
 
 ```csharp
-int id = buffer.Read<int>();
-string nombre = buffer.Read<string>();
-Vector3 posicion = buffer.Read<Vector3>();
+Buffer buffer = Buffer.Create();
+BinaryWriter writer = buffer.BeginPacket((byte)Paquete.RequestPing);
+
+// Escribir el contenido en el orden establecido por el protocolo.
+writer.Write(identificador);
+
+buffer.EndPacket();
 ```
 
-<Callout title="El orden importa" type="error">
-  Un paquete que escriba `int → string → Vector3` debe leerse exactamente en ese orden. Leer un tipo diferente desplaza el cursor y puede corromper el resto del mensaje.
-</Callout>
+Este patrón es de infraestructura. En gameplay no construyas manualmente paquetes cuando una API de Eco ya realiza la operación.
 
-## Arrays y bloques [#arrays-y-bloques]
+## Serialización de tipos de Unity [#serialización-de-tipos-de-unity]
 
-Eco incluye operaciones para escribir y leer arrays y bloques de bytes. Para mensajes grandes, conserva la longitud y evita crear copias innecesarias cuando el protocolo ya conoce el tamaño.
+Las extensiones de `Serializacion` amplían `BinaryWriter` y `BinaryReader`:
 
-## Buffer reutilizable [#buffer-reutilizable]
-
-El runtime utiliza buffers en numerosas rutas de red para reducir asignaciones. Por ese motivo, una extensión que retenga una instancia más tiempo del necesario puede provocar problemas difíciles de diagnosticar.
-
-```text
-Recibir
-  ↓
-Leer
-  ↓
-Procesar
-  ↓
-Liberar / reutilizar
+```csharp
+writer.Write(posicion);
+Vector3 posicionLeida = reader.ReadVector3();
 ```
 
-## Buffer frente a Nodo [#buffer-frente-a-nodo]
+Para estructuras adicionales consulta [Serialización](/docs/red/v1/referencia/api/serializacion). El tipo y orden deben coincidir entre escritor y lector.
 
-| Tipo            | Uso                                     |
-| --------------- | --------------------------------------- |
-| `Nodo`          | Datos estructurados y persistencia      |
-| `Buffer`        | Datos binarios del protocolo            |
-| `Paquete`       | Significado de un mensaje               |
-| `Serializacion` | Conversión entre tipos y representación |
+## Reciclado y propiedad [#reciclado-y-propiedad]
 
-## Diagnóstico [#diagnóstico]
+El código utiliza `Buffer.Create()` y `Recycle()` como puntos de vida útil. El reciclado automático está condicionado por el símbolo `RECYCLE_BUFFERS`, que aparece deshabilitado por defecto en el archivo actual.
 
-Cuando un paquete falla durante la lectura, comprueba primero:
+No reutilices ni recicles un buffer mientras otro consumidor todavía dependa de sus bytes, writer o reader.
 
-1. que el identificador de `Paquete` sea el esperado;
-2. que escritor y lector utilicen el mismo orden;
-3. que las longitudes de arrays sean correctas;
-4. que el transporte no haya entregado un mensaje distinto al handler esperado.
+## Buffer frente a otros tipos [#buffer-frente-a-otros-tipos]
 
-<Card title="Paquete" href="/docs/red/v1/referencia/api/paquete">
-  Tipos de mensajes que utilizan el buffer.
-</Card>
+| Tipo            | Responsabilidad                                   |
+| --------------- | ------------------------------------------------- |
+| `Paquete`       | Identifica el mensaje del protocolo.              |
+| `Buffer`        | Almacena bytes y posiciones de lectura/escritura. |
+| `Nodo`          | Representa datos jerárquicos.                     |
+| `Serializacion` | Convierte valores entre tipos y representaciones. |
+| `Datagrama`     | Unidad asociada al transporte UDP.                |
 
-<Card title="Serialización" href="/docs/red/v1/referencia/api/serializacion">
-  Conversión de valores antes de escribirlos en el buffer.
-</Card>
+## Código fuente [#código-fuente]
 
-<Card title="Buffer.cs" href="https://github.com/Nervelink/eco/blob/main/src/Assets/Pandora/Logica/Nucleo/Core/Red/Comun/Buffer.cs">
-  Implementación actual.
-</Card>
+* [Buffer.cs](https://github.com/Nervelink/eco/blob/main/src/Assets/NerveLink/Red/Comun/Buffer.cs)
+* [Serializacion.cs](https://github.com/Nervelink/eco/blob/main/src/Assets/NerveLink/Red/Comun/Serializacion.cs)
