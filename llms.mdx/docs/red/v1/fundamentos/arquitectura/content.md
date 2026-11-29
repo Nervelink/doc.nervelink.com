@@ -4,7 +4,11 @@
 
 # Arquitectura [#arquitectura]
 
-**Eco es el sistema NetCode de Nerve Link para Unity.** Parte de la arquitectura de TNet, pero utiliza la nomenclatura, organización y extensiones propias de Nerve Link. El código propio de NetCode se encuentra en `src/Assets/NerveLink/Red/`.
+**Eco es el sistema NetCode de Nerve Link para Unity y nació como un fork de TNet 3.** Heredó la arquitectura base y parte del código, pero ha evolucionado durante años con cambios de nomenclatura, organización, contratos y comportamiento. No es un wrapper ni garantiza compatibilidad directa con TNet 3. El código propio de NetCode se encuentra en `src/Assets/NerveLink/Red/`.
+
+<Callout title="TNet 3 es el origen, no el contrato actual" type="warn">
+  Utiliza TNet para comprender la historia y comparar conceptos. Para implementar, depurar o documentar una función, prevalecen las firmas, condiciones y comportamiento del código actual de [Eco](https://github.com/Nervelink/eco). No portes ejemplos antiguos mediante sustitución mecánica de nombres.
+</Callout>
 
 <Callout title="Límite del producto" type="info">
   El proyecto Unity también contiene Nvs, Nvh y Nix. Son sistemas externos de los que el entorno de Eco depende o con los que se integra; no forman parte de la arquitectura interna de NetCode. Esta página describe únicamente las responsabilidades de Red.
@@ -118,7 +122,9 @@ ClienteJuego                 ServidorJuego
 5. **Transporte:** envía mediante TCP, UDP cuando corresponde o una conexión personalizada.
 6. **Aplicación remota:** el receptor procesa el paquete, actualiza el estado y ejecuta los callbacks asociados.
 
-## Relación con TNet [#relación-con-tnet]
+## Relación con TNet 3 [#relación-con-tnet-3]
+
+Eco comenzó como un fork de TNet 3. La tabla siguiente sirve como orientación para reconocer el origen de algunos conceptos, no como una tabla de compatibilidad. Parte del código conserva comentarios o nombres históricos, mientras que otras partes han sido adaptadas o modificadas durante la evolución de Eco.
 
 | TNet          | Eco          | Responsabilidad                |
 | ------------- | ------------ | ------------------------------ |

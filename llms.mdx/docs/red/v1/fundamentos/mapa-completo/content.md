@@ -4,6 +4,8 @@
 
 # Mapa completo del sistema [#mapa-completo-del-sistema]
 
+Eco nació como un fork de **TNet 3** y conserva su arquitectura de partida y parte del código heredado. Sin embargo, ha evolucionado durante años con cambios propios; las equivalencias de esta página son conceptuales, no garantizan compatibilidad de API o comportamiento. TNet 3 es una referencia histórica y el código actual de [Nervelink/eco](https://github.com/Nervelink/eco) es la fuente de verdad.
+
 Esta página describe el código propio de NetCode. La implementación está delimitada por `src/Assets/NerveLink/Red/`. El proyecto Unity también incluye Nvs, Nvh y Nix, pero son sistemas externos/dependencias del entorno y no se contabilizan como módulos de Eco.
 
 ## Correspondencia conceptual [#correspondencia-conceptual]
