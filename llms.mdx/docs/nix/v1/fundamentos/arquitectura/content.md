@@ -52,6 +52,10 @@ Nix se divide en dos áreas coordinadas: la terminal lógica y la interfaz Unity
       <Folder name="Comandos" />
 
       <Folder name="ScriptableObjects" />
+
+      <Folder name="Editor">
+        <Folder name="Tests" />
+      </Folder>
     </Folder>
 
     <Folder name="UI">
@@ -66,10 +70,6 @@ Nix se divide en dos áreas coordinadas: la terminal lógica y la interfaz Unity
       <Folder name="Nix">
         <File name="NixTerminal.prefab" />
       </Folder>
-    </Folder>
-
-    <Folder name="Editor">
-      <Folder name="Tests" />
     </Folder>
   </Folder>
 </Files>

@@ -70,14 +70,14 @@ src/Assets/NerveLink/Nix/
 │   ├── Terminal/       # Motor, comandos, parser, tokens y sugerencias
 │   ├── UI/             # Controlador, vista y componentes visuales
 │   ├── Comandos/       # Comandos y enlaces de teclado
-│   └── ScriptableObjects/
+│   ├── ScriptableObjects/
+│   └── Editor/
+│       └── Tests/
 ├── UI/
 │   ├── UXML/
 │   ├── USS/
 │   └── Icons/
-├── Resources/
-└── Editor/
-    └── Tests/
+└── Resources/
 ```
 
 ## Alcance [#alcance]
