@@ -4,60 +4,64 @@
 
 # Sincronizar los datos del jugador [#sincronizar-los-datos-del-jugador]
 
-Eco separa los datos del jugador de los datos de un `Objeto`. Esto permite almacenar información asociada directamente al participante de la sesión sin convertirla en estado de una entidad del mundo.
+Eco separa los datos del jugador de los datos de un `Objeto`. Esto permite almacenar información asociada al participante de la sesión sin convertirla en estado de una entidad del mundo.
 
 <Callout title="Jugador ≠ Objeto" type="info">
-  Utiliza `playerData` para información del participante y `Objeto` para entidades de red del mundo. No mezcles ambos modelos sólo porque ambos utilizan `Nodo`.
+  Utiliza `ClienteJuego.playerData` para los datos del jugador local y `Objeto` para entidades de red del mundo. Ambos usan `Nodo`, pero tienen ciclos de vida distintos.
 </Callout>
 
-## Modelo [#modelo]
+## Obtener el cliente [#obtener-el-cliente]
 
-```text
-ClienteJuego
-    │
-    └── Jugador local
-            │
-            └── playerData : Nodo
+La fachada expone el cliente interno mediante `Eco.Cliente`. Para la mayoría de operaciones habituales, utiliza primero los métodos estáticos de Eco; el acceso directo a `ClienteJuego` es útil para personalización avanzada.
+
+```csharp
+ClienteJuego cliente = Eco.Cliente;
+if (cliente == null || !cliente.isConnected) return;
 ```
 
-El jugador local expone sus datos mediante `playerData`, mientras que `SetPlayerData` permite modificar una ruta concreta y solicitar su sincronización con el servidor. `SyncPlayerData` permite forzar la sincronización completa del `Nodo`.
-
 ## Asignar un dato [#asignar-un-dato]
+
+Utiliza `SetPlayerData` para modificar una ruta y solicitar su sincronización:
 
 ```csharp
 cliente.SetPlayerData("Perfil/Nivel", 12);
 cliente.SetPlayerData("Perfil/Clase", "Caballero");
 ```
 
-## Leer los datos [#leer-los-datos]
+El método actualiza el `Nodo` local y envía el cambio al servidor cuando existe conexión.
+
+## Leer el árbol de datos [#leer-el-árbol-de-datos]
+
+`playerData` expone el `Nodo` asociado al jugador local:
 
 ```csharp
 Nodo datos = cliente.playerData;
 ```
 
-Cuando necesites leer un dato concreto, trabaja con las operaciones de `Nodo` sobre la ruta correspondiente.
+Para consultar rutas concretas, utiliza las operaciones de lectura de `Nodo` disponibles en la versión integrada. No sustituyas `SetPlayerData` por una escritura local si esperas que el servidor reciba el cambio.
 
-## Sincronización completa [#sincronización-completa]
+## Sincronizar el árbol completo [#sincronizar-el-árbol-completo]
+
+Si modificas manualmente el `Nodo` de `playerData`, llama a `SyncPlayerData()` para enviar el árbol completo:
 
 ```csharp
-cliente.playerData.SetChild("Perfil/Nivel", 12);
 cliente.SyncPlayerData();
 ```
 
-| Operación                    | Uso                                   |
-| ---------------------------- | ------------------------------------- |
-| `SetPlayerData(path, value)` | Cambiar y enviar un dato concreto     |
-| `SyncPlayerData()`           | Enviar el árbol completo del jugador  |
-| `playerData`                 | Leer o manipular localmente el `Nodo` |
+No es necesario llamar a `SyncPlayerData` después de cada `SetPlayerData`: ese método ya envía la ruta y el valor que se han modificado.
 
-## Persistencia [#persistencia]
+## Diferencia con el estado del mundo [#diferencia-con-el-estado-del-mundo]
 
-Los datos del jugador y la persistencia del mundo no son exactamente el mismo sistema. `playerData` representa información del participante; el estado persistente de canales y objetos pertenece al mundo de red.
+| API                                       | Alcance                                          |
+| ----------------------------------------- | ------------------------------------------------ |
+| `ClienteJuego.playerData`                 | Datos del participante local.                    |
+| `ClienteJuego.SetPlayerData(path, value)` | Cambia y envía una ruta del jugador.             |
+| `ClienteJuego.SyncPlayerData()`           | Envía el árbol completo del jugador.             |
+| `Objeto.Set(path, value)`                 | Cambia y sincroniza datos de una entidad de red. |
 
-<Card title="ClienteJuego" href="https://github.com/Nervelink/eco/blob/main/src/Assets/Pandora/Logica/Nucleo/Core/Red/Cliente/ClienteJuego.cs">
-  Implementación de `playerData`, `SetPlayerData` y `SyncPlayerData`.
-</Card>
+Los datos del jugador no sustituyen la persistencia de canales, objetos ni el sistema de guardado de partida del juego.
 
-<Card title="Persistencia" href="/docs/red/v1/persistencia">
-  Estado persistente de la sesión y del mundo.
-</Card>
+## Referencia de código [#referencia-de-código]
+
+* [ClienteJuego.cs — playerData y SetPlayerData](https://github.com/Nervelink/eco/blob/main/src/Assets/NerveLink/Red/Cliente/ClienteJuego.cs)
+* [Jugador y datos del participante](https://github.com/Nervelink/eco/tree/main/src/Assets/NerveLink/Red/Comun)

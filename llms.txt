@@ -318,7 +318,7 @@
       - [Varios canales simultáneos](/docs/red/v1/guias/multiples-canales): Gestiona varios ámbitos de red desde un mismo cliente.
       - [Enviar una acción](/docs/red/v1/guias/enviar-accion): Ejecuta una acción remotamente mediante RMR y selecciona sus destinatarios.
       - [Servidor local](/docs/red/v1/guias/servidor-local): Ejecuta cliente y servidor de Eco dentro del mismo proceso sin utilizar sockets.
-      - [Instanciar y destruir objetos](/docs/red/v1/guias/instanciar-destruir): Crea objetos de red dinámicos y controla correctamente su ciclo de vida.
+      - [Instanciar y destruir objetos](/docs/red/v1/guias/instanciar-destruir): Crea objetos de red dinámicos y controla su ciclo de vida mediante Eco.
       - [Persistir una partida](/docs/red/v1/guias/persistir-partida)
       - [Transferir la propiedad de un objeto](/docs/red/v1/guias/transferir-propiedad)
       - [Sincronizar los datos del jugador](/docs/red/v1/guias/sincronizar-jugador): Gestiona y sincroniza los datos asociados al jugador local.

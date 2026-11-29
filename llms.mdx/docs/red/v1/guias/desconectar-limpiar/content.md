@@ -26,16 +26,16 @@ Desconectado
 
 Durante la desconexión los canales dejan de representar una sesión válida y los objetos asociados a ellos dejan de ser utilizables para enviar mensajes.
 
-Una comprobación especialmente útil es `Objeto.PuedeEnviar`:
+Antes de una operación remota, comprueba el estado de conexión y del objeto:
 
 ```csharp
-if (objeto.PuedeEnviar)
+if (Eco.EstaConectado && objeto.hasBeenRegistered && objeto.PuedeEnviar)
 {
-    // Operación de red válida.
+    // El objeto está registrado y puede transmitir en la sesión actual.
 }
 ```
 
-No conserves referencias a objetos de red de una sesión anterior para utilizarlas después de reconectar sin comprobar su registro y contexto.
+**Importante:** `Objeto.PuedeEnviar` devuelve `true` cuando Eco no está conectado, para permitir el flujo local/offline. Por sí sola no confirma que exista una conexión remota. No conserves referencias a objetos de red de una sesión anterior para utilizarlas después de reconectar sin comprobar su registro y contexto.
 
 ## Reconexion [#reconexion]
 

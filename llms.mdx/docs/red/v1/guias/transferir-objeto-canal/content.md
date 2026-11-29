@@ -45,13 +45,13 @@ Durante el proceso Eco evita tratar el objeto como completamente operativo hasta
 `Objeto` expone el callback `onTransfer`, que recibe el nuevo canal y el nuevo ID:
 
 ```csharp
-objeto.onTransfer = (nuevoCanal, nuevoID) =>
+objeto.onTransfer += (nuevoCanal, nuevoID) =>
 {
     Debug.Log($"Transferido a {nuevoCanal} con ID {nuevoID}");
 };
 ```
 
-Esto permite reconstruir referencias locales que dependan del canal o del identificador dinámico.
+Esto permite reconstruir referencias locales que dependan del canal o del identificador dinámico. Como `onTransfer` es un delegate público, utiliza `+=` para suscribirte sin sobrescribir otros receptores; retira la suscripción cuando el objeto propietario de la referencia deje de estar activo.
 
 ## El `uid` puede cambiar [#el-uid-puede-cambiar]
 

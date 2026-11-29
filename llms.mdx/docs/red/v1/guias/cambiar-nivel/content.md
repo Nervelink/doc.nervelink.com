@@ -27,10 +27,10 @@ Canal
 Desde el cliente, la operación se realiza sobre el canal concreto:
 
 ```csharp
-cliente.LoadLevel(canalID, "Arena");
+Eco.CargarEscena(canalID, "Arena");
 ```
 
-La selección del canal es importante cuando el cliente participa en varios canales: el cambio afecta al contexto indicado y no convierte automáticamente el resto de canales en candidatos al cambio.
+La selección explícita del canal es importante cuando el cliente participa en varios canales: el cambio afecta al contexto indicado y no convierte automáticamente el resto de canales en candidatos al cambio. La fachada llama a `ClienteJuego.LoadLevel` y gestiona la alternativa local si la solicitud no se puede enviar al servidor.
 
 ## Durante la transición [#durante-la-transición]
 

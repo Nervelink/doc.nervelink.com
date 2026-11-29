@@ -4,123 +4,82 @@
 
 # Instanciar y destruir objetos [#instanciar-y-destruir-objetos]
 
-Los objetos dinámicos aparecen durante la ejecución y deben ser conocidos por el servidor y por los clientes que participan en su canal. Eco proporciona métodos de conveniencia desde `Componente` y `Eco` para solicitar su creación y destrucción.
+Los objetos dinámicos aparecen durante la ejecución y deben registrarse en el servidor y en los clientes del canal correspondiente. Eco proporciona métodos de conveniencia en `Componente` y en la fachada estática `Eco`.
 
-<Callout title="Idea principal" type="info">
-  Instanciar un `GameObject` de Unity no lo convierte automáticamente en un objeto de red. La creación debe pasar por el flujo de Eco para que el objeto reciba identidad, canal y propietario de red.
+<Callout title="Instanciar en Unity no registra en la red" type="info">
+  Un `Instantiate(prefab)` de Unity crea una instancia local. Para que la entidad tenga identidad de red y exista en los participantes del canal, utiliza el flujo de creación de Eco.
 </Callout>
 
 ## Objeto estático frente a dinámico [#objeto-estático-frente-a-dinámico]
 
-Eco distingue entre objetos presentes en la escena y objetos creados durante la partida:
+| Tipo     | Identidad                                           | Ciclo de vida                         |
+| -------- | --------------------------------------------------- | ------------------------------------- |
+| Estático | ID de escena, del 1 al 32767                        | Existe al cargar el nivel.            |
+| Dinámico | ID asignado durante la ejecución, a partir de 32768 | Se crea y destruye durante la sesión. |
 
-| Tipo     | Identidad                        | Ciclo de vida                        |
-| -------- | -------------------------------- | ------------------------------------ |
-| Estático | ID persistente de escena         | Existe al cargar el nivel            |
-| Dinámico | ID asignado durante la ejecución | Se crea y destruye durante la sesión |
-
-Los IDs estáticos están en el rango `1`–`32767`. Los dinámicos comienzan en `32768`. [https://github.com/Nervelink/eco/blob/main/src/Assets/Pandora/Logica/Nucleo/Core/Red/Cliente/Objeto.cs](https://github.com/Nervelink/eco/blob/main/src/Assets/Pandora/Logica/Nucleo/Core/Red/Cliente/Objeto.cs)
+El rango está definido en los comentarios y la lógica de `Objeto.cs`. Los límites numéricos no deben utilizarse como sustituto de comprobar el estado de registro.
 
 ## Requisito: prefab registrable [#requisito-prefab-registrable]
 
-Para instanciar un objeto en red, Eco necesita localizar el recurso que se va a crear. El path utilizado por `Instanciar` debe corresponder al recurso esperado por la infraestructura de Eco.
-
-El objeto resultante debe incluir un `Objeto` y los `Componente` que implementen su comportamiento de red.
+El prefab debe estar disponible para el sistema de creación de Eco, mediante un recurso en `Resources` o la lista `Eco.objetos`. La entidad necesita un `Objeto` y los componentes que implementan su comportamiento de red.
 
 ```text
 Prefab
 ├── Objeto
 ├── Componente
-└── Componente...
+└── otros componentes
 ```
 
-`Componente` puede recuperar automáticamente su `Objeto` asociado durante su ciclo de inicialización. [https://github.com/Nervelink/eco/blob/main/src/Assets/Pandora/Logica/Nucleo/Core/Red/Cliente/Componente.cs](https://github.com/Nervelink/eco/blob/main/src/Assets/Pandora/Logica/Nucleo/Core/Red/Cliente/Componente.cs)
+`Componente` busca un `Objeto` en su GameObject o en un padre. Si falta, puede crear uno de respaldo y emitir un aviso, pero eso no convierte por sí solo la instancia en una entidad correctamente registrada.
 
 ## Instanciar desde un componente [#instanciar-desde-un-componente]
 
-`Componente` proporciona dos sobrecargas de `Instantiate` que delegan en `Eco.Instanciar` utilizando el canal del objeto asociado:
+`Componente` ofrece dos sobrecargas:
 
 ```csharp
-Instantiate(rccID, "Unidades/Guerrero", false, datos...);
+// Mediante ID de RCR:
+Instantiate(idRCR, "Unidades/Guerrero", false, datos);
+
+// Mediante nombre de función:
+Instantiate("CrearGuerrero", "Unidades/Guerrero", false, datos);
 ```
 
-O utilizando el nombre de una función de creación:
+Ambas utilizan el canal del `Objeto` asociado al componente y delegan en `Eco.Instanciar`.
+
+La ruta del prefab debe corresponder al recurso que Eco puede localizar. El parámetro `persistent` determina si la creación se conserva en el estado del canal para futuros participantes.
+
+## Instanciar desde la fachada [#instanciar-desde-la-fachada]
+
+Eco también ofrece sobrecargas estáticas:
 
 ```csharp
-Instantiate("CrearGuerrero", "Unidades/Guerrero", false, datos...);
+Eco.Instanciar(idCanal, "CrearGuerrero", "Unidades/Guerrero", false, datos);
 ```
 
-El flujo es:
-
-```text
-Componente
-   ↓
-Instanciar(...)
-   ↓
-Eco.Instanciar(...)
-   ↓
-solicitud de creación
-   ↓
-servidor / canal
-   ↓
-objeto dinámico
-```
-
-La sobrecarga con `rccID` utiliza un identificador numérico de creación; la otra utiliza un nombre de función. [https://github.com/Nervelink/eco/blob/main/src/Assets/Pandora/Logica/Nucleo/Core/Red/Cliente/Componente.cs](https://github.com/Nervelink/eco/blob/main/src/Assets/Pandora/Logica/Nucleo/Core/Red/Cliente/Componente.cs)
-
-## Canal de creación [#canal-de-creación]
-
-La creación se realiza en el canal del objeto desde el que se solicita:
+O mediante un identificador de RCR:
 
 ```csharp
-Instantiate("CrearGuerrero", "Unidades/Guerrero", false);
+Eco.Instanciar(idCanal, idRCR, "Unidades/Guerrero", false, datos);
 ```
 
-Conceptualmente:
+No confundas el nombre de la función de creación con el nombre del prefab: son argumentos diferentes.
 
-```text
-Objeto origen
-    │
-    └── channelID = 20
-            │
-            ▼
-       Eco.Instanciar
-            │
-            ▼
-        Canal 20
-            │
-            ▼
-       nuevo Objeto
-```
+## Registro y disponibilidad [#registro-y-disponibilidad]
 
-Esto evita crear accidentalmente una entidad en un canal diferente del contexto de gameplay que la originó.
-
-## Persistencia [#persistencia]
-
-La llamada de creación recibe un parámetro `persistent`:
+Un objeto puede existir como GameObject antes de completar el registro de red. Comprueba los estados antes de emitir operaciones:
 
 ```csharp
-Instantiate("CrearGuerrero", "Unidades/Guerrero", true);
+if (objeto.hasBeenRegistered && !objeto.hasBeenDestroyed && objeto.PuedeEnviar)
+{
+    // El objeto ha completado el registro y está disponible para esta operación.
+}
 ```
 
-La persistencia indica que el objeto forma parte del estado que el servidor debe conservar para futuras restauraciones o participantes, frente a un objeto puramente temporal de la sesión.
-
-La elección debe hacerse por semántica del objeto:
-
-```text
-¿Debe existir al restaurar el estado del canal?
-        │
-    ┌───┴───┐
-   sí       no
-   │         │
-true      false
-```
-
-No utilices `persistent = true` simplemente porque el objeto deba ser visible para todos; son conceptos diferentes.
+`PuedeEnviar` devuelve `true` cuando no hay conexión remota, porque Eco también admite funcionamiento local/offline. Si tu operación exige una sesión remota, comprueba además `Eco.EstaConectado`.
 
 ## Ownership [#ownership]
 
-Un objeto dinámico puede tener propietario. `Objeto` expone:
+`Objeto` expone:
 
 ```csharp
 objeto.owner
@@ -128,178 +87,61 @@ objeto.ownerID
 objeto.isMine
 ```
 
-Los objetos dinámicos permiten transferir la propiedad a un jugador válido del canal o retirarla mediante `ownerID = 0`. Los objetos estáticos no permiten cambiar su propietario de esta forma. [https://github.com/Nervelink/eco/blob/main/src/Assets/Pandora/Logica/Nucleo/Core/Red/Cliente/Objeto.cs](https://github.com/Nervelink/eco/blob/main/src/Assets/Pandora/Logica/Nucleo/Core/Red/Cliente/Objeto.cs)
-
-```text
-Objeto dinámico
-      │
-      ├── propietario = Jugador A
-      │
-      └── puede transferirse
-```
-
-La propiedad importa porque determinados cambios de estado y operaciones de red dependen de quién tiene autoridad.
-
-## Saber cuándo ha terminado la creación [#saber-cuándo-ha-terminado-la-creación]
-
-Un `Objeto` distingue entre estar creado localmente y haber sido registrado por completo:
-
-```csharp
-objeto.hasBeenRegistered
-```
-
-La propiedad pasa a `true` cuando finaliza la creación y el objeto recibe su ID de red. Antes de eso, su identidad todavía no está preparada para todas las operaciones de red. [https://github.com/Nervelink/eco/blob/main/src/Assets/Pandora/Logica/Nucleo/Core/Red/Cliente/Objeto.cs](https://github.com/Nervelink/eco/blob/main/src/Assets/Pandora/Logica/Nucleo/Core/Red/Cliente/Objeto.cs)
-
-Por tanto, un patrón como este es más seguro:
-
-```csharp
-if (objeto.hasBeenRegistered && objeto.PuedeEnviar)
-{
-    // Operación de red.
-}
-```
+Los objetos dinámicos permiten cambiar de propietario bajo las reglas del canal. Los objetos estáticos no permiten transferir su ownership de esta manera. Asignar `ownerID = 0` elimina el propietario explícito; no significa automáticamente que el objeto tenga autoridad del servidor.
 
 ## Destruir un objeto [#destruir-un-objeto]
 
-Desde un `Componente` puede utilizarse:
+Desde un componente asociado a la entidad:
 
 ```csharp
 DestroySelf();
 ```
 
-La llamada delega en el `Objeto` asociado y solicita la destrucción de la entidad de red. [https://github.com/Nervelink/eco/blob/main/src/Assets/Pandora/Logica/Nucleo/Core/Red/Cliente/Componente.cs](https://github.com/Nervelink/eco/blob/main/src/Assets/Pandora/Logica/Nucleo/Core/Red/Cliente/Componente.cs)
-
-También existe una sobrecarga con retraso y control sobre quién puede solicitarla:
+La variante con retraso también permite condicionar la operación al propietario:
 
 ```csharp
-DestroySelf(2f, true);
+DestroySelf(2f, onlyIfOwner: true);
 ```
 
-El segundo parámetro permite exigir que la operación sólo se ejecute cuando corresponda al propietario.
-
-## Destrucción local frente a destrucción de red [#destrucción-local-frente-a-destrucción-de-red]
-
-No es equivalente hacer:
-
-```csharp
-Destroy(gameObject);
-```
-
-a hacer:
-
-```csharp
-DestroySelf();
-```
-
-La primera operación sólo actúa directamente sobre el `GameObject` local. La segunda utiliza la capa de red y permite que la destrucción se propague al resto de participantes y al servidor según el estado de la entidad.
-
-```text
-Destroy(gameObject)
-      ↓
-solo Unity local
-
-DestroySelf()
-      ↓
-Objeto de red
-      ↓
-servidor / canal
-      ↓
-otros clientes
-```
+En `Objeto`, `DestroySelf()` inicia el ciclo de destrucción de red. No sustituyas esta operación por `Destroy(gameObject)` para objetos registrados, porque destruir sólo la instancia local no comunica por sí mismo el cambio al servidor y a los demás participantes.
 
 ## Estado de destrucción [#estado-de-destrucción]
 
-Cuando se solicita la destrucción, Eco marca el objeto inmediatamente como destruido. Esto evita que se sigan enviando RFC entre la solicitud local y la confirmación del servidor. [https://github.com/Nervelink/eco/blob/main/src/Assets/Pandora/Logica/Nucleo/Core/Red/Cliente/Objeto.cs](https://github.com/Nervelink/eco/blob/main/src/Assets/Pandora/Logica/Nucleo/Core/Red/Cliente/Objeto.cs)
-
-Puede comprobarse mediante:
+Eco marca el objeto como destruido al iniciar el proceso. Esto evita que se sigan enviando RMR durante el intervalo entre la solicitud y su procesamiento.
 
 ```csharp
-objeto.hasBeenDestroyed
-```
-
-Por eso el estado útil de un objeto dinámico puede visualizarse como:
-
-```text
-Creación
-   ↓
-Registro pendiente
-   ↓
-Registrado
-   ↓
-Activo
-   ↓
-Destrucción solicitada
-   ↓
-Destruido
+if (objeto.hasBeenDestroyed)
+{
+    // No iniciar nuevas operaciones remotas.
+}
 ```
 
 ## Callbacks de ciclo de vida [#callbacks-de-ciclo-de-vida]
 
-`Objeto` expone `onDestroy` para ejecutar lógica antes de las notificaciones normales de `OnDestroy` de Unity. También expone `onTransfer` cuando el objeto cambia de canal. [https://github.com/Nervelink/eco/blob/main/src/Assets/Pandora/Logica/Nucleo/Core/Red/Cliente/Objeto.cs](https://github.com/Nervelink/eco/blob/main/src/Assets/Pandora/Logica/Nucleo/Core/Red/Cliente/Objeto.cs)
+`Objeto` expone callbacks como:
 
-Esto permite separar eventos de red de los callbacks generales de Unity.
+* `onDestroy`: se invoca antes de las notificaciones normales `OnDestroy` de Unity.
+* `onTransfer`: informa del nuevo canal y del nuevo ID cuando se transfiere un objeto.
 
-## Evitar instanciación local directa [#evitar-instanciación-local-directa]
-
-No es recomendable crear un prefab de red mediante:
-
-```csharp
-Instantiate(prefab);
-```
-
-cuando el objeto deba existir para los demás participantes. Esto sólo crea una instancia local y no establece por sí mismo una identidad de red.
-
-El patrón correcto es pasar por el sistema de instanciación de Eco.
-
-## Ejemplo completo [#ejemplo-completo]
-
-Un componente puede crear una unidad y eliminarla posteriormente:
-
-```csharp
-public class GestorUnidades : Componente
-{
-    public void CrearUnidad()
-    {
-        Instantiate("CrearUnidad", "Unidades/Guerrero", false, "caballero");
-    }
-
-    public void DestruirUnidad()
-    {
-        DestroySelf();
-    }
-}
-```
-
-La entidad creada obtiene su propio `Objeto`, canal, ID dinámico y propietario según las reglas del servidor.
+Suscríbete con `+=` y retira la suscripción cuando corresponda, para no sobrescribir otros receptores ni mantener referencias a componentes destruidos.
 
 ## Errores habituales [#errores-habituales]
 
-<Callout title="El prefab existe localmente pero no aparece en otros clientes" type="warn">
-  Comprueba que estás utilizando `Eco.Instanciar` o `Componente.Instantiate` y que el recurso está disponible para la infraestructura de creación. Un `Instantiate` de Unity por sí solo no registra el objeto en la red.
-</Callout>
+* Instanciar localmente un prefab que debe existir en red.
+* Usar una ruta de prefab que Eco no puede localizar.
+* Enviar operaciones antes de completar el registro del objeto.
+* Confundir persistencia con visibilidad para todos los jugadores.
+* Destruir con `Destroy(gameObject)` en lugar de `DestroySelf()`.
+* Interpretar `PuedeEnviar` como prueba de que hay una conexión remota.
 
-<Callout title="Intentar enviar inmediatamente después de crear" type="warn">
-  Comprueba `hasBeenRegistered` y `PuedeEnviar`. Durante el registro inicial el objeto puede existir en Unity pero todavía no tener una identidad de red utilizable.
-</Callout>
+## Código fuente [#código-fuente]
 
-<Callout title="Destruir con Destroy()" type="warn">
-  Si el objeto es una entidad de red, utiliza `DestroySelf()` para que la destrucción siga el ciclo de Eco.
-</Callout>
+* [Eco.cs — Instanciar](https://github.com/Nervelink/eco/blob/main/src/Assets/NerveLink/Red/Sistemas/Eco.cs)
+* [Componente.cs — Instantiate y DestroySelf](https://github.com/Nervelink/eco/blob/main/src/Assets/NerveLink/Red/Cliente/Componente.cs)
+* [Objeto.cs — identidad y ciclo de vida](https://github.com/Nervelink/eco/blob/main/src/Assets/NerveLink/Red/Cliente/Objeto.cs)
 
 ## Referencias [#referencias]
 
-<Card title="Objeto" href="/docs/red/v1/modelo/objetos">
-  Identidad, ownership y ciclo de vida del objeto de red.
-</Card>
-
-<Card title="Componente" href="/docs/red/v1/modelo/componentes">
-  Comportamiento asociado al objeto y métodos de conveniencia.
-</Card>
-
-<Card title="TNet" href="https://github.com/tasharen/tnet">
-  Implementación upstream de referencia histórica.
-</Card>
-
-<Card title="DeepWiki · TNet" href="https://deepwiki.com/tasharen/tnet">
-  Referencia externa para contrastar la arquitectura heredada.
-</Card>
+* [Objetos](/docs/red/v1/modelo/objetos)
+* [Componente](/docs/red/v1/referencia/api/componente)
+* [Sincronización](/docs/red/v1/comunicacion/sincronizacion)

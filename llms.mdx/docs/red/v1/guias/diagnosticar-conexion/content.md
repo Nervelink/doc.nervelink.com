@@ -50,6 +50,8 @@ if (!objeto.PuedeEnviar)
 
 Estas comprobaciones separan objetos todavía no registrados, objetos destruidos y objetos cuyo canal no permite comunicación en ese momento.
 
+Ten en cuenta que `PuedeEnviar` devuelve `true` cuando no existe conexión remota, porque Eco también admite el modo local/offline. La comprobación de `cliente.isConnected` debe realizarse por separado cuando el diagnóstico se refiera a una sesión remota.
+
 ## Observar tráfico [#observar-tráfico]
 
 `ClienteJuego` expone contadores de paquetes y bytes enviados y recibidos. Son útiles para detectar situaciones como:
