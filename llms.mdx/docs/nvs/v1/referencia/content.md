@@ -26,6 +26,14 @@
   <Card title="Producción" href="/docs/nvs/v1/referencia/produccion">
     Perfiles, compilación y publicación.
   </Card>
+
+  <Card title="Lineas" href="/docs/nvs/v1/referencia/lineas">
+    Draw, CommandBuilder y render pipelines.
+  </Card>
+
+  <Card title="Herramientas de Editor e Iconos" href="/docs/nvs/v1/referencia/herramientas-editor">
+    IMGUI, catálogo de iconos, primitivas y configurador.
+  </Card>
 </Cards>
 
 Esta referencia no sustituye los XML docs del código ni promete compatibilidad entre versiones. Las firmas y valores deben comprobarse en la revisión de NVS correspondiente.

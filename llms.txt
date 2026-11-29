@@ -202,6 +202,7 @@
       - [Pooling con Vesta](/docs/nvs/v1/fundamentos/pooling): Modelo de reutilización, callbacks ICache y gestión de instancias.
       - [Registro y sesiones](/docs/nvs/v1/fundamentos/registro): Canales de Log, niveles de severidad y persistencia de sesiones.
       - [Datos y tiradas](/docs/nvs/v1/fundamentos/dados): Representación de fórmulas XdY+Z y reglas avanzadas de DadosDnD.
+      - [Dibujo con Lineas](/docs/nvs/v1/fundamentos/lineas): API Draw, CommandBuilder, duración de trazos y adaptadores de renderizado.
       - [Sistema de producción](/docs/nvs/v1/fundamentos/produccion): Perfiles, validación, compilación, versionado e integración opcional con Steam.
     - Guías
       - [Instalación e integración](/docs/nvs/v1/guias/instalacion): Formas documentadas de obtener NERvSDK y comprobaciones iniciales.
@@ -209,6 +210,8 @@
       - [Usar Vesta](/docs/nvs/v1/guias/usar-vesta): Obtener, configurar y liberar instancias reutilizables.
       - [Usar Log](/docs/nvs/v1/guias/usar-log): Configura canales y emite mensajes con distintos niveles de severidad.
       - [Realizar tiradas](/docs/nvs/v1/guias/usar-dados): Analiza fórmulas de dados y aplica reglas avanzadas.
+      - [Usar Lineas](/docs/nvs/v1/guias/usar-lineas): Dibujar una línea temporal en runtime o geometría de depuración en el Editor.
+      - [Crear una ventana con IMGUI](/docs/nvs/v1/guias/crear-ventana-imgui): Utilizar los controles editoriales de NVS desde una ventana propia de Unity.
       - [Generar una build](/docs/nvs/v1/guias/produccion): Valida un perfil de Produccion y ejecuta una compilación local.
     - Referencia
       - [Sistemas](/docs/nvs/v1/referencia/sistemas): Contratos y tipos públicos del gestor de sistemas.
@@ -216,6 +219,8 @@
       - [Vesta e ICache](/docs/nvs/v1/referencia/vesta): API pública del sistema de pooling.
       - [Log y SesionLog](/docs/nvs/v1/referencia/log): Métodos de registro, canales, severidades y almacenamiento de sesiones.
       - [Dados](/docs/nvs/v1/referencia/dados): Tipos y firmas de la API de tiradas.
+      - [Referencia de Lineas](/docs/nvs/v1/referencia/lineas): Tipos y miembros principales de la API de dibujo y sus integraciones.
+      - [Herramientas de Editor e Iconos](/docs/nvs/v1/referencia/herramientas-editor): Contratos y límites de IMGUI, iconos, primitivas y ConfiguradorProyecto.
       - [Produccion](/docs/nvs/v1/referencia/produccion): Tipos y APIs principales del sistema de compilación y publicación.
 - Personaje
   - Personaje

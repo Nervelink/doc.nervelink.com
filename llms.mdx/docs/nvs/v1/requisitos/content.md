@@ -35,12 +35,23 @@ El mismo manifiesto declara módulos integrados de Unity en versión `1.0.0`. La
 No todos los módulos son independientes:
 
 * `Vesta` utiliza `UnityEngine.Pool.ObjectPool<GameObject>`.
-* `Lineas` incluye integración específica para URP y HDRP.
-* `IMGUI` e `Iconos` contienen referencias a recursos y espacios de nombres de Pandora.
+* `Lineas` utiliza Unity Burst, Collections, Mathematics y Jobs; contiene adaptadores específicos para URP y HDRP. Comprueba las dependencias resueltas del proyecto, porque no todas aparecen como dependencias directas en el manifiesto.
+* `IMGUI` está limitado a Editor y utiliza el namespace `Nvl.Interno`. Varios estilos e iconos se cargan desde rutas bajo `Assets/Pandora/Recursos/`.
+* El catálogo de `Iconos` utiliza el namespace `Pandora.Motor`; los controles IMGUI y el catálogo de iconos no son la misma API.
+* `Primitivas` está limitado a Editor y carga mallas y ajustes mediante `AssetDatabase`.
 * `Produccion` utiliza APIs de Editor, BuildPipeline y, para publicar, SteamCMD.
-* Algunas herramientas de Editor se apoyan en assets que deben existir en el proyecto anfitrión.
 
-La presencia de una carpeta o script no garantiza que sus recursos externos estén incluidos en un paquete concreto.
+La presencia de una carpeta o script no garantiza que sus recursos externos estén incluidos en un paquete concreto. Consulta [Herramientas de Editor e Iconos](/docs/nvs/v1/referencia/herramientas-editor) antes de utilizar esos módulos en un proyecto limpio.
+
+## Herramientas con limitaciones conocidas [#herramientas-con-limitaciones-conocidas]
+
+<Callout title="Primitivas" type="warn">
+  La implementación actual de `PrimitivasUtils` construye la ruta de `AssetDatabase.LoadAssetAtPath` sin el prefijo `Assets/`, aunque los recursos están dentro de `Assets/NerveLink/Nvs/Primitivas/Objetos/`. La carga de mallas y ajustes puede fallar hasta corregir esa ruta.
+</Callout>
+
+<Callout title="ConfiguradorProyecto" type="warn">
+  La ventana no dispone actualmente de una entrada `MenuItem` activa y algunas comprobaciones son supuestos, no lecturas del ajuste real. No utilices su resumen como certificación de compatibilidad ni apliques todas las correcciones sin revisar cada una.
+</Callout>
 
 ## Plataformas [#plataformas]
 

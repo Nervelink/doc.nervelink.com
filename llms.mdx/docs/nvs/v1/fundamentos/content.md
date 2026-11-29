@@ -32,4 +32,8 @@ NERvSDK agrupa utilidades de runtime y herramientas de Editor. La carpeta de có
   <Card title="Producción" href="/docs/nvs/v1/fundamentos/produccion">
     Perfiles, builds, versionado y Steam.
   </Card>
+
+  <Card title="Dibujo con Lineas" href="/docs/nvs/v1/fundamentos/lineas">
+    Draw, CommandBuilder y los adaptadores de renderizado.
+  </Card>
 </Cards>

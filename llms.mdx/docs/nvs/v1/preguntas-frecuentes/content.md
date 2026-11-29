@@ -38,6 +38,22 @@ La publicación es un paso explícito del flujo y requiere Steam habilitado, VDF
 
 El código de la ventana busca `Credenciales.link` bajo la ruta interna configurada. El archivo contiene usuario y clave en JSON legible. No debe compartirse ni añadirse al repositorio.
 
+## ¿Puedo utilizar IMGUI e Iconos sin Pandora? [#puedo-utilizar-imgui-e-iconos-sin-pandora]
+
+No debe asumirse. Las clases IMGUI están en `Nvl.Interno`, mientras que el catálogo de iconos está en `Pandora.Motor`. Además, varios controles editoriales cargan texturas y assets desde rutas de Pandora. Comprueba las dependencias de recursos de cada clase antes de importarla en un proyecto limpio.
+
+## ¿Lineas funciona en runtime? [#lineas-funciona-en-runtime]
+
+Sí, utiliza `Draw.ingame` para dibujar durante la ejecución y en builds. `Draw.editor` es el contexto de la vista del Editor y depende de Gizmos. En URP/HDRP también debes configurar el adaptador de renderizado correspondiente.
+
+## ¿El menú de Primitivas está listo para utilizar? [#el-menú-de-primitivas-está-listo-para-utilizar]
+
+Hay comandos de menú y recursos incluidos, pero la ruta actual de carga de assets omite el prefijo `Assets/`. Por ello, la carga de mallas y ajustes puede fallar. Consulta [Herramientas de Editor e Iconos](/docs/nvs/v1/referencia/herramientas-editor) antes de depender de él.
+
+## ¿ConfiguradorProyecto verifica todos los requisitos de forma fiable? [#configuradorproyecto-verifica-todos-los-requisitos-de-forma-fiable]
+
+No. Actualmente la ventana no tiene una entrada de menú activa y algunas comprobaciones se basan en valores asumidos. No es un validador estable del proyecto.
+
 ## ¿Dónde está la documentación editable? [#dónde-está-la-documentación-editable]
 
 En [Nervelink/doc.nerve-link](https://github.com/Nervelink/doc.nerve-link), dentro de `content/docs/nvs/v1/`. Este portal se genera desde ese repositorio fuente.

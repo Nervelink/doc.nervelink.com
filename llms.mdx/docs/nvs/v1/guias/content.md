@@ -26,6 +26,14 @@
   <Card title="Generar una build" href="/docs/nvs/v1/guias/produccion">
     Valida un perfil y genera una compilación.
   </Card>
+
+  <Card title="Usar Lineas" href="/docs/nvs/v1/guias/usar-lineas">
+    Dibuja líneas y geometría en Editor y runtime.
+  </Card>
+
+  <Card title="Crear una ventana IMGUI" href="/docs/nvs/v1/guias/crear-ventana-imgui">
+    Utiliza los controles de Editor de NVS.
+  </Card>
 </Cards>
 
 Las guías se limitan a los contratos observados en el código. Los procedimientos que dependen de assets, credenciales o servicios externos indican esos requisitos.
