@@ -40,6 +40,19 @@ Objeto en Canal B
 
 Durante el proceso Eco evita tratar el objeto como completamente operativo hasta que la transferencia ha finalizado.
 
+## Solicitar la transferencia [#solicitar-la-transferencia]
+
+La API pública del objeto es `TransferToChannel(int newChannelID)`. Sólo el propietario debe solicitar esta operación y sólo se pueden transferir objetos dinámicos. El método devuelve `false` si el objeto ya está destruido, tiene otra transferencia en curso, es estático o ya pertenece al canal destino.
+
+```csharp
+if (objeto.isMine && objeto.TransferToChannel(nuevoCanal))
+{
+    // La solicitud se aceptó; el cambio todavía puede estar pendiente del servidor.
+}
+```
+
+El servidor procesa la solicitud cuando existe conexión remota. En modo local, Eco finaliza la transferencia dentro del proceso. No cambies manualmente `channelID`, `id` ni `uid`.
+
 ## Detectar una transferencia [#detectar-una-transferencia]
 
 `Objeto` expone el callback `onTransfer`, que recibe el nuevo canal y el nuevo ID:

@@ -8,10 +8,10 @@ Eco incluye operaciones de cliente para trabajar con archivos asociados al servi
 
 ## Obtener una lista de archivos [#obtener-una-lista-de-archivos]
 
-El cliente mantiene callbacks asociados a cada solicitud de listado. Conceptualmente:
+La API de `ClienteJuego` se llama `GetFiles(string path, OnGetFiles callback)`. El cliente mantiene callbacks asociados a cada solicitud de listado:
 
 ```csharp
-cliente.GetFileList("datos", (ruta, archivos) =>
+cliente.GetFiles("datos", (ruta, archivos) =>
 {
     foreach (var archivo in archivos)
     {
@@ -20,7 +20,7 @@ cliente.GetFileList("datos", (ruta, archivos) =>
 });
 ```
 
-El callback recibe la ruta consultada y la lista de archivos encontrada.
+El callback recibe la ruta consultada y la lista de archivos encontrada. El nombre del delegate es `ClienteJuego.OnGetFiles`.
 
 ## Cargar un archivo [#cargar-un-archivo]
 

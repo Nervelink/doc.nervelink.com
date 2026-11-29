@@ -15,6 +15,9 @@ Eco separa los datos del jugador de los datos de un `Objeto`. Esto permite almac
 La fachada expone el cliente interno mediante `Eco.Cliente`. Para la mayoría de operaciones habituales, utiliza primero los métodos estáticos de Eco; el acceso directo a `ClienteJuego` es útil para personalización avanzada.
 
 ```csharp
+using Nvl;
+using Nvl.Red;
+
 ClienteJuego cliente = Eco.Cliente;
 if (cliente == null || !cliente.isConnected) return;
 ```

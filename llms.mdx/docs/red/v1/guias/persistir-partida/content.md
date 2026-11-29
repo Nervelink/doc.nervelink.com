@@ -34,7 +34,6 @@ Al crear un objeto dinámico puede indicarse que debe conservarse:
 Eco.Instanciar(
     canalID,
     rccID,
-    null,
     "Jugador",
     true,
     datos

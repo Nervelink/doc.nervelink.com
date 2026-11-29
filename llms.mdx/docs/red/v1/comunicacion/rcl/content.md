@@ -4,61 +4,35 @@
 
 # RCL — Red Creación Local [#rcl--red-creación-local]
 
-En Eco, el concepto histórico `LCR` (*Local Creation Request / Call*) de TNet se denomina **RCL — Red Creación Local**.
+En la nomenclatura de Eco, **RCL** corresponde al concepto heredado `LCR` (*Local Creation Request / Call*) de TNet.
 
 ```text
-TNet                           Eco
-────────────────────────────────────────
-LCR  Local Creation Request   →  RCL  Red Creación Local
-     / Call
+TNet: LCR — Local Creation Request / Call
+Eco:  RCL — Red Creación Local
 ```
 
-RCL pertenece al conjunto de mecanismos de creación y sirve para representar la solicitud de que una entidad sea creada localmente en el contexto adecuado de red.
+RCL identifica un concepto dentro del flujo de creación de objetos; no es un atributo de C# ni una clase pública independiente que debas añadir a un componente.
 
-## Diferencia con RCR [#diferencia-con-rcr]
+## No confundir la nomenclatura con la API [#no-confundir-la-nomenclatura-con-la-api]
 
-```text
-RCL
- ↓
-Solicitud de creación local
+Para crear un objeto de red desde gameplay, utiliza el flujo público de Eco:
 
-RCR
- ↓
-Creación remota de un objeto
-```
+* `Componente.Instantiate(...)` crea en el canal del objeto asociado.
+* `Eco.Instanciar(...)` permite especificar el canal desde la fachada estática.
+* La RCR identifica el procedimiento de creación remota que Eco ejecuta para incorporar el objeto.
 
-La diferencia no debe entenderse únicamente como «cliente» frente a «servidor». Lo relevante es quién origina la operación y qué parte del flujo de creación debe resolverse de forma local o remota.
+No inventes un método `RCL(...)` ni declares un atributo `[RCL]`: no forman parte del contrato público documentado.
 
-## Ciclo conceptual [#ciclo-conceptual]
+## Diferencia con RCR y RMR [#diferencia-con-rcr-y-rmr]
 
-```text
-Componente / sistema
-        ↓
-       RCL
-        ↓
-Resolver contexto local
-        ↓
-Crear / registrar objeto
-        ↓
-Integrarlo en Eco
-```
+| Término | Uso                                                                     |
+| ------- | ----------------------------------------------------------------------- |
+| RCR     | Flujo de creación remota de un objeto.                                  |
+| RCL     | Nomenclatura heredada para el concepto de creación local dentro de Eco. |
+| RMR     | Ejecución de un método remoto sobre una entidad existente.              |
 
-## Cuándo documentarlo [#cuándo-documentarlo]
+Para una receta práctica, consulta [Instanciar y destruir objetos](/docs/red/v1/guias/instanciar-destruir). Para las llamadas remotas, consulta [RMR](/docs/red/v1/comunicacion/rmr).
 
-RCL es especialmente útil cuando se describen workflows de creación donde el código local inicia la incorporación de una entidad al modelo de red.
+## Fuente de verdad [#fuente-de-verdad]
 
-Para una integración habitual, el desarrollador debería pensar primero en el resultado deseado —crear un objeto de red válido— y después elegir el mecanismo de creación adecuado.
-
-<Cards>
-  <Card title="RCR" href="/docs/red/v1/comunicacion/rcr">
-    Red Creación Remota.
-  </Card>
-
-  <Card title="RMR" href="/docs/red/v1/comunicacion/rmr">
-    Red Método Remoto.
-  </Card>
-
-  <Card title="Instanciar y destruir" href="/docs/red/v1/guias/instanciar-destruir">
-    Workflow práctico del ciclo de vida de un objeto.
-  </Card>
-</Cards>
+El código de `Nervelink/eco` define las operaciones disponibles. La terminología RCL facilita reconocer la relación histórica con TNet, pero no debe interpretarse como una API autónoma.
