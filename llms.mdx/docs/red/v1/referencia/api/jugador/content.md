@@ -4,7 +4,9 @@
 
 # Jugador [#jugador]
 
-`Jugador` representa a un participante de la sesión de red. Incluye una identidad asignada por el servidor y un `Nodo` de datos asociado.
+`Jugador` representa a un participante de la sesión de red. Incluye una identidad asignada por el servidor, un nombre visible, aliases y un `Nodo` de datos asociado.
+
+Namespace: `Nvl`.
 
 ## Identidad [#identidad]
 
@@ -13,7 +15,7 @@ int id = jugador.id;
 string nombre = jugador.name;
 ```
 
-El `id` es asignado por el servidor y es la identidad estable que debe utilizarse al referirse a un jugador durante una sesión.
+El `id` es asignado por el servidor y es la identidad de sesión que debes utilizar al referirte a un jugador durante una partida.
 
 ## Comparación [#comparación]
 
@@ -35,22 +37,25 @@ jugador.Set("Perfil/Nivel", 10);
 int nivel = jugador.Get<int>("Perfil/Nivel", 1);
 ```
 
-Para el jugador local, normalmente utiliza la fachada:
+Para el jugador local, utiliza la fachada de Eco:
 
 ```csharp
 Eco.EstablecerDatosJugador("Perfil/Nivel", 10);
+int nivelLocal = Eco.ObtenerDatosJugador<int>("Perfil/Nivel", 1);
 ```
+
+La clase base `DataNodeContainer` proporciona lectura y escritura sobre el nodo local. La sincronización del jugador local se realiza mediante las APIs de Eco o `ClienteJuego.SetPlayerData`.
 
 ## Aliases [#aliases]
 
-Los aliases permiten asociar identificadores adicionales al jugador, por ejemplo un Steam ID, ID de cuenta o identificador de plataforma.
+Los aliases permiten asociar identificadores externos al jugador, por ejemplo un Steam ID, ID de cuenta o identificador de plataforma.
 
 ```csharp
 jugador.AddAlias(steamId);
 bool coincide = jugador.HasAlias(steamId);
 ```
 
-Los aliases pueden utilizarse por el servidor en sus mecanismos de administración y bloqueo.
+Estos métodos pertenecen a `Jugador`. Los aliases pueden utilizarse por el servidor en sus mecanismos de administración y bloqueo.
 
 <Callout title="ID frente a alias" type="info">
   El `id` de `Jugador` pertenece a la sesión de Eco. Un alias identifica externamente al usuario y no debe sustituir al ID de red como referencia de gameplay durante una sesión.
@@ -66,20 +71,11 @@ Eco.alSalirJugador += OnPlayerLeave;
 Eco.alRenombrarJugador += OnPlayerRename;
 ```
 
+Retira las suscripciones cuando el consumidor deje de estar activo.
+
 ## API relacionada [#api-relacionada]
 
-<Card title="Eco" href="/docs/red/v1/referencia/api/eco">
-  Acceso al jugador local y búsqueda de jugadores remotos.
-</Card>
-
-<Card title="Canal" href="/docs/red/v1/referencia/api/canal">
-  Colección de jugadores que participan en el canal.
-</Card>
-
-<Card title="Datos del jugador" href="/docs/red/v1/guias/sincronizar-jugador">
-  Workflow práctico para sincronizar `playerData`.
-</Card>
-
-<Card title="Jugador.cs" href="https://github.com/Nervelink/eco/blob/main/src/Assets/Pandora/Logica/Nucleo/Core/Red/Comun/Jugador.cs">
-  Implementación actual.
-</Card>
+* [Eco](/docs/red/v1/referencia/api/eco)
+* [Canal](/docs/red/v1/referencia/api/canal)
+* [Sincronizar los datos del jugador](/docs/red/v1/guias/sincronizar-jugador)
+* [Jugador.cs](https://github.com/Nervelink/eco/blob/main/src/Assets/NerveLink/Red/Comun/Jugador.cs)

@@ -6,26 +6,30 @@
 
 `Canal` representa un ámbito lógico de estado compartido. Un mismo cliente puede pertenecer a varios canales y un canal puede contener jugadores, objetos dinámicos, datos y operaciones persistentes.
 
+Namespace: `Nvl.Red`.
+
 ## Identidad y estado [#identidad-y-estado]
 
-| Miembro        | Propósito                            |
-| -------------- | ------------------------------------ |
-| `id`           | Identidad del canal                  |
-| `level`        | Nivel asociado                       |
-| `password`     | Protección de entrada                |
-| `isPersistent` | Mantener el canal aunque quede vacío |
-| `isClosed`     | Bloquear nuevas entradas             |
-| `isLocked`     | Estado de bloqueo del canal          |
-| `playerLimit`  | Límite de jugadores                  |
-| `jugadores`    | Participantes actuales               |
-| `host`         | Anfitrión actual                     |
-| `rfcs`         | RFC guardadas                        |
-| `created`      | Objetos dinámicos persistentes       |
-| `destroyed`    | Objetos dinámicos destruidos         |
+| Miembro        | Propósito                                                   |
+| -------------- | ----------------------------------------------------------- |
+| `id`           | Identidad del canal.                                        |
+| `level`        | Nombre del nivel asociado.                                  |
+| `password`     | Contraseña de entrada.                                      |
+| `isPersistent` | Mantener el canal aunque quede vacío.                       |
+| `isClosed`     | Impedir nuevas entradas.                                    |
+| `isLocked`     | Estado de bloqueo del canal.                                |
+| `isLeaving`    | El canal está en proceso de abandono.                       |
+| `playerLimit`  | Límite de jugadores.                                        |
+| `jugadores`    | Participantes actuales.                                     |
+| `host`         | Anfitrión actual.                                           |
+| `rfcs`         | Operaciones remotas persistentes (estructura heredada RFC). |
+| `created`      | Objetos dinámicos creados y conservados por el canal.       |
+| `destroyed`    | IDs de objetos dinámicos destruidos.                        |
+| `hasData`      | Indica si el canal contiene datos que se pueden guardar.    |
 
 ## Entrada [#entrada]
 
-Un canal abierto y con plazas disponibles puede aceptar nuevos jugadores.
+`isOpen` devuelve verdadero cuando el canal no está cerrado y todavía no ha alcanzado su límite de jugadores:
 
 ```csharp
 if (canal.isOpen)
@@ -38,62 +42,41 @@ El hecho de que un canal exista no implica que un cliente concreto ya haya termi
 
 ## Objetos dinámicos [#objetos-dinámicos]
 
-Eco separa los objetos estáticos de escena de los objetos creados durante el runtime. Los dinámicos necesitan IDs libres dentro del canal y pueden entrar en `created` cuando se persisten.
+Eco reserva los IDs del 1 al 32767 para objetos de escena. Los IDs dinámicos se asignan por encima de ese rango.
 
 ```text
 Canal
-├── Objetos de escena
+├── Objetos estáticos de escena
 └── Objetos dinámicos
-    ├── creados
-    └── destruidos
+    ├── created
+    └── destroyed
 ```
+
+El estado de objetos creados, persistentes y destruidos forma parte de la representación que Eco conserva para reconstruir el canal.
 
 ## Jugadores y ownership [#jugadores-y-ownership]
 
-Cuando un jugador abandona un canal, los objetos que posee pueden seguir destinos diferentes según su configuración: destrucción, transferencia o persistencia.
-
-Por eso la salida de un jugador debe tratarse como una operación sobre el estado del canal, no sólo sobre la conexión.
+`jugadores` contiene los jugadores actuales, mientras que `host` referencia al anfitrión del canal. Cuando un jugador abandona, Eco actualiza su pertenencia y trata los objetos de su propiedad según sus reglas de ciclo de vida.
 
 ## RFC persistentes [#rfc-persistentes]
 
-`rfcs` conserva operaciones necesarias para reconstruir estado del canal. El orden es importante: si una RFC guardada se modifica, Eco puede reubicarla para mantener la secuencia de reconstrucción correcta.
-
-## Transferencia [#transferencia]
-
-La transferencia de un objeto dinámico entre canales cambia su contexto y puede asignarle otro ID. El protocolo debe aceptar durante la transición referencias que todavía utilicen el identificador antiguo.
-
-<Callout title="Sólo objetos dinámicos" type="warn">
-  Los objetos estáticos de escena no utilizan el mismo mecanismo de transferencia.
-</Callout>
+La lista `rfcs` mantiene operaciones remotas guardadas asociadas al canal. Es una estructura de protocolo heredada que permite reconstruir parte del estado para participantes que se incorporan después.
 
 ## Sleep y Wake [#sleep-y-wake]
 
-Los canales vacíos pueden pasar a un estado de reposo:
+El ciclo de reposo se coordina desde `ServidorJuego.Sleep(bool)`, que recorre los canales y llama a sus operaciones internas de reposo o reactivación. No es una operación que el gameplay habitual deba invocar directamente sobre un `Canal`.
 
-```text
-Canal activo
-    ↓ último jugador abandona
-Sleep()
-    ↓
-Estado descargado / serializado
-    ↓ siguiente entrada
-Wake()
-    ↓
-Canal activo
+```csharp
+ServidorJuego servidor = Servidor.game;
+servidor?.Sleep(true);  // dormir
+servidor?.Sleep(false); // despertar
 ```
 
-Esto reduce memoria a costa de trabajo adicional cuando el canal vuelve a utilizarse.
+El servidor también realiza tareas automáticas de guardado y reposo. No uses esta API como una operación rutinaria sobre un único canal sin comprender el efecto sobre todos los canales gestionados por esa instancia.
 
 ## API relacionada [#api-relacionada]
 
-<Card title="Canales" href="/docs/red/v1/modelo/canales">
-  Uso de canales desde cliente y gameplay.
-</Card>
-
-<Card title="Persistencia" href="/docs/red/v1/persistencia">
-  Conservación del estado del canal y sus objetos.
-</Card>
-
-<Card title="Canal.cs" href="https://github.com/Nervelink/eco/blob/main/src/Assets/Pandora/Logica/Nucleo/Core/Red/Comun/Canal.cs">
-  Implementación actual.
-</Card>
+* [Canales](/docs/red/v1/modelo/canales)
+* [Persistencia](/docs/red/v1/persistencia)
+* [Canal.cs](https://github.com/Nervelink/eco/blob/main/src/Assets/NerveLink/Red/Comun/Canal.cs)
+* [ServidorJuego.cs](https://github.com/Nervelink/eco/blob/main/src/Assets/NerveLink/Red/Servidor/ServidorJuego.cs)

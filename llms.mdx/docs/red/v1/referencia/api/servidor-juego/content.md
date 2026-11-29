@@ -4,104 +4,91 @@
 
 # ServidorJuego [#servidorjuego]
 
-`ServidorJuego` concentra el runtime de una instancia de servidor de partidas. Administra conexiones, jugadores, canales, paquetes, persistencia y extensiones.
+`ServidorJuego` concentra la lógica de una instancia de servidor de partidas: jugadores, canales, conexiones, objetos, paquetes y persistencia.
 
-## Responsabilidades [#responsabilidades]
-
-```text
-ServidorJuego
-├── Conexiones TCP / UDP
-├── Jugadores
-├── Canales
-├── Paquetes y RFC
-├── Persistencia
-├── Datos de servidor
-├── Archivos
-└── Extensiones
-```
+Namespace: `Nvl.Red`.
 
 ## Estado y ciclo de vida [#estado-y-ciclo-de-vida]
 
-```csharp
-servidor.isRunning;
-servidor.isMultiThreaded;
-servidor.saveFile;
-servidor.serverData;
-```
-
-El servidor prepara la configuración, escucha conexiones y entra en su ciclo de procesamiento hasta la orden de parada.
-
-## Eventos [#eventos]
-
-Los puntos de extensión más importantes incluyen conexión, desconexión, administración y apagado:
+| Miembro           | Tipo             | Significado                                            |
+| ----------------- | ---------------- | ------------------------------------------------------ |
+| `isActive`        | `bool`           | El servidor está activo.                               |
+| `isListening`     | `bool`           | Está escuchando conexiones TCP.                        |
+| `isMultiThreaded` | `const bool`     | Informa de la compilación con o sin `SINGLE_THREADED`. |
+| `tcpPort`         | `int`            | Puerto TCP de escucha.                                 |
+| `udpPort`         | `int`            | Puerto UDP de escucha.                                 |
+| `playerCount`     | `int`            | Número de jugadores conectados.                        |
+| `players`         | `Lista<Entidad>` | Entidades conectadas al servidor.                      |
+| `saveFile`        | `string`         | Nombre del archivo de guardado del servidor.           |
 
 ```csharp
-servidor.onPlayerConnect += OnConnect;
-servidor.onPlayerDisconnect += OnDisconnect;
-servidor.onShutdown += OnShutdown;
+ServidorJuego servidor = Servidor.game;
+if (servidor != null && servidor.isActive)
+{
+    Debug.Log($"Jugadores: {servidor.playerCount}");
+}
 ```
 
-El conjunto exacto de callbacks debe consultarse en `ServidorJuego.cs`, porque forma parte de la API de runtime y puede evolucionar.
+No existe una propiedad pública `isRunning` en la implementación actual; utiliza `isActive`.
 
-## Persistencia [#persistencia]
+## Métodos de ciclo de vida [#métodos-de-ciclo-de-vida]
 
-`saveFile` identifica el almacenamiento utilizado para el estado del servidor. `readFunc` y `writeFunc` permiten sustituir el mecanismo de lectura y escritura.
+| Método                                    | Función                                                           |
+| ----------------------------------------- | ----------------------------------------------------------------- |
+| `Start(int tcpPort = 0, int udpPort = 0)` | Inicializa el runtime del servidor y los transportes solicitados. |
+| `Stop()`                                  | Detiene el servidor.                                              |
+| `Listen(int port)`                        | Cambia el puerto de escucha TCP.                                  |
+| `Update()`                                | Procesa el servidor cuando está compilado sin hilo dedicado.      |
+| `Sleep(bool val)`                         | Pone en reposo o despierta los canales del servidor.              |
+| `Load(string fileName)`                   | Restaura el estado desde un archivo.                              |
+| `Save(bool stopping = false)`             | Guarda el estado del servidor.                                    |
 
-Los canales vacíos pueden utilizar `Sleep()` y `Wake()` para descargar o recuperar su representación persistente.
+La capa Unity que administra la instancia es `Servidor`; el servidor local y el servidor que escucha sockets comparten la misma clase de lógica.
+
+## Delegados y eventos [#delegados-y-eventos]
+
+```csharp
+servidor.onPlayerConnect += AlConectarJugador;
+servidor.onPlayerDisconnect += AlDesconectarJugador;
+servidor.onShutdown += AlApagarServidor;
+```
+
+Los delegates declarados incluyen:
+
+* `OnPlayerAction(Jugador jugador)`
+* `OnShutdown()`
+* `OnCustomPacket(Entidad player, Buffer buffer, BinaryReader reader, byte request, bool reliable)`
+
+`onCustomPacket` se ejecuta desde el procesamiento de paquetes del servidor. Valida jugador, canal y datos antes de modificar el estado de una partida.
+
+## Personalizar almacenamiento [#personalizar-almacenamiento]
+
+`ServidorJuego.readFunc` y `ServidorJuego.writeFunc` son delegates estáticos que permiten sustituir la lectura/escritura del estado del mundo por una implementación propia, por ejemplo una integración con almacenamiento remoto.
+
+No confundas este almacenamiento de servidor con el guardado de partida específico del juego.
 
 ## Multihilo [#multihilo]
 
-`isMultiThreaded` permite saber si el runtime utiliza procesamiento concurrente. Existe una configuración `SINGLE_THREADED` para integraciones que requieren evitar el hilo de red dedicado.
+`isMultiThreaded` refleja la compilación con la directiva `SINGLE_THREADED`. En el modo multihilo el servidor utiliza un hilo de procesamiento; con `SINGLE_THREADED`, el método `Update()` procesa el servidor desde el ciclo Unity.
 
 <Callout title="Unity y servidor" type="warn">
-  No asumas que un callback del servidor puede tocar directamente cualquier API de Unity. El trabajo recibido desde hilos de red debe trasladarse al contexto apropiado antes de manipular objetos de Unity.
+  No asumas que un callback del servidor puede manipular objetos de Unity desde cualquier hilo. Traslada las operaciones que utilicen Unity API al hilo principal.
 </Callout>
 
-## Paquetes personalizados [#paquetes-personalizados]
+## Servidor local [#servidor-local]
 
-Los paquetes no consumidos por el núcleo pueden procesarse mediante `onCustomPacket`:
+En Unity, `Servidor` encapsula una instancia `ServidorJuego` y permite iniciar un servidor dummy sin sockets:
 
 ```csharp
-servidor.onCustomPacket = (jugador, buffer, reader, id, fiable) =>
-{
-    // validar origen
-    // leer Buffer
-    // ejecutar operación
-};
+Servidor.Start();
+ClienteJuego cliente = Eco.Cliente;
+cliente.Connect(Servidor.game);
 ```
 
-La validación del jugador y del canal debe realizarse antes de ejecutar acciones que afecten al estado de la partida.
-
-## Datos de servidor [#datos-de-servidor]
-
-`serverData` representa el estado global que no pertenece a un canal o jugador concreto. Para datos específicos de una partida utiliza `Canal`; para datos del participante utiliza `Jugador`.
-
-## Arquitectura [#arquitectura]
-
-```text
-ClienteJuego
-     │
- TCP/UDP/IConnection
-     ↓
-ServidorJuego
- ├── Sesiones
- ├── Canales
- │    ├── Jugadores
- │    ├── Objetos
- │    └── Estado persistente
- └── Protocolo
-```
+En gameplay habitual utiliza `Eco.Conectar()` después de que el servidor local esté iniciado.
 
 ## Fuente [#fuente]
 
-<Card title="ServidorJuego.cs" href="https://github.com/Nervelink/eco/blob/main/src/Assets/Pandora/Logica/Nucleo/Core/Red/Servidor/ServidorJuego.cs">
-  Implementación actual.
-</Card>
-
-<Card title="Servidor.cs" href="https://github.com/Nervelink/eco/blob/main/src/Assets/Pandora/Logica/Nucleo/Core/Red/Servidor/Servidor.cs">
-  Capa de servidor y gestión del runtime.
-</Card>
-
-<Card title="Servidor en profundidad" href="/docs/red/v1/runtime/servidor-en-profundidad">
-  Arquitectura interna del servidor.
-</Card>
+* [ServidorJuego.cs](https://github.com/Nervelink/eco/blob/main/src/Assets/NerveLink/Red/Servidor/ServidorJuego.cs)
+* [Servidor.cs](https://github.com/Nervelink/eco/blob/main/src/Assets/NerveLink/Red/Servidor/Servidor.cs)
+* [Servidor local](https://doc.nerve-link.com/docs/red/v1/guias/servidor-local)

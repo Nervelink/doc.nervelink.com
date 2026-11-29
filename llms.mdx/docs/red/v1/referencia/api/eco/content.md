@@ -4,7 +4,9 @@
 
 # Eco [#eco]
 
-`Eco` es la fachada principal del sistema de red. Se inicializa como sistema de Pandora y concentra las operaciones que el código de juego necesita para trabajar con la sesión sin acceder directamente a los detalles del runtime.
+`Eco` es la fachada pública del sistema NetCode. Se declara como `[Sistema("Eco", 10)]` e implementa `ISistema`; Cardinal, desde Nvs, administra su ciclo de vida. No es un sistema registrado ni iniciado por Pandora.
+
+Namespace: `Nvl`.
 
 <Callout title="Regla de uso" type="info">
   En gameplay utiliza `Eco`. Accede a `Eco.Cliente`, `Servidor` o `ServidorJuego` cuando necesites diagnóstico, integración o infraestructura avanzada.
@@ -12,113 +14,118 @@
 
 ## Estado [#estado]
 
-| Miembro                  | Resultado                             |
-| ------------------------ | ------------------------------------- |
-| `Eco.EstaConectado`      | `bool`, conexión activa               |
-| `Eco.IntentandoConectar` | `bool`, intento de conexión           |
-| `Eco.EstaEnAlgunCanal`   | `bool`, pertenece a uno o más canales |
-| `Eco.IdJugador`          | `int`, ID del jugador local           |
-| `Eco.NombreJugador`      | `string`, nombre actual               |
-| `Eco.Ping`               | latencia observada                    |
-| `Eco.Jugador`            | `Jugador`, participante local         |
-| `Eco.Canales`            | colección de canales activos          |
+| Miembro                    | Significado                                   |
+| -------------------------- | --------------------------------------------- |
+| `EstaConectado`            | Conexión activa, incluido el cliente local.   |
+| `IntentandoConectar`       | Intento de conexión en curso.                 |
+| `EstaEnAlgunCanal`         | El cliente pertenece a uno o más canales.     |
+| `EstaEnCanal(int idCanal)` | Comprueba la pertenencia a un canal concreto. |
+| `IdJugador`                | ID del participante local.                    |
+| `NombreJugador`            | Nombre local, sincronizado al conectarse.     |
+| `Ping`                     | Latencia observada.                           |
+| `Jugador`                  | Objeto `Jugador` local.                       |
+| `Canales`                  | Canales en los que está el jugador.           |
+| `DatosJugador`             | `Nodo` de datos del jugador local.            |
+| `Cliente`                  | Runtime interno `ClienteJuego`.               |
 
 ## Conexión [#conexión]
 
-Firmas de uso habitual:
+Ejemplos de las llamadas disponibles:
 
 ```csharp
-Eco.Conectar(string direccion, int puerto = 5127);
-Eco.Conectar();
+Eco.Conectar();                       // servidor local activo
+Eco.Conectar("127.0.0.1");            // dirección con puerto predeterminado
+Eco.Conectar("127.0.0.1", 5127);      // dirección y puerto explícitos
+
 Eco.Desconectar();
-Eco.Desconectar(float retraso);
+Eco.Desconectar(3f);                  // desconectar tras tres segundos
 ```
 
-`Eco.Conectar()` se utiliza cuando la sesión local ya tiene disponible el servidor correspondiente.
+La variante textual también acepta dirección con puerto incluido. Para integrar una conexión avanzada, utiliza la sobrecarga con `IPEndPoint` o `Eco.ProtocoloPersonalizado`.
 
 ## Canales [#canales]
 
 ```csharp
-Eco.UnirseACanal(int idCanal, string nombreNivel, bool persistente, int limiteJugadores, string contraseña);
-Eco.SalirDeCanal(int idCanal);
+Eco.UnirseACanal(idCanal);
+Eco.UnirseACanal(idCanal, "Arena", persistente: false, salirDeActual: false);
+Eco.UnirseACanal(idCanal, "Arena", false, 4, "", salirDeActual: false);
+
+Eco.SalirDeCanal(idCanal);
 Eco.SalirDeTodosLosCanales();
-Eco.ObtenerCanal(int idCanal);
-Eco.EstaEnCanal(int idCanal);
+Canal canal = Eco.ObtenerCanal(idCanal);
 ```
 
-Para crear o buscar una partida existen además las operaciones de creación y selección aleatoria de canal.
+Las sobrecargas tienen distintos valores predeterminados:
 
-<Callout title="Multicanal" type="warning">
-  No utilices `idUltimoCanal` como sustituto de `idCanal` en una arquitectura multicanal. Pasa siempre el contexto de canal a las operaciones que lo necesiten.
-</Callout>
+| Variante             | `salirDeActual` predeterminado |
+| -------------------- | ------------------------------ |
+| Sólo ID de canal     | `false`                        |
+| ID y nombre de nivel | `true`                         |
+
+La unión es asíncrona. Utiliza el callback `alUnirse` o el evento `Eco.alUnirseACanal` para saber cuándo termina.
 
 ## Datos [#datos]
 
-Eco dispone de tres ámbitos de datos antes de llegar a los datos de `Objeto`:
+Eco mantiene datos en diferentes ámbitos:
 
 ```text
 Servidor → datos globales
 Canal    → datos del ámbito de partida
 Jugador  → datos del participante
+Objeto   → datos de una entidad
 ```
 
-Ejemplo:
+Ejemplo de datos del jugador:
 
 ```csharp
 Eco.EstablecerDatosJugador("Perfil/Nivel", 25);
 int nivel = Eco.ObtenerDatosJugador<int>("Perfil/Nivel", 1);
+```
 
+Ejemplo de datos del canal:
+
+```csharp
 Eco.EstablecerDatosCanal(10, "Reglas/Modo", "Arena");
 string modo = Eco.ObtenerDatosCanal<string>(10, "Reglas/Modo", "Normal");
 ```
 
-Los datos globales del servidor están sujetos a autorización cuando se modifican.
+Los datos globales del servidor se consultan mediante `ObtenerDatosServidor`; modificarlos requiere las condiciones de administración definidas por Eco.
 
 ## Objetos [#objetos]
 
 ```csharp
 Eco.Instanciar(
     10,
-    "CreateAtPosition",
-    "Player",
+    "CrearGuerrero",
+    "Unidades/Guerrero",
     false,
     posicion,
     rotacion
 );
 ```
 
-Para operaciones persistentes existen además exportación e importación de objetos.
+El prefab debe estar disponible en `Resources` o en `Eco.objetos`. Para operaciones persistentes, consulta también exportación e importación de objetos.
 
-## Retorno y coordinación [#retorno-y-coordinación]
+## Coordinación de red [#coordinación-de-red]
 
 ```csharp
 Eco.EnviarConRetorno(() =>
 {
-    // Procesamiento remoto anterior ha alcanzado su retorno.
+    // Los paquetes anteriores han llegado al servidor y han retornado.
 });
-
-yield return Eco.EsperarRetorno();
 ```
 
-Utiliza estos mecanismos para coordinar operaciones concretas, no para reemplazar la sincronización de estado.
+`EnviarConRetorno` confirma el retorno de los paquetes enviados anteriormente; no demuestra que la lógica de gameplay de un cliente remoto haya terminado. `EsperarRetorno()` permite esperar mediante `yield return`.
 
 ## Diagnóstico [#diagnóstico]
 
-```csharp
-Eco.Ping;
-Eco.PaquetesEnviados;
-Eco.PaquetesRecibidos;
-Eco.BytesEnviados;
-Eco.BytesRecibidos;
-Eco.DimensionPaqueteEntrada;
-Eco.DimensionPaqueteDisponible;
-```
-
-Son especialmente útiles para construir una pantalla de diagnóstico o registrar telemetría de red.
-
-## Archivos y caché [#archivos-y-caché]
-
-Eco también expone operaciones para el servicio de archivos y caché asociada al servidor. Son independientes de la persistencia lógica de objetos.
+| Miembro                                  | Información                                  |
+| ---------------------------------------- | -------------------------------------------- |
+| `PaquetesEnviados` / `PaquetesRecibidos` | Número de paquetes del último segundo.       |
+| `BytesEnviados` / `BytesRecibidos`       | Volumen de datos del último segundo.         |
+| `DimensionColaEntrada`                   | Tamaño de la cola de entrada.                |
+| `DimensionPaqueteEntrada`                | Bytes esperados del paquete entrante.        |
+| `DimensionPaqueteDisponible`             | Bytes actualmente disponibles para procesar. |
 
 ## Eventos [#eventos]
 
@@ -134,20 +141,12 @@ Eco.alCambiarDatosJugador += OnDatosJugador;
 
 Suscríbete y desuscríbete en el ciclo de vida del sistema que consume los eventos.
 
-## Integración avanzada [#integración-avanzada]
+## Transporte personalizado [#transporte-personalizado]
 
-`Eco.Cliente` expone `ClienteJuego` para acceder a estado interno de sesión. Los paquetes personalizados y `IConnection` son mecanismos de infraestructura y deben documentarse junto con transporte y protocolo.
+`Eco.ProtocoloPersonalizado` permite asignar una implementación de `IConnection`. Al establecerla, Eco inicia el handshake de verificación sobre la conexión proporcionada.
 
 ## Fuente [#fuente]
 
-<Card title="Eco.cs" href="https://github.com/Nervelink/eco/blob/main/src/Assets/Pandora/Logica/Nucleo/Core/Red/Sistemas/Eco.cs">
-  Implementación de la fachada principal.
-</Card>
-
-<Card title="ClienteJuego.cs" href="https://github.com/Nervelink/eco/blob/main/src/Assets/Pandora/Logica/Nucleo/Core/Red/Cliente/ClienteJuego.cs">
-  Runtime cliente utilizado internamente por Eco.
-</Card>
-
-<Card title="Inicio rápido" href="/docs/red/v1">
-  Ruta recomendada para la primera integración.
-</Card>
+* [Eco.cs](https://github.com/Nervelink/eco/blob/main/src/Assets/NerveLink/Red/Sistemas/Eco.cs)
+* [ClienteJuego.cs](https://github.com/Nervelink/eco/blob/main/src/Assets/NerveLink/Red/Cliente/ClienteJuego.cs)
+* [Inicio rápido](https://doc.nerve-link.com/docs/red/v1)

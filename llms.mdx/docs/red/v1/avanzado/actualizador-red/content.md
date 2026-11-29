@@ -4,45 +4,27 @@
 
 # ActualizadorRed [#actualizadorred]
 
-`ActualizadorRed` es un scheduler centralizado utilizado por Eco para ejecutar `OnStart`, `OnUpdate`, `OnLateUpdate`, actualizaciones poco frecuentes, callbacks de una sola ejecución y pequeñas coroutines.
+`ActualizadorRed` es un scheduler centralizado que procesa contratos de ciclo de vida y callbacks. Permite que componentes registren tareas sin mantener cada uno sus propios métodos Unity `Update` y `LateUpdate`.
 
-## Por qué existe [#por-qué-existe]
-
-Unity ejecuta `Update` y `LateUpdate` de cada `MonoBehaviour` habilitado. Cuando un proyecto contiene cientos o miles de componentes pequeños, centralizar parte de esos ciclos puede reducir overhead y mejorar el control del scheduler.
-
-```text
-MonoBehaviour A ─┐
-MonoBehaviour B ─┼──► ActualizadorRed ─► OnUpdate()
-MonoBehaviour C ─┘
-```
+Su código está en `src/Assets/NerveLink/Red/Cliente/ActualizadorRed.cs`, namespace `Nvl.Red`.
 
 ## Contratos [#contratos]
 
+Las interfaces declaradas por Eco son:
+
 ```csharp
-public interface IStartable
-{
-    void OnStart();
-}
-
-public interface IUpdateable
-{
-    void OnUpdate();
-}
-
-public interface ILateUpdateable
-{
-    void OnLateUpdate();
-}
-
-public interface IInfrequentUpdateable
-{
-    void InfrequentUpdate();
-}
+public interface IStartable { void AlIniciar(); }
+public interface IUpdateable { void OnUpdate(); }
+public interface ILateUpdateable { void OnLateUpdate(); }
+public interface IInfrequentUpdateable { void InfrequentUpdate(); }
 ```
+
+El método de inicio es `AlIniciar()`, no `OnStart()`. Este matiz es importante para las clases derivadas de `Componente`.
 
 ## Alta y baja [#alta-y-baja]
 
 ```csharp
+ActualizadorRed.AddStart(this);
 ActualizadorRed.AddUpdate(this);
 ActualizadorRed.AddLateUpdate(this);
 ActualizadorRed.AddInfrequentUpdate(this, 0.25f);
@@ -52,48 +34,56 @@ ActualizadorRed.RemoveLateUpdate(this);
 ActualizadorRed.RemoveInfrequentUpdate(this);
 ```
 
-La implementación utiliza conjuntos para las actualizaciones normales y colas auxiliares cuando un objeto se elimina durante el propio recorrido.
+`AddStart` encola una inicialización; el scheduler procesa la cola dentro de sus ciclos `Update` / `LateUpdate` y llama a `AlIniciar()` si el componente sigue activo y habilitado.
+
+Las actualizaciones poco frecuentes utilizan tiempo no escalado y aplican un desfase aleatorio inicial para distribuir la carga.
 
 ## Una sola ejecución [#una-sola-ejecución]
+
+`AddOneShot(Action)` registra un callback para el siguiente ciclo de actualización:
 
 ```csharp
 ActualizadorRed.AddOneShot(() =>
 {
-    Debug.Log("Ejecutado en el siguiente Update");
+    Debug.Log("Ejecutado una sola vez en el siguiente Update.");
 });
 ```
 
-Esto es útil para diferir una operación al siguiente ciclo sin crear un `MonoBehaviour` adicional.
+Se puede cancelar con `RemoveOneShot(Action)`.
 
-## Invoke sin MonoBehaviour [#invoke-sin-monobehaviour]
+## Invocación diferida [#invocación-diferida]
+
+`Invoke(Action, float delay)` ejecuta un callback después del retraso indicado, utilizando `Time.unscaledTime`:
 
 ```csharp
 ActualizadorRed.Invoke(() =>
 {
-    Debug.Log("Han pasado 2 segundos");
+    Debug.Log("Han pasado dos segundos.");
 }, 2f);
 ```
 
-## Coroutines [#coroutines]
+## Coroutines del scheduler [#coroutines-del-scheduler]
 
-El scheduler también puede mantener coroutines basadas en `TareaParalela.EnumFunc` y procesarlas fuera del `MonoBehaviour` que las originó.
+`AddCoroutine(TareaParalela.EnumFunc)` registra una enumeración de tarea. Se procesa durante Play Mode y, dentro del Editor, también puede avanzar mediante `EditorApplication.update`.
 
-## Thread safety [#thread-safety]
+No es la API de coroutines estándar de Unity ni recibe un `IEnumerator` genérico.
 
-La implementación actual permite `THREAD_SAFE_UPDATER`, protegiendo las colecciones internas con lock. Esto es especialmente importante cuando una tarea de red o worker registra callbacks desde otro hilo.
+## Concurrencia [#concurrencia]
 
-<Callout title="No mezclar con Unity API desde cualquier hilo" type="warn">
-  Que el scheduler sea seguro para registrar callbacks no significa que `UnityEngine` sea thread-safe. Los callbacks que toquen objetos de Unity deben ejecutarse en el hilo de Unity.
+El archivo define `THREAD_SAFE_UPDATER` y protege con `lock` las colecciones que utiliza al registrar y retirar callbacks. Esto sincroniza el acceso al scheduler, pero no convierte las APIs de Unity en thread-safe.
+
+<Callout title="Unity API desde el hilo principal" type="warn">
+  El bloqueo protege las estructuras internas del scheduler. No autoriza a tocar objetos, componentes, transforms ni otras APIs de Unity desde un hilo de red o worker.
 </Callout>
 
 ## Relación con Componente [#relación-con-componente]
 
-`Componente.Awake()` registra su inicialización mediante `ActualizadorRed.AddStart(this)`. Por eso la documentación de `Componente` no debe asumir que toda la inicialización de red ocurre directamente en `Start()`.
+`Componente.Awake()` registra su inicialización mediante `ActualizadorRed.AddStart(this)`. Por ello, la inicialización de red gestionada por Eco debe implementarse en `AlIniciar()`, no dando por hecho que ocurre en `Start()`.
 
 <Card title="Componente" href="/docs/red/v1/referencia/api/componente">
-  Clase base que utiliza `ActualizadorRed` durante la inicialización.
+  Clase base que utiliza ActualizadorRed.
 </Card>
 
-<Card title="ActualizadorRed.cs" href="https://github.com/Nervelink/eco/blob/main/src/Assets/Pandora/Logica/Nucleo/Core/Red/Cliente/ActualizadorRed.cs">
-  Implementación actual del scheduler.
+<Card title="ActualizadorRed.cs" href="https://github.com/Nervelink/eco/blob/main/src/Assets/NerveLink/Red/Cliente/ActualizadorRed.cs">
+  Implementación actual.
 </Card>

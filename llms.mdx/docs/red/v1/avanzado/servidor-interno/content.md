@@ -22,39 +22,18 @@ Eco
              └── Protocolos TCP / UDP
 ```
 
-`ServidorJuego` puede funcionar como servidor local o como núcleo independiente dentro de un proceso servidor.
+`ServidorJuego` se crea y administra a través del componente `Servidor`. En Unity, no instancies el servidor interno manualmente para sustituir al ciclo de vida de Eco.
 
 ## Flujo de una conexión [#flujo-de-una-conexión]
 
-<Steps>
-  <Step>
-    ### Aceptar la conexión [#aceptar-la-conexión]
-
-    El protocolo TCP establece la conexión inicial y crea el contexto del cliente.
-  </Step>
-
-  <Step>
-    ### Verificar al jugador [#verificar-al-jugador]
-
-    Se negocian versión, identidad y datos iniciales antes de entrar en la lógica normal de juego.
-  </Step>
-
-  <Step>
-    ### Crear o recuperar la participación [#crear-o-recuperar-la-participación]
-
-    El servidor representa al cliente como `Jugador` y gestiona su pertenencia a `Canal`.
-  </Step>
-
-  <Step>
-    ### Procesar paquetes [#procesar-paquetes]
-
-    Las solicitudes se convierten en operaciones de canal, objetos, datos, RFC, archivos o control del servidor.
-  </Step>
-</Steps>
+1. **Aceptar:** el protocolo TCP establece la conexión inicial.
+2. **Verificar:** Eco negocia versión, identidad y datos iniciales antes de entrar en la lógica normal de juego.
+3. **Registrar:** el servidor representa al cliente mediante una entidad de jugador y gestiona su pertenencia a uno o varios canales.
+4. **Procesar:** las solicitudes se convierten en operaciones de canal, objetos, datos, RMR, archivos o control del servidor.
 
 ## Canales y autoridad [#canales-y-autoridad]
 
-El servidor mantiene los canales como unidades lógicas aisladas. Cada canal tiene sus propios jugadores, objetos y datos.
+El servidor mantiene los canales como unidades lógicas independientes. Cada canal contiene sus propios jugadores, objetos y datos.
 
 ```text
 Servidor
@@ -62,44 +41,54 @@ Servidor
 │   ├── Jugadores
 │   ├── Objetos
 │   └── Datos
-│
 └── Canal 200
     ├── Jugadores
     ├── Objetos
     └── Datos
 ```
 
-La conexión de un jugador puede participar en varios canales, por lo que el servidor no debe modelar un jugador como perteneciente exclusivamente a una única sala.
+La conexión de un jugador puede participar en varios canales. No modeles a cada jugador como perteneciente exclusivamente a una única sala.
 
 ## Persistencia [#persistencia]
 
-El servidor puede guardar estado de canales, objetos persistentes, datos de jugadores y operaciones remotas guardadas. Esto explica por qué Eco no trata la red y la persistencia como dos sistemas completamente separados.
+`ServidorJuego` mantiene el estado del mundo y expone:
 
-<Callout title="Persistencia por capas" type="idea">
-  No todo lo que existe en memoria debe guardarse. La persistencia depende de si el canal, objeto, dato o RFC ha sido marcado para conservarse.
+* `saveFile`: nombre del archivo de guardado actual;
+* `Load(string fileName)`: carga el estado;
+* `Save(bool stopping = false)`: guarda el estado;
+* `readFunc` y `writeFunc`: delegates estáticos para sustituir la lectura y escritura del almacenamiento;
+* `Sleep(bool val)`: recorre los canales para dormirlos o despertarlos.
+
+El ciclo de reposo se controla desde el servidor, no mediante una API pública de gameplay en cada canal. El propio servidor realiza tareas automáticas de guardado y reposo.
+
+<Callout title="Persistencia por capas" type="info">
+  No todo lo que existe en memoria debe guardarse. La persistencia depende de si el canal, objeto, dato o RMR ha sido marcado para conservarse.
 </Callout>
 
-## Modo de baja memoria [#modo-de-baja-memoria]
+## Multihilo [#multihilo]
 
-El material de TNet documenta un modo de bajo consumo de memoria que descarga datos de canales vacíos para reducir el footprint del servidor. En Eco debe considerarse una característica dependiente de la implementación actual del servidor antes de habilitarse en producción.
+`ServidorJuego.isMultiThreaded` es una constante definida por la compilación. Con `SINGLE_THREADED` su valor es falso; en ese modo, `Update()` procesa el servidor cuando no existe hilo dedicado. En la configuración normal, el servidor utiliza su hilo de procesamiento.
 
-La idea es:
+<Callout title="Unity y servidor" type="warn">
+  Los callbacks de red pueden ejecutarse en hilos distintos al principal. No manipules GameObjects, componentes ni otras APIs de Unity desde un callback de worker; traslada el trabajo al hilo apropiado.
+</Callout>
 
-```text
-Último jugador abandona
-        ↓
-Canal sin participantes
-        ↓
-Guardar estado
-        ↓
-Liberar memoria de la representación activa
-        ↓
-Recargar cuando vuelva un jugador
+## Paquetes personalizados [#paquetes-personalizados]
+
+Los paquetes no gestionados por el núcleo pueden procesarse mediante `onCustomPacket`:
+
+```csharp
+servidor.onCustomPacket = (jugador, buffer, reader, id, fiable) =>
+{
+    // Validar origen, leer el Buffer y ejecutar la operación.
+};
 ```
+
+La validación de jugador, canal y contenido debe realizarse antes de modificar el estado de la partida.
 
 ## Servidor local [#servidor-local]
 
-El servidor interno también puede ejecutarse dentro del mismo proceso de Unity. Esto permite conectar un `ClienteJuego` contra el servidor local sin depender de sockets externos.
+El componente `Servidor` puede iniciar un servidor sin sockets mediante `Servidor.Start()`. La fachada `Eco.Conectar()` conecta entonces el cliente con esa instancia local.
 
 <Card title="Servidor local" href="/docs/red/v1/guias/servidor-local">
   Workflow práctico para pruebas locales.
@@ -107,10 +96,6 @@ El servidor interno también puede ejecutarse dentro del mismo proceso de Unity.
 
 ## Código fuente [#código-fuente]
 
-<Card title="ServidorJuego.cs" href="https://github.com/Nervelink/eco/blob/main/src/Assets/Pandora/Logica/Nucleo/Core/Red/Servidor/ServidorJuego.cs">
-  Implementación principal del servidor de juego.
-</Card>
-
-<Card title="Servidor.cs" href="https://github.com/Nervelink/eco/blob/main/src/Assets/Pandora/Logica/Nucleo/Core/Red/Servidor/Servidor.cs">
-  Integración del servidor con el runtime de Unity.
-</Card>
+* [ServidorJuego.cs](https://github.com/Nervelink/eco/blob/main/src/Assets/NerveLink/Red/Servidor/ServidorJuego.cs)
+* [Servidor.cs](https://github.com/Nervelink/eco/blob/main/src/Assets/NerveLink/Red/Servidor/Servidor.cs)
+* [Eco.cs](https://github.com/Nervelink/eco/blob/main/src/Assets/NerveLink/Red/Sistemas/Eco.cs)

@@ -340,7 +340,7 @@
       - [Código en tiempo de ejecución](/docs/red/v1/ejemplos/runtime-code): Integración avanzada de RuntimeCode para extensibilidad y herramientas dinámicas.
     - Funciones avanzadas
       - [Funciones avanzadas](/docs/red/v1/avanzado): Herramientas de Eco que amplían el runtime básico para rendimiento, integraciones y escenarios especializados.
-      - [ActualizadorRed](/docs/red/v1/avanzado/actualizador-red): Actualizador centralizado de ciclos de vida y callbacks para reducir el número de MonoBehaviour con Update.
+      - [ActualizadorRed](/docs/red/v1/avanzado/actualizador-red): Scheduler centralizado para inicialización, actualizaciones, tareas diferidas y coroutines.
       - [Sincronizar Rigidbody](/docs/red/v1/avanzado/sincronizar-rigidbody): Patrón de sincronización física para objetos de Unity con autoridad local y observadores remotos.
       - [TransformSuave](/docs/red/v1/avanzado/transform-suave): Interpolación visual de transformaciones recibidas desde la red.
       - [Runtime Code](/docs/red/v1/avanzado/runtime-code): Compilación y ejecución dinámica de C# dentro del runtime para modding y extensiones.
@@ -364,9 +364,9 @@
         - [Eco](/docs/red/v1/referencia/api/eco): Fachada central de Eco para conexiones, canales, jugadores, objetos, datos, eventos y diagnóstico.
         - [Objeto](/docs/red/v1/referencia/api/objeto): Referencia de la identidad, ownership, estado, RMR, transferencia y ciclo de vida de una entidad de red.
         - [Componente](/docs/red/v1/referencia/api/componente): Base de comportamiento Unity asociada a un Objeto de red.
-        - [Canal](/docs/red/v1/referencia/api/canal): Referencia de un ámbito compartido de red, sus jugadores, objetos, RFC y persistencia.
+        - [Canal](/docs/red/v1/referencia/api/canal): Referencia de un ámbito compartido de red, sus jugadores, objetos y persistencia.
         - [Jugador](/docs/red/v1/referencia/api/jugador): Identidad, nombre, aliases y datos sincronizados de un participante de Eco.
-        - [Objetivo](/docs/red/v1/referencia/api/objetivo): Destinatario lógico de un envío de Eco y regla de persistencia asociada.
+        - [Objetivo](/docs/red/v1/referencia/api/objetivo): Destinatario lógico de una RMR de Eco y regla de persistencia asociada.
         - [Nodo](/docs/red/v1/referencia/api/nodo): Estructura jerárquica de datos utilizada por Eco para estado, configuración y serialización.
         - [Buffer](/docs/red/v1/referencia/api/buffer): Lectura y escritura binaria de bajo nivel utilizada por el protocolo de Eco.
         - [Paquete](/docs/red/v1/referencia/api/paquete): Catálogo de mensajes que forman el protocolo de comunicación de Eco.
@@ -378,7 +378,7 @@
         - [FuncionCacheada](/docs/red/v1/referencia/api/funcion-cacheada): Caché de métodos reflejados utilizada para ejecutar funciones con parámetros de red.
         - [Contador](/docs/red/v1/referencia/api/contador): Valor que evoluciona con el tiempo y puede serializarse como estado de red o persistencia.
         - [CampoOPropiedad](/docs/red/v1/referencia/api/campo-o-propiedad): Abstracción de reflexión para leer y escribir campos y propiedades de C#.
-        - [ClienteJuego](/docs/red/v1/referencia/api/cliente-juego): Runtime interno del cliente de Eco para conexiones, canales, paquetes y estado de sesión.
+        - [ClienteJuego](/docs/red/v1/referencia/api/cliente-juego): API interna del cliente de Eco para conexiones, canales, datos de sesión, paquetes y archivos.
         - [ServidorJuego](/docs/red/v1/referencia/api/servidor-juego): Runtime del servidor de Eco para conexiones, canales, jugadores, persistencia y procesamiento de paquetes.
         - [APIs de bajo nivel](/docs/red/v1/referencia/api/bajo-nivel): Primitivas internas de Eco para paquetes, buffers, callbacks, caché, serialización y transporte personalizado.
       - [TNet upstream](/docs/red/v1/referencia/upstream): Relación de Eco con la implementación original de TNet.

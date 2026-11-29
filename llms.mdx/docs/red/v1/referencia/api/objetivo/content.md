@@ -4,87 +4,72 @@
 
 # Objetivo [#objetivo]
 
-`Objetivo` determina a quién llega una comunicación y si esa comunicación debe conservarse en el servidor para participantes futuros.
+`Objetivo` determina quién recibe una RMR y si la operación se conserva en el servidor para participantes futuros.
+
+Namespace: `Nvl.Red`.
 
 ```csharp
-ero.Send("Abrir", Objetivo.Todos);
-ero.Send("Actualizar", Objetivo.OtrosPersistente);
+ero.Enviar(nameof(Abrir), Objetivo.Todos);
+ero.Enviar(nameof(Actualizar), Objetivo.OtrosPersistente);
 ```
+
+El método receptor debe estar marcado con `[RMR]`.
 
 ## Modos disponibles [#modos-disponibles]
 
-| Objetivo           | Receptor                                         | Persistencia | Uso habitual                           |
-| ------------------ | ------------------------------------------------ | ------------ | -------------------------------------- |
-| `Todos`            | Todos los jugadores actuales, incluido el emisor | No           | Evento visual inmediato                |
-| `TodosPersistente` | Todos los jugadores actuales                     | Sí           | Estado que debe reconstruirse          |
-| `Otros`            | Todos excepto el emisor                          | No           | El local ya aplicó el efecto           |
-| `OtrosPersistente` | Todos excepto el emisor                          | Sí           | Estado global sin duplicar local       |
-| `Host`             | Host del canal                                   | No           | Compatibilidad o lógica delegada       |
-| `Difusion`         | Todos según su mecanismo de difusión             | No           | Mensajes frecuentes                    |
-| `Admin`            | Administradores                                  | No           | Diagnóstico y administración           |
-| `SoloPersistente`  | Nadie inmediatamente                             | Sí           | Registrar estado para futuras entradas |
+| Objetivo           | Receptor                                             | Persistencia | Uso                                                                          |
+| ------------------ | ---------------------------------------------------- | ------------ | ---------------------------------------------------------------------------- |
+| `Todos`            | Todos los jugadores actuales, incluido el emisor.    | No           | Evento inmediato.                                                            |
+| `TodosPersistente` | Todos los actuales.                                  | Sí           | Estado que debe reconstruirse.                                               |
+| `Otros`            | Todos excepto el emisor.                             | No           | El emisor ya aplicó el efecto.                                               |
+| `OtrosPersistente` | Todos excepto el emisor.                             | Sí           | Estado para participantes actuales y futuros.                                |
+| `Host`             | Anfitrión del canal.                                 | No           | Valor heredado; marcado como obsoleto para la mayoría de los casos modernos. |
+| `Difusion`         | Destinatarios de difusión.                           | No           | Difusión con filtro anti-spam interno.                                       |
+| `Admin`            | Administradores.                                     | No           | Mensajes de administración.                                                  |
+| `SoloPersistente`  | No se envía inmediatamente a participantes actuales. | Sí           | Registrar estado para futuras entradas.                                      |
 
 <Callout title="Objetivo no decide autoridad" type="warn">
-  El destinatario determina quién recibe el mensaje. La autoridad sobre un `Objeto` es una cuestión diferente y debe resolverse con ownership y `PuedeEnviar`.
+  El destinatario determina quién recibe el mensaje. La autoridad sobre un `Objeto` es una cuestión diferente y debe resolverse mediante ownership y validaciones del receptor.
 </Callout>
 
 ## Persistencia [#persistencia]
 
-Los objetivos con `Persistente` no significan simplemente “enviar varias veces”. El servidor conserva la operación para que los jugadores que entren posteriormente puedan reconstruir el estado correspondiente.
+Los objetivos persistentes no significan simplemente «enviar varias veces». El servidor conserva la operación para que los jugadores que entren posteriormente puedan reconstruir el estado correspondiente.
 
-Esto resulta útil para:
+Ejemplos de aplicación:
 
-* puertas abiertas;
-* objetos destruidos;
-* activación de eventos;
-* configuración persistente de un canal.
+* registrar una puerta que ya fue abierta;
+* conservar un objeto creado para la sesión;
+* reflejar una configuración de canal;
+* conservar una acción que forma parte de la reconstrucción del canal.
 
-## Ejemplo [#ejemplo]
+## Ejemplos [#ejemplos]
 
-Supón que un jugador activa una palanca y todos los jugadores deben verla activa:
-
-```csharp
-ero.Send("Activar", Objetivo.TodosPersistente);
-```
-
-Si la animación local ya se ejecuta antes del envío y el emisor no necesita recibir la RFC de nuevo:
+Enviar a todos los participantes:
 
 ```csharp
-ero.Send("Activar", Objetivo.OtrosPersistente);
+ero.Enviar(nameof(Activar), Objetivo.TodosPersistente);
 ```
 
-## SoloPersistente [#solopersistente]
+Si el emisor ya ejecutó la acción localmente y no necesita recibir su propia RMR:
 
-`SoloPersistente` permite registrar la operación en el servidor sin enviarla inmediatamente a los jugadores actuales.
-
-Es útil cuando el estado se utilizará como parte de la reconstrucción futura y los jugadores actuales ya conocen el estado por otro mecanismo.
-
-## Objetivo y RFC [#objetivo-y-rfc]
-
-No todas las RFC deberían utilizar el mismo objetivo. La decisión depende de la semántica:
-
-```text
-¿Es una acción remota?
-        ↓
-       RFC
-        ↓
-¿Quién necesita recibirla?
-        ↓
-Objetivo
-        ↓
-¿Debe reconstruirse después?
-        ↓
-Persistente / no persistente
+```csharp
+ero.Enviar(nameof(Activar), Objetivo.OtrosPersistente);
 ```
 
-<Card title="RFC" href="/docs/red/v1/comunicacion/rfc">
-  Cómo definir y enviar acciones remotas.
-</Card>
+Conservar la operación sin enviarla ahora:
 
-<Card title="Paquete" href="/docs/red/v1/referencia/api/paquete">
-  Representación de bajo nivel de una comunicación.
-</Card>
+```csharp
+ero.Enviar(nameof(EstablecerEstadoInicial), Objetivo.SoloPersistente, estado);
+```
 
-<Card title="Objetivo.cs" href="https://github.com/Nervelink/eco/blob/main/src/Assets/Pandora/Logica/Nucleo/Core/Red/Comun/Objetivo.cs">
-  Definición actual de los destinatarios.
-</Card>
+## Objetivo y jugador concreto [#objetivo-y-jugador-concreto]
+
+`Objetivo` representa conjuntos o destinos especiales de difusión. Para enviar a un único jugador, utiliza una sobrecarga de `Objeto.Enviar` que reciba `Jugador` o `playerID`. Para el propietario actual, utiliza `ero.ownerID`; no existe `Objetivo.Propietario`.
+
+## Código fuente [#código-fuente]
+
+* [Objetivo.cs](https://github.com/Nervelink/eco/blob/main/src/Assets/NerveLink/Red/Comun/Objetivo.cs)
+* [Objeto.cs](https://github.com/Nervelink/eco/blob/main/src/Assets/NerveLink/Red/Cliente/Objeto.cs)
+* [RMR](/docs/red/v1/comunicacion/rmr)
+* [Destinatarios](/docs/red/v1/comunicacion/destinatarios)

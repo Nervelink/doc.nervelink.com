@@ -4,110 +4,106 @@
 
 # ClienteJuego [#clientejuego]
 
-`ClienteJuego` es la implementación interna de la sesión cliente. La mayoría del gameplay debe utilizar `Eco`, pero esta clase es fundamental para integrar sistemas avanzados, depurar el runtime y trabajar con transportes personalizados.
+`ClienteJuego` es la implementación interna de la sesión cliente. El gameplay habitual debe utilizar la fachada `Eco`; accede directamente a `Eco.Cliente` cuando necesites instrumentación, transporte o integración avanzada.
+
+Namespace: `Nvl.Red`.
 
 ## Estado de sesión [#estado-de-sesión]
 
-| Miembro             | Significado                      |
-| ------------------- | -------------------------------- |
-| `isConnected`       | Conexión establecida             |
-| `isTryingToConnect` | Intentando conectar              |
-| `isJoiningChannel`  | Existe una entrada pendiente     |
-| `isInChannel`       | Pertenece al contexto consultado |
-| `stage`             | Etapa interna del cliente        |
-| `playerID`          | ID local                         |
-| `playerName`        | Nombre actual                    |
-| `playerData`        | Nodo de datos del jugador        |
+| Miembro                      | Tipo      | Significado                                  |
+| ---------------------------- | --------- | -------------------------------------------- |
+| `isConnected`                | `bool`    | Conexión activa, incluida la conexión local. |
+| `isTryingToConnect`          | `bool`    | Intento de conexión en curso.                |
+| `isJoiningChannel`           | `bool`    | Existe al menos una unión pendiente.         |
+| `isInChannel`                | `bool`    | El cliente está en uno o más canales.        |
+| `IsInChannel(int channelID)` | `bool`    | Comprueba un canal concreto.                 |
+| `IsJoiningChannel(int id)`   | `bool`    | Comprueba una unión pendiente concreta.      |
+| `playerID`                   | `int`     | ID del jugador local.                        |
+| `playerName`                 | `string`  | Nombre del jugador local.                    |
+| `jugador`                    | `Jugador` | Contenedor del jugador local.                |
+| `playerData`                 | `Nodo`    | Nodo de datos del jugador local.             |
 
-Conectado y dentro de un canal son estados diferentes.
+Conectado y dentro de un canal son estados diferentes. La conexión también puede estar activa en modo local, sin sockets.
 
 ## Canales [#canales]
 
-```csharp
-cliente.IsInChannel(idCanal);
-cliente.IsJoiningChannel(idCanal);
-cliente.GetChannel(idCanal);
-cliente.JoinChannel(...);
-cliente.LeaveChannel(idCanal);
-```
+| API                                                                                               | Función                                                                         |
+| ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| `channels`                                                                                        | Lista de canales a los que pertenece el cliente. No la modifiques directamente. |
+| `GetChannel(int channelID, bool createIfMissing = false)`                                         | Obtiene una representación local de un canal.                                   |
+| `GetHost(int channelID)`                                                                          | Obtiene el anfitrión de un canal.                                               |
+| `GetPlayer(int id, bool createIfMissing = false)`                                                 | Obtiene un jugador por ID.                                                      |
+| `GetPlayer(string name)`                                                                          | Obtiene un jugador por nombre.                                                  |
+| `JoinChannel(int channelID, string levelName, bool persistent, int playerLimit, string password)` | Solicita la entrada a un canal.                                                 |
+| `LeaveChannel(int channelID)`                                                                     | Abandona un canal.                                                              |
+| `LeaveAllChannels()`                                                                              | Abandona todos los canales.                                                     |
+| `GetChannelList(AlObtenerCanales callback)`                                                       | Solicita un listado asíncrono de canales.                                       |
 
-La colección `channels` representa los canales activos del cliente. El modelo permite varios canales simultáneos.
+Para operaciones habituales de gameplay utiliza las sobrecargas estáticas de `Eco.UnirseACanal`, `Eco.SalirDeCanal` y `Eco.ObtenerCanal`.
 
-## Transporte [#transporte]
-
-```csharp
-cliente.protocol;
-cliente.custom;
-cliente.canUseUDP;
-cliente.listeningPort;
-cliente.tcpEndPoint;
-cliente.ping;
-```
-
-`custom` permite sustituir la conexión mediante `IConnection` sin cambiar el modelo lógico de canales y objetos.
-
-## Métricas [#métricas]
+## Datos del jugador [#datos-del-jugador]
 
 ```csharp
-cliente.sentPackets;
-cliente.sentBytes;
-cliente.receivedPackets;
-cliente.receivedBytes;
-cliente.serverTime;
-cliente.serverUptime;
+using Nvl;
+using Nvl.Red;
+
+ClienteJuego cliente = Eco.Cliente;
+if (cliente == null || !cliente.isConnected) return;
+
+cliente.SetPlayerData("Perfil/Nivel", 12);
+int nivel = Eco.ObtenerDatosJugador<int>("Perfil/Nivel", 1);
+
+cliente.SyncPlayerData();
 ```
 
-Estas propiedades son útiles para instrumentación y para comprobar si un problema está en gameplay, procesamiento o transporte.
+* `SetPlayerData(string path, object val)` cambia una ruta y la envía al servidor cuando existe conexión.
+* `SyncPlayerData()` envía el árbol completo de datos del jugador.
+* `playerData` expone el nodo local; no es una consulta remota.
 
-## Cola de paquetes [#cola-de-paquetes]
+Para el gameplay normal, prefiere `Eco.EstablecerDatosJugador` y `Eco.ObtenerDatosJugador<T>`.
 
-El cliente recibe datos del transporte y los procesa durante su ciclo de actualización. El procesamiento distribuido evita que una ráfaga de paquetes bloquee indefinidamente el frame.
+## Transporte y métricas [#transporte-y-métricas]
 
-```text
-Socket / IConnection
-        ↓
-Buffer
-        ↓
-Cola de entrada
-        ↓
-ProcesarPaquetes
-        ↓
-Despacho
-```
+| Miembro                             | Significado                                       |
+| ----------------------------------- | ------------------------------------------------- |
+| `tcpEndPoint`                       | Endpoint TCP, si existe conexión TCP.             |
+| `listeningPort`                     | Puerto UDP local asociado a `StartUDP`.           |
+| `canUseUDP`                         | Indica si el cliente puede utilizar UDP.          |
+| `ping`                              | Latencia observada.                               |
+| `serverTime`                        | Tiempo del servidor en milisegundos.              |
+| `serverUptime`                      | Tiempo de actividad del servidor en milisegundos. |
+| `sentPackets` / `sentBytes`         | Métricas de envío del último segundo.             |
+| `receivedPackets` / `receivedBytes` | Métricas de recepción del último segundo.         |
 
-## Paquetes personalizados [#paquetes-personalizados]
+Métodos disponibles:
 
 ```csharp
-cliente.packetHandlers[(byte)miPaquete] = OnPacket;
+cliente.StartUDP(puertoUdp);
+cliente.StopUDP();
+cliente.Connect(endpointExterno, endpointInterno);
+cliente.Disconnect();
 ```
 
-El handler debe respetar el formato binario definido por quien genera el paquete.
+El método de bajo nivel `Connect` recibe un `IPEndPoint`, no una cadena. Para conectar usando una IP o dirección textual, utiliza `Eco.Conectar`.
 
-## Relación con Eco [#relación-con-eco]
+## Archivos del servidor [#archivos-del-servidor]
 
-```text
-Gameplay
-   ↓
-Eco
-   ↓
-ClienteJuego
-   ├── Transporte
-   ├── Canales
-   ├── Jugador
-   ├── Paquetes
-   └── Objetos
-```
+| API                                                   | Función                              |
+| ----------------------------------------------------- | ------------------------------------ |
+| `GetFiles(string path, OnGetFiles callback)`          | Solicita un listado de archivos.     |
+| `LoadFile(string filename, AlCargarArchivo callback)` | Descarga el contenido de un archivo. |
+| `SaveFile(string filename, byte[] data)`              | Guarda bytes en el servidor.         |
+| `DeleteFile(string filename)`                         | Solicita eliminar un archivo.        |
 
-<Callout title="No expongas ClienteJuego innecesariamente" type="warn">
-  Encapsula el acceso directo dentro de sistemas de infraestructura. El gameplay normal debe permanecer sobre la fachada de Eco para evitar acoplamiento al runtime.
-</Callout>
+Las operaciones dependen de la configuración y permisos del servidor. No equivalen a sincronización de estado de gameplay.
+
+## Paquetes y callbacks [#paquetes-y-callbacks]
+
+`ProcessPackets()` procesa paquetes entrantes. `SendPacket` y `BroadcastPacket` son APIs de nivel bajo; evita utilizarlas para acciones de gameplay si una operación de Eco ya resuelve el caso.
+
+El cliente también dispone de `SendCallback(Action)`, utilizado por la fachada `Eco.EnviarConRetorno` para confirmar el retorno de los paquetes enviados anteriormente.
 
 ## Código fuente [#código-fuente]
 
-<Card title="ClienteJuego.cs" href="https://github.com/Nervelink/eco/blob/main/src/Assets/Pandora/Logica/Nucleo/Core/Red/Cliente/ClienteJuego.cs">
-  Implementación actual del runtime cliente.
-</Card>
-
-<Card title="Eco" href="/docs/red/v1/referencia/api/eco">
-  Fachada recomendada para gameplay.
-</Card>
+* [ClienteJuego.cs](https://github.com/Nervelink/eco/blob/main/src/Assets/NerveLink/Red/Cliente/ClienteJuego.cs)
+* [Eco.cs](https://github.com/Nervelink/eco/blob/main/src/Assets/NerveLink/Red/Sistemas/Eco.cs)
