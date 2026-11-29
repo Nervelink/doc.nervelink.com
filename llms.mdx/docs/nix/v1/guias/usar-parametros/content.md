@@ -4,36 +4,54 @@
 
 # Usar parámetros [#usar-parámetros]
 
-Nix interpreta los argumentos según los tipos de la firma del método.
+Nix interpreta los argumentos según los tipos de la firma del método. El comando no necesita analizar manualmente sus propios parámetros.
 
 ## Argumentos tipados [#argumentos-tipados]
 
 ```csharp
 [Nix("ajustar")]
-private static void Ajustar(int cantidad, Vector3 posicion, bool activo)
+private static void Ajustar(int cantidad, Vector3 posicion, string etiqueta)
 {
     // Lógica del comando
 }
 ```
 
-La sintaxis depende del analizador asociado al tipo. Para vectores se utilizan tuplas; para texto con espacios, comillas.
+Ejemplo de entrada: ajustar 5 (10, 4, 2) "Punto de control".
+
+## Listas [#listas]
+
+Los analizadores pueden resolver `List<T>` cuando existe un analizador para el tipo de elemento.
+
+```csharp
+[Nix("sumar")]
+private static void Sumar(List<int> valores)
+{
+    int total = valores.Sum();
+}
+```
+
+Entrada: sumar \[2, 4, 6, 8].
+
+## Booleanos [#booleanos]
+
+El conversor actual reconoce si y no. Algunos tests del repositorio todavía esperan true y false; revisa la discrepancia antes de depender de esos últimos valores.
 
 ## Sobrecargas [#sobrecargas]
 
-Puedes registrar varias firmas bajo un mismo nombre. El parser evalúa la entrada frente a cada firma. Evita firmas que resulten ambiguas para los mismos tokens.
+Puedes registrar varias firmas bajo un mismo nombre. Evita firmas ambiguas para la misma entrada.
 
 ## Parámetros inyectados [#parámetros-inyectados]
 
 ```csharp
 [Nix("estado")]
-private static void Estado([Injectar] Terminal terminal, bool detallado)
+private static void Estado([Injectar] Terminal terminal, string sistema)
 {
-    terminal.Log(detallado ? "Estado detallado" : "Estado");
+    terminal.Log($"Consultando {sistema}");
 }
 ```
 
-El usuario sólo escribe el argumento detallado. Terminal se resuelve desde el inyector.
+El usuario sólo escribe el argumento sistema; Terminal se resuelve desde Inyector.
 
 <Callout title="Registra las fábricas" type="warn">
-  La inyección automática sólo cubre los tipos registrados. La instancia de Terminal se registra en la construcción; para otros tipos, registra una fábrica antes de invocar el comando.
+  La inyección automática sólo cubre los tipos registrados. La instancia de Terminal se registra durante su construcción; para otros tipos, registra una fábrica antes de invocar el comando.
 </Callout>

@@ -4,6 +4,8 @@
 
 # Tipos de token [#tipos-de-token]
 
+La implementación incluye analizadores para las siguientes familias:
+
 | Familia       | Tipos                                                                   |
 | ------------- | ----------------------------------------------------------------------- |
 | Primitivos    | bool, char, string                                                      |
@@ -16,9 +18,26 @@
 
 ## Formatos frecuentes [#formatos-frecuentes]
 
-* Tuplas para vectores, color y otras estructuras compatibles.
-* Hexadecimal para colores.
-* Corchetes para listas.
-* Comillas para cadenas con espacios.
+<Tabs items="['Vectores', 'Colores', 'Colecciones', 'Cadenas']">
+  <Tab value="Vectores">
+     (2, 3) y (2, 3, 4) 
+  </Tab>
 
-No presupongas que cualquier clase o struct es compatible. Hay diferencias conocidas entre implementación y tests para booleanos y comandos delimitados; consulta Análisis y tokenización antes de depender de esos formatos.
+  <Tab value="Colores">
+     azul, #3366CC, #3366CCFF o (0.2, 0.4, 0.8, 1) 
+  </Tab>
+
+  <Tab value="Colecciones">
+     \[1, 2, 3] 
+  </Tab>
+
+  <Tab value="Cadenas">
+     "Nombre con espacios" 
+  </Tab>
+</Tabs>
+
+## Límites conocidos [#límites-conocidos]
+
+No presupongas que cualquier clase o struct es compatible. El parser debe tener un analizador registrado para el tipo esperado.
+
+Hay diferencias conocidas entre implementación y tests para los booleanos y comandos delimitados. Consulta [Análisis y tokenización](/docs/nix/v1/fundamentos/analisis-y-tokenizacion) antes de depender de esos formatos.

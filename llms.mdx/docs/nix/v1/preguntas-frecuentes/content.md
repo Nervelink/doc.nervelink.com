@@ -4,42 +4,40 @@
 
 # Preguntas frecuentes [#preguntas-frecuentes]
 
-## ¿Nix es una terminal del sistema operativo? [#nix-es-una-terminal-del-sistema-operativo]
+<Accordions type="single">
+  <Accordion title="¿Nix es una terminal del sistema operativo?">
+    No. Nix es una terminal integrada en Unity que analiza nombres de comandos registrados y ejecuta métodos C#. No es PowerShell ni CMD y no ejecuta comandos arbitrarios del sistema operativo por defecto.
+  </Accordion>
 
-No. Nix es una terminal integrada en Unity que analiza nombres de comandos registrados y ejecuta métodos C#. No es PowerShell ni CMD.
+  <Accordion title="¿Cómo se registra un comando?">
+    Mediante el atributo [Nix] aplicado a un método. Opcionalmente puedes añadir [NixDescripcion], [NixEtiqueta], [NixObjetivo] y atributos de parámetros como [Injectar] o [Sugerencia].
+  </Accordion>
 
-## ¿Cómo se registra un comando? [#cómo-se-registra-un-comando]
+  <Accordion title="¿Puede registrar métodos privados?">
+    Sí. RegistroComando inspecciona métodos estáticos públicos y privados. Para métodos de instancia, el tipo debe ser un MonoBehaviour concreto.
+  </Accordion>
 
-Mediante el atributo \[Nix] aplicado a un método. También puedes añadir NixDescripcion, NixEtiqueta, NixObjetivo y atributos de parámetros como Injectar o Sugerencia.
+  <Accordion title="¿Qué ocurre si un comando de instancia tiene varias instancias en escena?">
+    Sin [NixObjetivo], el ejecutor llama al método en todas las instancias encontradas del tipo. Con [NixObjetivo], se especifica un objetivo mediante el nombre del GameObject. Los nombres duplicados pueden seleccionar varias instancias.
+  </Accordion>
 
-## ¿Puede registrar métodos privados? [#puede-registrar-métodos-privados]
+  <Accordion title="¿Puedo inyectar dependencias?">
+    Sí. Marca el parámetro con [Injectar] y registra una fábrica para su tipo en Terminal.Inyector. La instancia de Terminal se registra automáticamente. No se resuelven todos los tipos del proyecto por convención.
+  </Accordion>
 
-Sí. El registro inspecciona métodos estáticos públicos y privados. Para métodos de instancia, el tipo debe ser un MonoBehaviour concreto.
+  <Accordion title="¿Puedo añadir tipos de argumento propios?">
+    Sí. Implementa ITokenAnalisis y registra su fábrica en RegistroAnalisis. Para sugerencias contextuales puedes implementar ISugerencia y asociarla con [SugeridorPara].
+  </Accordion>
 
-## ¿Qué ocurre si un comando de instancia tiene varias instancias en escena? [#qué-ocurre-si-un-comando-de-instancia-tiene-varias-instancias-en-escena]
+  <Accordion title="¿La activación de comandos es un mecanismo de seguridad?">
+    No. El estado se aplica por nombre de comando y controla su disponibilidad. Las operaciones sensibles deben validar permisos en su propia lógica.
+  </Accordion>
 
-Sin NixObjetivo, el ejecutor llama al método en todas las instancias encontradas. Con NixObjetivo, se especifica un objetivo mediante el nombre del GameObject. Los nombres duplicados pueden seleccionar varias instancias.
+  <Accordion title="¿Qué relación tiene con Nvs y Nvh?">
+    Nix utiliza infraestructura compartida de Nvs, por ejemplo el logging. Nvs y Nvh son sistemas independientes y no forman parte del módulo propio de Nix.
+  </Accordion>
+</Accordions>
 
-## ¿Puedo inyectar dependencias? [#puedo-inyectar-dependencias]
+## Discrepancias conocidas [#discrepancias-conocidas]
 
-Sí. Marca el parámetro con Injectar y registra una fábrica para su tipo en Terminal.Inyector. La instancia de Terminal se registra automáticamente.
-
-## ¿Puedo añadir tipos de argumento propios? [#puedo-añadir-tipos-de-argumento-propios]
-
-Sí. Implementa ITokenAnalisis y registra el analizador mediante RegistroAnalisis. Para sugerencias contextuales puedes implementar ISugerencia y asociarla con SugeridorPara.
-
-## ¿La activación de comandos es un mecanismo de seguridad? [#la-activación-de-comandos-es-un-mecanismo-de-seguridad]
-
-No. El estado se aplica por nombre de comando y controla su disponibilidad/visibilidad. Las operaciones sensibles deben validar permisos en su propia lógica.
-
-## ¿Nix ejecuta comandos del sistema? [#nix-ejecuta-comandos-del-sistema]
-
-No de forma nativa. Si un comando personalizado realiza una operación externa, esa operación pertenece a su implementación y debe validarse explícitamente.
-
-## ¿Los eventos indican que un comando se ejecutó correctamente? [#los-eventos-indican-que-un-comando-se-ejecutó-correctamente]
-
-No necesariamente. alEnviarComando se notifica antes del análisis y la ejecución.
-
-## ¿Qué relación tiene con Nvs y Nvh? [#qué-relación-tiene-con-nvs-y-nvh]
-
-Nix utiliza infraestructura compartida de Nvs, por ejemplo el logging. Nvs y Nvh son sistemas independientes y no forman parte del módulo propio de Nix.
+La implementación actual del conversor booleano acepta si/no, mientras algunos tests esperan true/false. También hay una discrepancia en los delimitadores de comandos compuestos (\<comando> frente a >comando\< en tests antiguos). Consulta [Análisis y tokenización](/docs/nix/v1/fundamentos/analisis-y-tokenizacion) antes de utilizar esos formatos.

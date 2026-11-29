@@ -8,18 +8,44 @@ La clase Nix es el MonoBehaviour que controla la terminal visual. Terminal es el
 
 ## Runtime [#runtime]
 
-El prefab Resources/Nix/NixTerminal.prefab contiene PanelRenderer y Nix. En Awake, el controlador obtiene el renderer y prepara el ejecutor de enlaces si falta. En Update, comprueba la tecla activadora.
+<Steps>
+  <Step>
+    El prefab Resources/Nix/NixTerminal.prefab incorpora PanelRenderer y el componente Nix.
+  </Step>
+
+  <Step>
+    En Awake, Nix obtiene el renderer y prepara el ejecutor de enlaces si todavía no existe.
+  </Step>
+
+  <Step>
+    Al recargarse el árbol visual, AlActualizarUI comprueba su versión y construye VistaTerminal una sola vez por versión.
+  </Step>
+
+  <Step>
+    La vista localiza game-window e input-field, registra el foco y añade TerminalActivador cuando existe el control esperado.
+  </Step>
+</Steps>
 
 ## Unity Editor [#unity-editor]
 
-EditorTerminalUI abre una ventana desde Nerve Link → Nix. TerminalSingleton.I localiza el asset de configuración mediante AssetDatabase y carga UXML, StyleSheet y TerminalConfig.
+EditorTerminalUI abre una ventana desde Nerve Link → Nix. TerminalSingleton.I localiza el asset mediante AssetDatabase y carga UXML, StyleSheet y TerminalConfig.
 
-## VistaTerminal [#vistaterminal]
+## PanelRenderer y recargas [#panelrenderer-y-recargas]
 
-VistaTerminal crea el motor lógico y registra los componentes visuales: historial, logs, sugerencias, búsqueda, filtros, resaltado, ayuda, copia y controles de ventana.
+Nix registra AlActualizarUI en OnEnable y retira el callback en OnDisable. Cuando cambia la versión del árbol visual, crea una nueva vista.
 
-## Recarga de UI [#recarga-de-ui]
+Al modificar esta ruta, revisa:
 
-El controlador se suscribe al callback de actualización de PanelRenderer. Cuando cambia la versión del árbol visual, reconstruye VistaTerminal. Al modificar esta ruta, revisa suscripciones, foco, búsquedas UXML y referencias visuales.
+* Las suscripciones y su retirada al desactivar el componente.
+* Los nombres de los elementos UXML consultados por código.
+* El foco del TextField.
+* Las referencias a controles que pertenecían al árbol anterior.
+* La reconstrucción de los componentes visuales de VistaTerminal.
 
-El prefab y otros assets pueden conservar identificadores de clase históricos en m\_EditorClassIdentifier. Antes de concluir que una referencia está rota, comprueba el GUID del script y su archivo .meta.
+## Configuración [#configuración]
+
+TerminalConfig define la tecla activadora y referencias a UXML, estilos y recursos visuales. La tecla predeterminada del prefab es F1.
+
+## Assets serializados [#assets-serializados]
+
+El prefab y otros assets conservan identificadores de clase históricos en m\_EditorClassIdentifier. Antes de concluir que una referencia está rota, comprueba el GUID del script y su archivo .meta.

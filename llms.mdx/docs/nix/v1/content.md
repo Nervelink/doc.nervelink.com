@@ -4,77 +4,95 @@
 
 # Nix [#nix]
 
-Nix es la terminal interactiva de Nerve Link para proyectos Unity. Proporciona una consola integrada en el Editor y en tiempo de ejecución, construida sobre UI Toolkit, desde la que se pueden inspeccionar sistemas del proyecto y ejecutar comandos C# registrados mediante atributos.
+Nix es la terminal interactiva de Nerve Link para proyectos Unity. Ofrece una consola integrada en el Editor y en tiempo de ejecución, construida sobre UI Toolkit, para ejecutar comandos C# registrados por el proyecto y consultar su actividad desde una interfaz común.
 
 <Callout title="No es una shell del sistema operativo" type="info">
-  Nix interpreta comandos definidos en el proyecto Unity. No es PowerShell ni ejecuta comandos arbitrarios del sistema operativo. Cada comando registrado invoca un método C# concreto.
+  Nix interpreta métodos C# registrados en Unity. No es PowerShell ni CMD y no ejecuta comandos arbitrarios del sistema operativo por defecto. Cada operación disponible debe estar implementada como un comando o integración explícita.
 </Callout>
 
-## Explora Nix [#explora-nix]
+## Explora la documentación [#explora-la-documentación]
 
 <Cards>
   <Card title="Fundamentos" href="/docs/nix/v1/fundamentos">
-    Arquitectura, motor lógico, registro, parser y modelo de ejecución.
+    Arquitectura, motor lógico, registro, análisis e inyección.
   </Card>
 
   <Card title="Guías" href="/docs/nix/v1/guias">
-    Crear comandos, usar parámetros, objetivos, sugerencias y analizadores.
+    Crear comandos, parámetros, objetivos, analizadores y sugerencias.
   </Card>
 
   <Card title="Referencia" href="/docs/nix/v1/referencia">
-    Atributos, interfaces, eventos y tipos de token.
+    Atributos, interfaces, eventos y APIs principales.
   </Card>
 
   <Card title="Requisitos" href="/docs/nix/v1/requisitos">
-    Entorno, instalación y configuración del Editor/runtime.
+    Entorno, configuración y entradas Editor/runtime.
   </Card>
 </Cards>
 
 ## Primer recorrido [#primer-recorrido]
 
-<div className="fd-steps">
-  <div className="fd-step">
-    ### Comprueba el entorno \[step] [#1-comprueba-el-entorno-step]
+<Steps>
+  <Step>
+    **Abre Nix.**
 
-    Revisa [Requisitos y compatibilidad](/docs/nix/v1/requisitos). El código propio se encuentra en src/Assets/NerveLink/Nix/ dentro del [repositorio](https://github.com/Nervelink/nix).
-  </div>
+     En Unity Editor selecciona Nerve Link → Nix. Para runtime, utiliza el prefab Resources/Nix/NixTerminal.prefab, que contiene PanelRenderer y el componente Nix.
+  </Step>
 
-  <div className="fd-step">
-    ### Abre la terminal \[step] [#2-abre-la-terminal-step]
+  <Step>
+    **Registra un comando.**
 
-    En Unity Editor, selecciona **Nerve Link → Nix**. En runtime, utiliza el prefab Resources/Nix/NixTerminal.prefab, que contiene PanelRenderer y el componente Nix. La tecla predeterminada es F1.
-  </div>
+     Declara un método C# con [Nix]. El registro descubre métodos estáticos y métodos de instancia en componentes MonoBehaviour concretos.
+  </Step>
 
-  <div className="fd-step">
-    ### Registra un comando \[step] [#3-registra-un-comando-step]
+  <Step>
+    **Introduce argumentos.**
 
-    Declara un método C# con el atributo \[Nix]. El registro descubre métodos estáticos y métodos de instancia en componentes MonoBehaviour concretos.
-  </div>
+     El parser interpreta los argumentos según los tipos de la firma. Puedes usar analizadores incluidos, sobrecargas e inyección.
+  </Step>
 
-  <div className="fd-step">
-    ### Ejecuta el comando \[step] [#4-ejecuta-el-comando-step]
+  <Step>
+    **Ejecuta e inspecciona.**
 
-    Escribe el nombre registrado y sus argumentos. Nix analiza los tipos según la firma, muestra sugerencias y resuelve las sobrecargas disponibles.
-  </div>
-</div>
+     Nix añade la entrada al historial, ejecuta el método y presenta los mensajes emitidos por la terminal.
+  </Step>
+</Steps>
 
-## Cómo funciona una entrada [#cómo-funciona-una-entrada]
+## Ejemplo mínimo [#ejemplo-mínimo]
 
-Entrada → Terminal.Enviar → registro → análisis/tokenización → conversión → inyección/objetivos → invocación C# → historial/UI.
+```csharp title="ComandoSaludo.cs"
+using Nvl;
+using UnityEngine;
 
-## Dos piezas distintas [#dos-piezas-distintas]
+public static class ComandosGenerales
+{
+    [Nix("saludar")]
+    [NixDescripcion("Muestra un saludo en la terminal.")]
+    private static void Saludar(string nombre)
+    {
+        Debug.Log($"Hola, {nombre}");
+    }
+}
+```
 
-| Componente | Responsabilidad                                                   |
-| ---------- | ----------------------------------------------------------------- |
-| Nix        | Controlador visual Unity, activación y ciclo de vida de la vista. |
-| Terminal   | Motor lógico que registra, analiza y ejecuta comandos.            |
+Entrada: saludar "Ada Lovelace"
 
-La interfaz no resuelve por sí misma las sobrecargas ni convierte argumentos. Esa lógica vive en Terminal y sus componentes.
+## Cómo se procesa una entrada [#cómo-se-procesa-una-entrada]
 
-## Relación con otros sistemas [#relación-con-otros-sistemas]
+```text
+Texto escrito → Terminal.Enviar → RegistroComando → AnalisisComando
+→ Tokenizador y analizadores → EjecutorComando → Inyector/objetivos
+→ Invocación C# → Historial y actualización de la vista
+```
 
-Nix utiliza infraestructura compartida de Nvs, como Log y CanalLog. Nvs no forma parte del módulo propio de Nix. Nvh es otro sistema del ecosistema y tampoco forma parte de la terminal.
+| Componente    | Responsabilidad                                                                     |
+| ------------- | ----------------------------------------------------------------------------------- |
+| Nix           | Controlador visual Unity: activa la terminal, coordina la vista y gestiona el foco. |
+| Terminal      | Motor lógico: registra, analiza y ejecuta comandos y mantiene el historial.         |
+| VistaTerminal | Compone los controles visuales y conecta la vista con el motor lógico.              |
+
+Nix utiliza infraestructura compartida de Nvs, especialmente Log y CanalLog. Nvs no forma parte del módulo propio de Nix. Nvh es otro sistema independiente.
 
 <Callout title="Fuente de verdad" type="info">
-  Esta sección describe el código de [Nervelink/nix](https://github.com/Nervelink/nix). Si documentación e implementación discrepan, comprueba el código actual y registra la discrepancia. Los tests también deben contrastarse con la implementación.
+  La implementación de [Nervelink/nix](https://github.com/Nervelink/nix) define el comportamiento real. Cuando un ejemplo, test o comentario no coincida con el código, registra la discrepancia y no presentes la conducta como contrato estable hasta resolverla.
 </Callout>

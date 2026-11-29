@@ -14,7 +14,7 @@
   </Card>
 
   <Card title="Usar parámetros" href="/docs/nix/v1/guias/usar-parametros">
-    Define argumentos, sobrecargas e inyección.
+    Argumentos tipados, sobrecargas e inyección.
   </Card>
 
   <Card title="Usar objetivos" href="/docs/nix/v1/guias/usar-objetivos">
@@ -29,3 +29,5 @@
     Proporciona candidatos contextuales.
   </Card>
 </Cards>
+
+El orden recomendado para una primera integración es abrir la terminal, registrar un comando estático, añadir parámetros y después probar comandos de instancia, objetivos y analizadores personalizados.
