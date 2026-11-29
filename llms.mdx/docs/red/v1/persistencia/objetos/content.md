@@ -8,11 +8,11 @@ Los objetos dinámicos pueden configurarse para conservarse en el servidor. La p
 
 ## Crear un objeto persistente [#crear-un-objeto-persistente]
 
-El protocolo distingue tipos de creación donde el objeto puede quedar guardado en el servidor. Entre las variantes descritas por Eco/TNet están los objetos guardados cuyo ownership se reasigna cuando el propietario abandona y los que se destruyen al abandonar el propietario. fileciteturn227file0
+El protocolo distingue tipos de creación donde el objeto puede quedar guardado en el servidor. Entre las variantes descritas por Eco/TNet están los objetos guardados cuyo ownership se reasigna cuando el propietario abandona y los que se destruyen al abandonar el propietario.
 
 ## Estado del objeto [#estado-del-objeto]
 
-El `Objeto` mantiene un `Nodo` con datos sincronizados. Durante la creación puede establecerse el árbol completo; después conviene modificar propiedades individuales mediante `Set`. fileciteturn235file0
+El `Objeto` mantiene un `Nodo` con datos sincronizados. Durante la creación puede establecerse el árbol completo; después conviene modificar propiedades individuales mediante `Objeto.Set`.
 
 ```text
 Creación
@@ -32,7 +32,7 @@ Objeto
 └── Propietario actual → Jugador B
 ```
 
-`Objeto.ownerID` y `owner` representan el propietario actual y permiten cambiarlo para objetos dinámicos cuando el jugador destino pertenece al canal. Los objetos estáticos no pueden cambiar de propietario mediante esta API. fileciteturn234file0
+`Objeto.ownerID` y `owner` representan el propietario resuelto y permiten cambiarlo para objetos dinámicos cuando el jugador destino pertenece al canal. Los objetos estáticos (ID menor de 32768) no pueden cambiar de propietario mediante esta API.
 
 ## Destrucción [#destrucción]
 

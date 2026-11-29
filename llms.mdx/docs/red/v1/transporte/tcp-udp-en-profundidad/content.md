@@ -4,7 +4,7 @@
 
 # TCP y UDP en profundidad [#tcp-y-udp-en-profundidad]
 
-Eco utiliza TCP como transporte principal del cliente y contempla UDP para datos donde la pérdida o reordenación sea aceptable. `ClienteJuego` mantiene explícitamente ambos protocolos y expone si UDP puede utilizarse. fileciteturn216file0
+Eco utiliza TCP como transporte principal del cliente y contempla UDP para datos donde la pérdida o reordenación sea aceptable. `ClienteJuego` mantiene explícitamente ambos protocolos y expone si UDP puede utilizarse.
 
 ## TCP [#tcp]
 
@@ -20,7 +20,7 @@ La conexión TCP constituye el vínculo principal entre cliente y servidor.
 
 ## UDP [#udp]
 
-UDP puede utilizarse para tráfico frecuente donde repetir o perder datos sea preferible a bloquear el flujo fiable. El cliente comprueba `canUseUDP` antes de asumir que está disponible. fileciteturn216file0
+UDP puede utilizarse para tráfico frecuente donde repetir o perder datos sea preferible a bloquear el flujo fiable. El cliente comprueba `canUseUDP` antes de asumir que está disponible.
 
 Ejemplos conceptuales:
 
@@ -34,11 +34,11 @@ La elección depende de la semántica del dato, no de si el dato “parece rápi
 
 ## Activación [#activación]
 
-El protocolo incluye `RequestSetUDP`, `ResponseSetUDP` y `RequestActivateUDP`. UDP no es simplemente otro socket que se usa sin negociación: existe una fase de activación asociada a la sesión. fileciteturn227file0
+El protocolo incluye `RequestSetUDP`, `ResponseSetUDP` y `RequestActivateUDP`. UDP no es simplemente otro socket que se usa sin negociación: existe una fase de activación asociada a la sesión.
 
 ## NoDelay [#nodelay]
 
-`ClienteJuego.noDelay` permite cambiar el comportamiento de Nagle en TCP. Activarlo puede reducir latencia a costa de aumentar tráfico, por lo que debe medirse con el patrón de mensajes real. fileciteturn216file0
+`ClienteJuego.noDelay` permite cambiar el comportamiento de Nagle en TCP. Activarlo puede reducir latencia a costa de aumentar tráfico, por lo que debe medirse con el patrón de mensajes real.
 
 ## Conexión personalizada [#conexión-personalizada]
 

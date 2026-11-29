@@ -12,7 +12,7 @@ Estado persistente
 ├── Datos del canal
 ├── Datos del jugador
 ├── Objetos persistentes
-└── RFC guardadas
+└── RMR persistentes
 ```
 
 ## Objetos persistentes [#objetos-persistentes]
@@ -34,9 +34,9 @@ La persistencia significa que el servidor conservará la información necesaria 
   Un objeto persistente puede desaparecer visualmente de un cliente y reaparecer después. La persistencia describe cómo se reconstruye su existencia; la sincronización describe cómo se mantiene su estado durante la sesión.
 </Callout>
 
-## RFC persistentes [#rfc-persistentes]
+## RMR persistentes [#rmr-persistentes]
 
-Las RFC también pueden formar parte del estado persistente. Esto permite expresar el estado de un objeto como una secuencia de acciones reproducibles.
+Las RMR también pueden formar parte del estado persistente. Esto permite expresar el estado de un objeto como una secuencia de acciones reproducibles.
 
 ```text
 Creación
@@ -52,13 +52,13 @@ Cliente nuevo
 Reproducir estado necesario
 ```
 
-Existe además un patrón especialmente útil equivalente al antiguo `NoneSaved`: conservar la operación sin reenviarla inmediatamente a los clientes actuales.
+El objetivo `Objetivo.SoloPersistente` permite conservar la operación en el servidor sin reenviarla inmediatamente a los clientes actuales.
 
 Esto resulta apropiado para valores que pueden calcularse a partir del tiempo transcurrido, interpolación o estado base.
 
-## Orden de las RFC guardadas [#orden-de-las-rfc-guardadas]
+## Orden de las RMR persistentes [#orden-de-las-rmr-persistentes]
 
-Cuando se actualiza una RFC persistente, el orden de las operaciones guardadas importa. El servidor mantiene el orden adecuado para que la reconstrucción produzca el mismo estado lógico.
+Cuando se actualiza una RMR persistente, el orden de las operaciones guardadas importa. El servidor mantiene el orden de las operaciones persistentes para que la reconstrucción produzca el mismo estado lógico. El campo interno de canal se denomina históricamente `rfcs`, aunque la terminología actual de la API de Eco es RMR.
 
 ## Canales persistentes [#canales-persistentes]
 
@@ -71,7 +71,7 @@ Un canal persistente puede sobrevivir aunque no queden jugadores conectados. Est
 
 ## Reducción de memoria [#reducción-de-memoria]
 
-En servidores con muchos canales, mantener todas las representaciones activas puede ser costoso. El modelo heredado de TNet permite descargar el contenido de canales vacíos después de guardar su estado.
+En servidores con muchos canales, mantener todas las representaciones activas puede ser costoso. Eco puede descargar de memoria canales vacíos después de guardar su estado mediante la operación `ServidorJuego.Sleep(true)`; para reactivarlos se llama a `Sleep(false)`.
 
 ```text
 Canal vacío
@@ -113,13 +113,13 @@ Esto es útil para plantillas complejas, vehículos configurados, grupos de enti
 
 ## Qué no debe guardarse aquí [#qué-no-debe-guardarse-aquí]
 
-No conviertas todo el estado de gameplay en RFC persistentes. Datos transitorios, efectos visuales o estados derivados suelen reconstruirse mejor desde una fuente persistente más pequeña.
+No conviertas todo el estado de gameplay en RMR persistentes. Datos transitorios, efectos visuales o estados derivados suelen reconstruirse mejor desde una fuente persistente más pequeña.
 
 <Callout title="Diseña el estado mínimo" type="idea">
   La mejor persistencia es la que necesita almacenar la menor cantidad de información para reconstruir el mismo resultado.
 </Callout>
 
-<Card title="Persistir una partida" href="/docs/red/v1/guias/persistir-una-partida">
+<Card title="Persistir una partida" href="/docs/red/v1/guias/persistir-partida">
   Workflow práctico de persistencia.
 </Card>
 

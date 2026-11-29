@@ -4,7 +4,7 @@
 
 # Cliente avanzado [#cliente-avanzado]
 
-`ClienteJuego` centraliza el estado de sesión del cliente: conexión, jugador local, canales, datos del servidor y jugador, TCP, UDP y colas. La implementación expone además el estado de unión a canales y soporte para servidor local sin sockets. fileciteturn216file0
+`ClienteJuego` centraliza el estado de sesión del cliente: conexión, jugador local, canales, datos del servidor y jugador, TCP, UDP y colas. La implementación expone además el estado de unión a canales y soporte para servidor local sin sockets.
 
 ## Estados importantes [#estados-importantes]
 
@@ -28,11 +28,19 @@ No confundas `isConnected`, `isJoiningChannel` e `isInChannel`: representan esta
 
 ## Datos del jugador [#datos-del-jugador]
 
-`playerData` y `SetPlayerData` proporcionan almacenamiento asociado al jugador, separado del `Nodo` de un objeto. `SyncPlayerData()` permite forzar la sincronización del árbol completo. fileciteturn216file0
+`playerData` y `SetPlayerData` proporcionan almacenamiento asociado al jugador, separado del `Nodo` de un objeto. `SyncPlayerData()` permite forzar la sincronización del árbol completo.
 
 ## Datos del servidor [#datos-del-servidor]
 
-`serverData` representa configuración global asociada al servidor. No debe utilizarse como sustituto del estado de una partida o del estado individual de un jugador.
+`ClienteJuego.serverData` expone el nodo de configuración/datos asociado al servidor. Su setter sólo aplica cambios cuando el cliente es administrador y envía la modificación al servidor. No lo modifiques directamente desde código de gameplay.
+
+Para leer valores utiliza la fachada pública:
+
+```csharp
+string modo = Eco.ObtenerDatosServidor<string>("Reglas/Modo", "Normal");
+```
+
+Estos datos no sustituyen al estado de un canal, a los datos del jugador ni al sistema de guardado de partida.
 
 ## Ping y métricas [#ping-y-métricas]
 

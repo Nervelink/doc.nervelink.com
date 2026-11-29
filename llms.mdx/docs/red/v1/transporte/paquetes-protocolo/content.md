@@ -31,7 +31,7 @@ Cada capa responde a una pregunta diferente:
 
 El protocolo incluye operaciones para handshake, ping, canales, objetos, archivos, datos de jugador/canal, UDP y funciones reenviadas. Entre ellas están `RequestID`, `ResponseID`, `RequestJoinChannel`, `RequestCreateObject`, `RequestTransferObject`, `RequestDestroyObject`, `ForwardToAll` y `ForwardToOthers`.
 
-La enumeración completa debe consultarse en `Comun/Paquete.cs` de Eco porque es la fuente normativa del protocolo actual. fileciteturn227file0
+La enumeración completa debe consultarse en `Comun/Paquete.cs` de Eco porque es la fuente normativa del protocolo actual.
 
 ## Request y Response [#request-y-response]
 
@@ -47,6 +47,10 @@ Otros mensajes son notificaciones o reenvíos y no tienen que seguir una pareja 
 ## Paquetes reenviados [#paquetes-reenviados]
 
 Las operaciones `ForwardToAll`, `ForwardToOthers` y variantes persistentes permiten que el servidor reenvíe datos a participantes del canal. El protocolo mantiene el contexto del jugador emisor, canal y objeto.
+
+## Terminología actual y nombres heredados [#terminología-actual-y-nombres-heredados]
+
+La API de alto nivel de Eco utiliza **RMR** para las llamadas a métodos remotos. Sin embargo, algunas estructuras internas conservan el identificador histórico `RFC` por compatibilidad y por el origen de TNet (por ejemplo, `Canal.RFC` y `Canal.rfcs`). No renombres ni cambies esos identificadores del protocolo sólo por uniformidad de nomenclatura.
 
 ## No mezclar protocolo y gameplay [#no-mezclar-protocolo-y-gameplay]
 

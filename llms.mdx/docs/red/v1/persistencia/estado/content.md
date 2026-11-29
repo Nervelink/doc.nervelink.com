@@ -13,12 +13,12 @@ Servidor
 ├── serverData
 ├── Canales
 │   ├── datos del canal
-│   └── RFC guardadas
+│   └── RMR guardadas
 └── Objetos persistentes
     └── datos del objeto
 ```
 
-`ServidorJuego` mantiene un archivo de mundo y funciones de lectura/escritura que pueden sustituirse por otro almacenamiento, como un servicio externo. fileciteturn233file0
+`ServidorJuego` mantiene un archivo de mundo y funciones de lectura/escritura que pueden sustituirse por otro almacenamiento, como un servicio externo.
 
 ## Qué guardar [#qué-guardar]
 
@@ -28,8 +28,12 @@ Ejemplos:
 
 * objetos persistentes;
 * datos de canales;
-* RFC guardadas necesarias para reconstrucción;
+* RMR guardadas necesarias para reconstrucción;
 * configuración global del servidor.
+
+## Terminología de RMR y RFC [#terminología-de-rmr-y-rfc]
+
+La API pública de Eco utiliza **RMR** para las llamadas a métodos remotos. Algunas estructuras internas y nombres de campos persistentes conservan la denominación histórica `RFC` por compatibilidad con el protocolo heredado; por ejemplo, `Canal.RFC` y `Canal.rfcs`. No cambies esos identificadores serializados al documentar su propósito actual.
 
 ## Qué no guardar [#qué-no-guardar]
 
@@ -37,7 +41,7 @@ No conviertas el estado transitorio de cada frame en datos persistentes. Una pos
 
 ## Guardado y sueño [#guardado-y-sueño]
 
-El servidor puede reducir el uso de memoria de canales sin jugadores mediante `Sleep()` y recuperarlos con `Wake()`. Este mecanismo complementa el almacenamiento: libera memoria activa sin perder necesariamente el estado persistente. fileciteturn233file0
+El servidor puede reducir el uso de memoria de canales sin jugadores mediante `ServidorJuego.Sleep(true)` y reactivarlos con `ServidorJuego.Sleep(false)`. Este mecanismo complementa el almacenamiento: libera memoria activa sin perder necesariamente el estado persistente.
 
 ## Integración con el guardado del juego [#integración-con-el-guardado-del-juego]
 

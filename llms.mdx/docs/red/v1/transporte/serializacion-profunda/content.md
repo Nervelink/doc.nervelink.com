@@ -16,7 +16,7 @@ La serialización es el puente entre un objeto C# y los bytes que realmente viaj
 C#
  │
  ├── writer.Write(...)
- └── writer.WriteArray(...)
+ └── writer.Write(...)
         ↓
       Buffer
         ↓
@@ -31,7 +31,7 @@ bytes
 Buffer / BinaryReader
  ↓
 r.Read(...)
-r.ReadArray(...)
+r.Read(...)
  ↓
 C#
 ```
@@ -96,7 +96,7 @@ Evita convertir todo a `Nodo` sólo porque sea cómodo. Para tráfico frecuente,
 
 ## Compresión y formatos de persistencia [#compresión-y-formatos-de-persistencia]
 
-La arquitectura heredada de TNet contempla diferentes formatos para datos persistentes, incluidos binario y LZMA. Eco conserva piezas de esa infraestructura, pero la elección de formato debe considerarse parte de persistencia y no de cada RFC individual.
+La arquitectura heredada de TNet contempla diferentes formatos para datos persistentes, incluidos binario y LZMA. Eco conserva piezas de esa infraestructura, pero la elección de formato debe considerarse parte de persistencia y no de cada RMR individual.
 
 La compresión suele ser interesante cuando el coste de almacenamiento o transferencia domina; para mensajes pequeños y frecuentes añade complejidad innecesaria.
 

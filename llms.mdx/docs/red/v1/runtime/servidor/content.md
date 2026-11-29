@@ -101,7 +101,7 @@ El mismo jugador puede pertenecer a más de un canal.
 
 `ServidorJuego` dispone de un archivo de mundo y de funciones reemplazables de lectura/escritura.
 
-`Sleep()` reduce la memoria utilizada por canales sin jugadores y `Wake()` permite restaurarlos. El servidor también puede realizar este tipo de reducción durante procesos de guardado.
+`ServidorJuego.Sleep(bool)` duerme o despierta los canales que administra la instancia. El parámetro `true` duerme los canales y `false` los despierta. El propio servidor también realiza esta reducción durante procesos de guardado; no es necesario ejecutarla de forma rutinaria.
 
 <Callout title="Persistencia no significa mantener todo en RAM" type="idea">
   Un canal persistente puede existir lógicamente aunque no todos sus datos permanezcan activos en memoria todo el tiempo.
@@ -109,7 +109,7 @@ El mismo jugador puede pertenecer a más de un canal.
 
 ## Procesamiento multihilo [#procesamiento-multihilo]
 
-La implementación contempla ejecución multihilo y expone `isMultiThreaded` según la configuración de compilación.
+La clase `ServidorJuego` expone la constante estática `isMultiThreaded`, cuyo valor depende de la configuración de compilación.
 
 <Tabs items="['Multihilo', 'Un solo hilo']">
   <Tab value="Multihilo">
@@ -124,6 +124,16 @@ La implementación contempla ejecución multihilo y expone `isMultiThreaded` seg
 <Callout title="Integración con Unity" type="warn">
   No asumas que todo callback del servidor ocurre en el hilo principal de Unity. El código que acceda a objetos de Unity debe considerar explícitamente su contexto de ejecución.
 </Callout>
+
+Para solicitar el reposo o la reactivación de todos los canales desde una integración avanzada:
+
+```csharp
+ServidorJuego servidor = Servidor.game;
+servidor?.Sleep(true);  // dormir los canales
+servidor?.Sleep(false); // despertar los canales
+```
+
+Consulta `ServidorJuego.isMultiThreaded` como miembro estático, no como propiedad de una instancia.
 
 ## Paquetes personalizados [#paquetes-personalizados]
 

@@ -4,7 +4,7 @@
 
 # Buffer en profundidad [#buffer-en-profundidad]
 
-`Buffer` combina un `MemoryStream`, `BinaryWriter` y `BinaryReader` para representar un bloque binario que puede cambiar entre modo escritura y lectura. Eco lo utiliza como una de las piezas centrales del protocolo. fileciteturn228file0
+`Buffer` combina un `MemoryStream`, `BinaryWriter` y `BinaryReader` para representar un bloque binario que puede cambiar entre modo escritura y lectura. Eco lo utiliza como una de las piezas centrales del protocolo.
 
 ## Ciclo de vida [#ciclo-de-vida]
 
@@ -50,17 +50,17 @@ La secuencia de lectura debe coincidir exactamente con la secuencia de escritura
 
 ## Reciclado [#reciclado]
 
-Eco puede compilar `Buffer` con reciclado habilitado. En ese modo `Recycle()` limpia el buffer y lo devuelve a un pool reutilizable; el código incluye además contadores y mecanismos de diagnóstico para detectar usos incorrectos. fileciteturn228file0
+El código compila el pool cuando se define `RECYCLE_BUFFERS`. En ese modo `Recycle(bool threadSafe = true)` libera el buffer y lo devuelve a un pool reutilizable; si el símbolo no está definido, la operación no conserva el buffer en el pool. El código incluye contadores y mecanismos de diagnóstico para detectar usos incorrectos.
 
 El pool tiene un límite y también existe `ReleaseUnusedMemory()` para liberar la memoria retenida por buffers que ya no se utilizan.
 
 ## Thread safety [#thread-safety]
 
-`Recycle(bool threadSafe = true)` permite proteger el acceso al pool cuando el buffer se libera desde diferentes hilos. No significa que todas las operaciones del buffer sean automáticamente seguras para acceso concurrente.
+`Recycle(bool threadSafe = true)` permite proteger el acceso al pool cuando el buffer se libera desde diferentes hilos. Esta protección no hace que leer o escribir sobre el mismo buffer desde varios hilos sea seguro. No significa que todas las operaciones del buffer sean automáticamente seguras para acceso concurrente.
 
 ## Rendimiento [#rendimiento]
 
-La reutilización evita asignaciones repetidas de `MemoryStream` y estructuras asociadas, pero no debe utilizarse como excusa para mantener buffers enormes vivos indefinidamente. `Clear()` puede conservar o reemplazar el stream dependiendo de su capacidad. fileciteturn228file0
+La reutilización evita asignaciones repetidas de `MemoryStream` y estructuras asociadas, pero no debe utilizarse como excusa para mantener buffers enormes vivos indefinidamente. `Clear()` reinicia el contenido del buffer; el comportamiento de memoria depende del stream y de la configuración de reciclado.
 
 ## Reglas prácticas [#reglas-prácticas]
 

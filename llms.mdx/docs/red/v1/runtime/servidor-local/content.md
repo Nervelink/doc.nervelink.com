@@ -16,11 +16,23 @@ ServidorJuego
 
 ## Uso [#uso]
 
-Este modo resulta útil para pruebas, herramientas, partidas locales y escenarios donde no es necesario abrir puertos de red.
+Eco crea el componente `Servidor` durante su inicialización. Cuando el sistema ya está inicializado por Cardinal, inicia el servidor local y conecta la fachada:
 
 ```csharp
-cliente.Connect(servidor);
+using Nvl.Red;
+
+// Inicia el servidor dummy sin sockets.
+if (!Servidor.isActive && !Servidor.Start())
+{
+    Debug.LogError("No se pudo iniciar el servidor local.");
+    return;
+}
+
+// Conecta el cliente local al servidor iniciado.
+Eco.Conectar();
 ```
+
+La llamada `Eco.Conectar()` detecta el servidor local activo y utiliza la ruta de conexión sin sockets. Para una integración de bajo nivel, `ClienteJuego.Connect(Servidor.game)` acepta la instancia `ServidorJuego`.
 
 ## Ventajas [#ventajas]
 

@@ -1,3 +1,61 @@
+# Fundamentos (/docs/cid/v1/fundamentos)
+
+
+
+Esta página será el punto de partida para explicar la arquitectura y los conceptos principales de `Cid`.
+
+
+# Guías (/docs/cid/v1/guias)
+
+
+
+Esta página reunirá los workflows y procedimientos recomendados para trabajar con `Cid`.
+
+
+# Inicio Rápido (/docs/cid/v1)
+
+
+
+<Callout title="Documentación en preparación" type="info">
+  Esta sección define la estructura base de `Cid`. El contenido específico se añadirá dentro de `Contenido`.
+</Callout>
+
+<Cards>
+  <Card title="Fundamentos" href="/docs/cid/v1/fundamentos">
+    Conceptos y arquitectura de Cid.
+  </Card>
+
+  <Card title="Guías" href="/docs/cid/v1/guias">
+    Workflows prácticos.
+  </Card>
+
+  <Card title="Referencia" href="/docs/cid/v1/referencia">
+    API y detalles técnicos.
+  </Card>
+</Cards>
+
+
+# Preguntas frecuentes (/docs/cid/v1/preguntas-frecuentes)
+
+
+
+Esta página reunirá las dudas habituales sobre instalación, arquitectura, uso y limitaciones de `Cid`.
+
+
+# Referencia (/docs/cid/v1/referencia)
+
+
+
+Esta página será la entrada de la referencia técnica de `Cid`: tipos, API, propiedades y detalles de implementación.
+
+
+# Requisitos (/docs/cid/v1/requisitos)
+
+
+
+Esta página establecerá los requisitos, dependencias, versiones compatibles y limitaciones conocidas de `Cid`.
+
+
 # Fundamentos (/docs/dev/v1/fundamentos)
 
 
@@ -2155,84 +2213,6 @@ El paquete `com.pandora.modulo.camara` declara actualmente:
 El difuminado puede aumentar coste de render y memoria. `Resolucion`, `RegionDifuminada` y `actualizacionMax` existen precisamente para limitar ese coste. fileciteturn419file0
 
 
-# Arquitectura (/docs/misiones/v1/fundamentos/arquitectura)
-
-
-
-`Misiones` está diseñado como una capa de datos apoyada sobre `Pandora.Motor`. El manifiesto declara una futura lógica de misión principal, secundarias y ramificaciones, pero la implementación actual visible en el repositorio se reduce a `DatosMisiones`. fileciteturn451file0
-
-```text
-Pandora.Motor
-      │
-      ▼
-    IDatos
-      │
-      ▼
-DatosMisiones
-      │
-      ▼
-Resources/Datos/DatosMisiones
-```
-
-La separación es útil porque permite que la definición de misiones permanezca fuera de los sistemas de gameplay que posteriormente consuman esos datos.
-
-<Callout title="Límite actual" type="warn">
-  No existe actualmente en el árbol analizado un controlador de estado de misión, evaluador de objetivos, gestor de ramas ni resolvedor de recompensas. La documentación no los trata como API disponible.
-</Callout>
-
-
-# Ciclo de carga (/docs/misiones/v1/fundamentos/ciclo-de-carga)
-
-
-
-El módulo utiliza dos rutas de acceso principales.
-
-<Steps>
-  <Step>
-    En el editor, `DatosMisiones` se inicializa mediante `IDatos.Inicializar<DatosMisiones>()`.
-  </Step>
-
-  <Step>
-    La ruta predeterminada de datos se define como `Assets/Pandora/Datos/Misiones/Resources`.
-  </Step>
-
-  <Step>
-    En ejecución, `DatosMisiones.I` busca `Datos/DatosMisiones` mediante `Resources.Load`.
-  </Step>
-
-  <Step>
-    Cuando se necesita una carga independiente, `DatosMisiones.Cargar()` delega en `IDatos.Cargar<DatosMisiones>()`.
-  </Step>
-</Steps>
-
-La ruta del editor y la ruta usada por `Resources.Load` cumplen funciones diferentes: la primera localiza los datos predeterminados del paquete; la segunda identifica el recurso que Unity puede cargar en ejecución. fileciteturn453file0
-
-
-# Modelo de datos (/docs/misiones/v1/fundamentos/modelo-de-datos)
-
-
-
-La pieza disponible actualmente es `DatosMisiones`, una clase de datos que hereda de `IDatos` de `Pandora.Motor`. Su responsabilidad es localizar la base de datos de misiones y proporcionar acceso a ella. fileciteturn453file0
-
-## Acceso global [#acceso-global]
-
-`DatosMisiones.I` mantiene una instancia cargada desde:
-
-```text
-Resources/Datos/DatosMisiones
-```
-
-La carga utiliza `Resources.Load` y devuelve el recurso `DatosMisiones` existente. fileciteturn453file0
-
-## Carga de una copia [#carga-de-una-copia]
-
-`DatosMisiones.Cargar()` delega en `IDatos.Cargar<DatosMisiones>()`. Esto debe entenderse como un mecanismo diferente al acceso de la propiedad `I`: la aplicación puede trabajar con una copia cargada mediante la infraestructura genérica de datos. fileciteturn453file0
-
-<Callout title="Datos frente a estado" type="info">
-  La base de datos define contenido. El estado de una misión activa —por ejemplo, si un objetivo fue completado— debe pertenecer al sistema de ejecución que consuma esos datos, no a `DatosMisiones`.
-</Callout>
-
-
 # Cargar los datos (/docs/misiones/v1/guias/cargar-datos)
 
 
@@ -2346,6 +2326,84 @@ Assets/Pandora/Datos/Misiones/Resources
 ```
 
 Esto forma parte del tooling de datos; no es una operación que el gameplay deba repetir manualmente. fileciteturn453file0
+
+
+# Arquitectura (/docs/misiones/v1/fundamentos/arquitectura)
+
+
+
+`Misiones` está diseñado como una capa de datos apoyada sobre `Pandora.Motor`. El manifiesto declara una futura lógica de misión principal, secundarias y ramificaciones, pero la implementación actual visible en el repositorio se reduce a `DatosMisiones`. fileciteturn451file0
+
+```text
+Pandora.Motor
+      │
+      ▼
+    IDatos
+      │
+      ▼
+DatosMisiones
+      │
+      ▼
+Resources/Datos/DatosMisiones
+```
+
+La separación es útil porque permite que la definición de misiones permanezca fuera de los sistemas de gameplay que posteriormente consuman esos datos.
+
+<Callout title="Límite actual" type="warn">
+  No existe actualmente en el árbol analizado un controlador de estado de misión, evaluador de objetivos, gestor de ramas ni resolvedor de recompensas. La documentación no los trata como API disponible.
+</Callout>
+
+
+# Ciclo de carga (/docs/misiones/v1/fundamentos/ciclo-de-carga)
+
+
+
+El módulo utiliza dos rutas de acceso principales.
+
+<Steps>
+  <Step>
+    En el editor, `DatosMisiones` se inicializa mediante `IDatos.Inicializar<DatosMisiones>()`.
+  </Step>
+
+  <Step>
+    La ruta predeterminada de datos se define como `Assets/Pandora/Datos/Misiones/Resources`.
+  </Step>
+
+  <Step>
+    En ejecución, `DatosMisiones.I` busca `Datos/DatosMisiones` mediante `Resources.Load`.
+  </Step>
+
+  <Step>
+    Cuando se necesita una carga independiente, `DatosMisiones.Cargar()` delega en `IDatos.Cargar<DatosMisiones>()`.
+  </Step>
+</Steps>
+
+La ruta del editor y la ruta usada por `Resources.Load` cumplen funciones diferentes: la primera localiza los datos predeterminados del paquete; la segunda identifica el recurso que Unity puede cargar en ejecución. fileciteturn453file0
+
+
+# Modelo de datos (/docs/misiones/v1/fundamentos/modelo-de-datos)
+
+
+
+La pieza disponible actualmente es `DatosMisiones`, una clase de datos que hereda de `IDatos` de `Pandora.Motor`. Su responsabilidad es localizar la base de datos de misiones y proporcionar acceso a ella. fileciteturn453file0
+
+## Acceso global [#acceso-global]
+
+`DatosMisiones.I` mantiene una instancia cargada desde:
+
+```text
+Resources/Datos/DatosMisiones
+```
+
+La carga utiliza `Resources.Load` y devuelve el recurso `DatosMisiones` existente. fileciteturn453file0
+
+## Carga de una copia [#carga-de-una-copia]
+
+`DatosMisiones.Cargar()` delega en `IDatos.Cargar<DatosMisiones>()`. Esto debe entenderse como un mecanismo diferente al acceso de la propiedad `I`: la aplicación puede trabajar con una copia cargada mediante la infraestructura genérica de datos. fileciteturn453file0
+
+<Callout title="Datos frente a estado" type="info">
+  La base de datos define contenido. El estado de una misión activa —por ejemplo, si un objetivo fue completado— debe pertenecer al sistema de ejecución que consuma esos datos, no a `DatosMisiones`.
+</Callout>
 
 
 # Análisis y tokenización (/docs/nix/v1/fundamentos/analisis-y-tokenizacion)
@@ -3777,501 +3835,6 @@ Define metadata del sistema.
 ```
 
 
-# Almacenamiento (/docs/nvh/v1/fundamentos/almacenamiento)
-
-
-
-# Almacenamiento [#almacenamiento]
-
-Nvh combina un asset de Unity con un directorio compartido fuera de `Assets`. Las ubicaciones se centralizan en `RutasNervhub`.
-
-## Mapa de almacenamiento [#mapa-de-almacenamiento]
-
-```text
-Nervelink/
-├── Nvh/
-│   ├── ManifiestoProyecto.json
-│   ├── Temporal/
-│   └── Repositorios/
-│       ├── ManifiestoFuentes.json
-│       ├── Cache/
-│       └── Desarrollo/
-└── Pandora/
-    └── Repositorios/
-```
-
-## Qué se guarda en cada ubicación [#qué-se-guarda-en-cada-ubicación]
-
-<Cards>
-  <Card title="Catálogo" href="#catalogo">
-    Asset ScriptableObject dentro de `Assets`.
-  </Card>
-
-  <Card title="Manifiestos" href="#manifiestos">
-    Registros JSON del proyecto y de las fuentes.
-  </Card>
-
-  <Card title="Caché" href="#repositorios">
-    Copias temporales que se pueden reconstruir.
-  </Card>
-
-  <Card title="Desarrollo" href="#repositorios">
-    Copias persistentes que pueden contener cambios locales.
-  </Card>
-</Cards>
-
-## Catálogo [#catálogo]
-
-El catálogo se almacena como ScriptableObject en:
-
-```text
-Assets/NerveLink/Nvh/Datos/CatalogoPaquetes.asset
-```
-
-## Manifiestos [#manifiestos]
-
-| Archivo                   | Contenido                                                                  |
-| ------------------------- | -------------------------------------------------------------------------- |
-| `ManifiestoProyecto.json` | Instalaciones del proyecto: versión, estado, método, rutas y dependencias. |
-| `ManifiestoFuentes.json`  | Fuentes de distribución registradas localmente.                            |
-
-Ambos se serializan como JSON mediante `JsonUtility`.
-
-## Repositorios [#repositorios]
-
-| Directorio              | Finalidad                                           | Tratamiento                             |
-| ----------------------- | --------------------------------------------------- | --------------------------------------- |
-| `Cache/`                | Descargas para instalación y actualización.         | Temporal y recreable.                   |
-| `Desarrollo/`           | Trabajo y publicación de productos.                 | Persistente; conservar cambios locales. |
-| `Temporal/`             | Preparación, reemplazos y respaldos de operaciones. | Revisar antes de eliminar.              |
-| `Pandora/Repositorios/` | Repositorios del gestor independiente de Pandora.   | Separado del almacén de Nvh.            |
-
-<Tabs items="['Caché', 'Desarrollo']">
-  <Tab value="Caché">
-    La caché se utiliza para obtener una fuente durante una instalación o actualización. Sus copias son temporales y pueden descargarse otra vez cuando sea necesario.
-  </Tab>
-
-  <Tab value="Desarrollo">
-    Desarrollo conserva repositorios persistentes para preparar y publicar productos. Puede contener cambios y archivos locales del usuario; no debe borrarse ni reiniciarse automáticamente.
-  </Tab>
-</Tabs>
-
-## Raíz compartida [#raíz-compartida]
-
-La raíz compartida se calcula subiendo dos niveles desde `Application.dataPath` y combinando el resultado con `nervelink/Nervelink`. Las rutas resultantes se exponen mediante `RutasNervhub`.
-
-| Propiedad             | Ubicación relativa                        |
-| --------------------- | ----------------------------------------- |
-| `Raiz`                | `Nvh/`                                    |
-| `Repositorios`        | `Nvh/Repositorios/`                       |
-| `Cache`               | `Nvh/Repositorios/Cache/`                 |
-| `Desarrollo`          | `Nvh/Repositorios/Desarrollo/`            |
-| `ManifiestoProyecto`  | `Nvh/ManifiestoProyecto.json`             |
-| `ManifiestoFuentes`   | `Nvh/Repositorios/ManifiestoFuentes.json` |
-| `RepositoriosPandora` | `Pandora/Repositorios/`                   |
-
-<Callout title="No confundas las dos raíces" type="warn">
-  El catálogo y los archivos del producto viven dentro del proyecto Unity. Los manifiestos, temporales y repositorios se guardan en la raíz compartida fuera de `Assets`.
-</Callout>
-
-## Diferencia de capitalización [#diferencia-de-capitalización]
-
-En el árbol Git, el asset aparece bajo `Assets/NerveLink/Nvh/Datos`, mientras que la constante `RutasNervhub.RUTA_CATALOGO` utiliza `Assets/Nervelink/Nvh/Datos`. Windows normalmente no distingue ambas escrituras, pero un sistema de archivos sensible a mayúsculas sí. Esta diferencia debe corregirse en el código antes de considerar validada esa compatibilidad.
-
-
-# Arquitectura (/docs/nvh/v1/fundamentos/arquitectura)
-
-
-
-# Arquitectura [#arquitectura]
-
-Nvh es una herramienta del Editor de Unity. Separa la interfaz, la coordinación de operaciones, los gestores técnicos y los modelos persistentes. La ventana presenta acciones, pero las reglas del ciclo de vida residen en las clases de operaciones.
-
-## Mapa de componentes [#mapa-de-componentes]
-
-```text
-Unity Editor
-└── Nervhub (EditorWindow / IMGUI)
-    └── NervhubInicializador
-        ├── AlmacenNervhub
-        ├── GestorRepositorios
-        ├── GestorTareas
-        ├── ClienteGit / EjecutorProceso
-        ├── ImportadorUnityPackage
-        ├── ExportadorUnityPackage
-        └── Operaciones
-            ├── Paquetes y dependencias
-            ├── Repositorios
-            ├── Instalación y actualización
-            ├── Activación y desinstalación
-            └── Publicación
-```
-
-## Capas y responsabilidades [#capas-y-responsabilidades]
-
-<Cards>
-  <Card title="Interfaz · Nervhub" href="#interfaz">
-    Presenta el catálogo, la ficha del producto, las tareas y las acciones disponibles.
-  </Card>
-
-  <Card title="Coordinación · Operaciones" href="#operaciones">
-    Valida reglas y coordina los pasos de cada caso de uso.
-  </Card>
-
-  <Card title="Infraestructura · Gestores" href="#infraestructura">
-    Accede a almacenamiento, repositorios, procesos Git e importadores.
-  </Card>
-
-  <Card title="Persistencia · Modelos" href="/docs/nvh/v1/fundamentos/modelo-de-datos">
-    Describe los productos, versiones, fuentes y registros instalados.
-  </Card>
-</Cards>
-
-## Interfaz [#interfaz]
-
-La clase `Nervhub` hereda de `EditorWindow` y utiliza IMGUI. Se abre desde **Nerve Link → Nervhub**. Presenta categorías, productos, metadatos, dependencias, fuente y acciones disponibles.
-
-La interfaz solicita operaciones y presenta resultados. Las reglas de instalación, actualización, dependencias y publicación pertenecen a las clases de operaciones, no a la ventana.
-
-## Inicialización [#inicialización]
-
-`NervhubInicializador` utiliza `InitializeOnLoad` y expone las instancias de almacenamiento, Git, gestores y operaciones mediante propiedades estáticas. `Inicializar` crea primero las dependencias técnicas y después las operaciones que las utilizan.
-
-```text
-Inicialización
-   ↓
-Almacenamiento y modelos
-   ↓
-Cliente Git y gestores
-   ↓
-Operaciones de dominio
-   ↓
-Ventana del Editor
-```
-
-## Operaciones [#operaciones]
-
-Cada operación coordina un caso de uso completo. Por ejemplo, instalar un producto requiere validar la definición y sus dependencias, obtener la fuente, incorporar los archivos y registrar el resultado. La ventana no debería duplicar esas reglas.
-
-## Infraestructura [#infraestructura]
-
-| Componente              | Responsabilidad                        |
-| ----------------------- | -------------------------------------- |
-| `AlmacenNervhub`        | Catálogo y manifiestos.                |
-| `GestorRepositorios`    | Copias locales de Git.                 |
-| `GestorTareas`          | Progreso y cancelación de operaciones. |
-| `ClienteGit`            | Comandos Git.                          |
-| `EjecutorProceso`       | Ejecución de procesos externos.        |
-| Importador / Exportador | Intercambio de UnityPackage.           |
-
-## Cómo se recorre una solicitud [#cómo-se-recorre-una-solicitud]
-
-<Tabs items="['Desde la interfaz', 'Desde el código']">
-  <Tab value="Desde la interfaz">
-    1. El usuario selecciona un producto y una acción en `Nervhub`.
-    2. La ventana invoca la operación correspondiente.
-    3. La operación valida el estado y coordina los gestores.
-    4. El resultado se comunica a la interfaz mediante el sistema de tareas.
-  </Tab>
-
-  <Tab value="Desde el código">
-    Utiliza las propiedades de `NervhubInicializador` para acceder a las operaciones públicas. No reimplementes en una ventana o integración externa la validación que ya realiza la operación.
-  </Tab>
-</Tabs>
-
-## Ecosistema [#ecosistema]
-
-Nvh gestiona productos incorporados a un proyecto Unity. Nvs proporciona bibliotecas compartidas. Pandora es un gestor independiente de sus módulos e integraciones. Nvh puede distribuir Pandora como producto, pero no administra sus paquetes internos ni comparte su almacén de repositorios.
-
-## Código fuente [#código-fuente]
-
-<Cards>
-  <Card title="Ventana" href="https://github.com/Nervelink/nvh/blob/master/src/Assets/NerveLink/Nvh/Editor/UI/Nervhub.cs">
-    Entrada IMGUI del administrador.
-  </Card>
-
-  <Card title="Inicializador" href="https://github.com/Nervelink/nvh/blob/master/src/Assets/NerveLink/Nvh/Editor/NervhubInicializador.cs">
-    Registro y exposición de las dependencias.
-  </Card>
-
-  <Card title="Operaciones" href="https://github.com/Nervelink/nvh/tree/master/src/Assets/NerveLink/Nvh/Editor/Comunes">
-    Coordinación de casos de uso.
-  </Card>
-
-  <Card title="Git" href="https://github.com/Nervelink/nvh/tree/master/src/Assets/NerveLink/Nvh/Editor/Git">
-    Cliente Git y ejecución de procesos.
-  </Card>
-</Cards>
-
-
-# Fundamentos (/docs/nvh/v1/fundamentos)
-
-
-
-# Fundamentos [#fundamentos]
-
-Antes de utilizar las operaciones conviene distinguir qué datos describe Nvh, dónde se guardan y qué componente es responsable de cada tarea.
-
-<Cards>
-  <Card title="Arquitectura" href="/docs/nvh/v1/fundamentos/arquitectura">
-    Cómo se conectan la ventana IMGUI, el inicializador, las operaciones y la infraestructura.
-  </Card>
-
-  <Card title="Modelo de datos" href="/docs/nvh/v1/fundamentos/modelo-de-datos">
-    Qué representa cada tipo y cómo se separan definición e instalación.
-  </Card>
-
-  <Card title="Versiones y dependencias" href="/docs/nvh/v1/fundamentos/versionado-y-dependencias">
-    Cómo se comparan las versiones y cuándo una dependencia se considera satisfecha.
-  </Card>
-
-  <Card title="Almacenamiento" href="/docs/nvh/v1/fundamentos/almacenamiento">
-    Catálogo, manifiestos, Caché, Desarrollo y rutas compartidas.
-  </Card>
-</Cards>
-
-## Orden recomendado [#orden-recomendado]
-
-<div className="fd-steps">
-  <div className="fd-step">
-    ### Entender las responsabilidades \[step] [#1-entender-las-responsabilidades-step]
-
-    Empieza por [Arquitectura](./arquitectura) para saber dónde reside cada operación.
-  </div>
-
-  <div className="fd-step">
-    ### Entender los datos \[step] [#2-entender-los-datos-step]
-
-    Continúa con [Modelo de datos](./modelo-de-datos) y separa el catálogo de las instalaciones reales.
-  </div>
-
-  <div className="fd-step">
-    ### Comprender las reglas \[step] [#3-comprender-las-reglas-step]
-
-    Revisa [Versiones y dependencias](./versionado-y-dependencias) antes de crear productos relacionados.
-  </div>
-
-  <div className="fd-step">
-    ### Localizar los datos \[step] [#4-localizar-los-datos-step]
-
-    Termina con [Almacenamiento](./almacenamiento) para saber qué directorios son temporales y cuáles deben preservarse.
-  </div>
-</div>
-
-
-# Modelo de datos (/docs/nvh/v1/fundamentos/modelo-de-datos)
-
-
-
-# Modelo de datos [#modelo-de-datos]
-
-Nvh distingue tres conceptos que no deben confundirse: la definición disponible en el catálogo, el estado instalado en un proyecto y la copia local del repositorio que contiene el contenido.
-
-## Las tres piezas principales [#las-tres-piezas-principales]
-
-<Cards>
-  <Card title="Definición · Paquete" href="#definicion-del-producto">
-    Metadatos, versión, método, rutas y dependencias que describen un producto distribuible.
-  </Card>
-
-  <Card title="Instalación · Manifiesto" href="#instalacion-en-un-proyecto">
-    Estado y versión incorporados a un proyecto concreto, además de las rutas realmente registradas.
-  </Card>
-
-  <Card title="Fuente · Repositorio" href="/docs/nvh/v1/fundamentos/almacenamiento">
-    Ubicación remota y copia local utilizada para obtener o publicar contenido.
-  </Card>
-</Cards>
-
-## Tipos principales [#tipos-principales]
-
-| Tipo                 | Responsabilidad                                                         |
-| -------------------- | ----------------------------------------------------------------------- |
-| `CatalogoPaquetes`   | ScriptableObject que contiene productos disponibles.                    |
-| `Paquete`            | Identidad, metadatos, versión, categoría, dependencias, método y rutas. |
-| `VersionPaquete`     | Componentes numéricos, fase y revisión.                                 |
-| `DependenciaPaquete` | Identificador de producto y versión mínima requerida.                   |
-| `FuenteRepositorio`  | Nombre local, URL, rama y directorio dentro del repositorio.            |
-| `ManifiestoProyecto` | Registro de productos instalados.                                       |
-| `InstalacionPaquete` | Versión, estado, método, rutas instaladas y dependencias registradas.   |
-| `ManifiestoFuentes`  | Fuentes registradas en JSON.                                            |
-| `RepositorioLocal`   | Representación de una copia local de Git.                               |
-
-## Definición del producto [#definición-del-producto]
-
-`Paquete` contiene la información que utiliza el catálogo para describir y distribuir un producto. Incluye identificador, nombre, descripción, versión, categoría, método de instalación, dependencias, metadatos de autor, rutas lógicas y fuente.
-
-La definición puede cambiar con el tiempo: por ejemplo, puede publicarse una versión nueva o corregirse una ruta.
-
-## Instalación en un proyecto [#instalación-en-un-proyecto]
-
-`InstalacionPaquete` conserva el registro de la instalación concreta: identificador, versión instalada, estado, método, rutas incorporadas y dependencias registradas.
-
-<Callout title="No reconstruyas la instalación desde el catálogo actual" type="warn">
-  El catálogo puede cambiar después de instalar un producto. Para actualizar o desinstalar, Nvh necesita respetar la versión y las rutas que el manifiesto registra para esa instalación.
-</Callout>
-
-## Persistencia [#persistencia]
-
-<Tabs items="['Catálogo', 'Manifiestos', 'Repositorios']">
-  <Tab value="Catálogo">
-    `CatalogoPaquetes` se almacena como asset de Unity, dentro de `Assets`. Describe los productos disponibles.
-  </Tab>
-
-  <Tab value="Manifiestos">
-    `ManifiestoProyecto` y `ManifiestoFuentes` se serializan como JSON mediante `JsonUtility`. Guardan el estado del proyecto y las fuentes registradas.
-  </Tab>
-
-  <Tab value="Repositorios">
-    Las copias Git viven fuera de `Assets`. Se separan por tipo: Caché temporal y Desarrollo persistente.
-  </Tab>
-</Tabs>
-
-## Relaciones [#relaciones]
-
-```text
-CatalogoPaquetes
-   └── Paquete
-       ├── VersionPaquete
-       ├── DependenciaPaquete (0..n)
-       ├── FuenteRepositorio
-       └── rutasLogica (0..n)
-
-ManifiestoProyecto
-   └── InstalacionPaquete (0..n)
-       ├── versión instalada
-       ├── estado
-       ├── método
-       ├── rutasInstaladas
-       └── dependencias registradas
-```
-
-Consulta [Almacenamiento](./almacenamiento) para conocer las ubicaciones y [Versiones y dependencias](./versionado-y-dependencias) para las reglas de validación.
-
-
-# Versiones y dependencias (/docs/nvh/v1/fundamentos/versionado-y-dependencias)
-
-
-
-# Versiones y dependencias [#versiones-y-dependencias]
-
-El versionado de Nvh permite comparar versiones preliminares y estables. Las dependencias declaran una versión mínima y exigen que el producto requerido esté instalado y activo.
-
-## Formato de versión [#formato-de-versión]
-
-Una versión se compone de mayor, menor, micro, fase y revisión. Una versión estable utiliza revisión cero y no muestra sufijo.
-
-| Fase      | Representación |
-| --------- | -------------- |
-| Alfa      | `-α.n`         |
-| Beta      | `-β.n`         |
-| Candidata | `-ω.n`         |
-| Estable   | Sin sufijo     |
-
-Ejemplos:
-
-```text
-1.4.0-α.1
-1.4.0-β.2
-1.4.0-ω.1
-1.4.0
-```
-
-<Callout title="Regla de versión estable" type="info">
-  Las versiones estables utilizan revisión cero. Las fases preliminares requieren una revisión mayor que cero.
-</Callout>
-
-## Cómo se comparan [#cómo-se-comparan]
-
-`VersionPaquete.Comparar` compara los componentes en este orden:
-
-<div className="fd-steps">
-  <div className="fd-step">
-    ### Mayor \[step] [#1-mayor-step]
-
-    Compara el componente de versión mayor. Si difiere, determina el orden.
-  </div>
-
-  <div className="fd-step">
-    ### Menor \[step] [#2-menor-step]
-
-    Si el componente mayor coincide, compara el componente menor.
-  </div>
-
-  <div className="fd-step">
-    ### Micro \[step] [#3-micro-step]
-
-    Si mayor y menor coinciden, compara el componente micro.
-  </div>
-
-  <div className="fd-step">
-    ### Fase \[step] [#4-fase-step]
-
-    Si los componentes numéricos coinciden, compara la fase: Alfa, Beta, Candidata y Estable.
-  </div>
-
-  <div className="fd-step">
-    ### Revisión \[step] [#5-revisión-step]
-
-    Por último, compara el número de revisión de la fase.
-
-    El resultado de la comparación es -1, 0 o 1 según la versión comparada sea inferior, igual o superior.
-  </div>
-</div>
-
-## Dependencias [#dependencias]
-
-Una `DependenciaPaquete` declara el `paqueteID` requerido y su versión mínima.
-
-<Cards>
-  <Card title="Instalado">
-    El producto requerido debe existir en el manifiesto del proyecto.
-  </Card>
-
-  <Card title="Activo">
-    Su estado registrado debe ser `Activo`.
-  </Card>
-
-  <Card title="Versión suficiente">
-    La versión instalada debe ser igual o superior a la mínima declarada.
-  </Card>
-</Cards>
-
-## Validaciones [#validaciones]
-
-Nvh comprueba que las dependencias no estén vacías, duplicadas, autorreferenciadas ni tengan versiones inválidas. Una dependencia sólo se considera satisfecha cuando cumple simultáneamente las tres condiciones anteriores.
-
-```text
-Producto A requiere Producto B
-              │
-              ▼
-     ¿B está instalado?
-              │ sí
-              ▼
-       ¿B está activo?
-              │ sí
-              ▼
-   ¿Versión de B ≥ mínima?
-        │             │
-       sí             no
-        ▼              ▼
- Dependencia        Bloquear
- satisfecha         operación
-```
-
-<Callout title="Las dependencias no se instalan automáticamente" type="warn">
-  Instala y activa primero los productos requeridos. Nvh valida las relaciones, pero no descarga ni instala dependencias de forma recursiva.
-</Callout>
-
-## Dependientes [#dependientes]
-
-La relación también limita las operaciones inversas: Nvh impide desactivar o desinstalar un producto mientras haya otras instalaciones que dependan de él.
-
-## Publicación [#publicación]
-
-Después de un push correcto, la operación de publicación incrementa el componente micro de la versión del catálogo y conserva los demás componentes.
-
-
 # Abrir el administrador (/docs/nvh/v1/guias/abrir-administrador)
 
 
@@ -5408,6 +4971,501 @@ Nervelink/
 ## Nota de capitalización [#nota-de-capitalización]
 
 La ruta del catálogo presenta una discrepancia entre `Assets/NerveLink/Nvh/Datos` en el árbol versionado y `Assets/Nervelink/Nvh/Datos` en `RutasNervhub.RUTA_CATALOGO`. Consulta [Requisitos y limitaciones](/docs/nvh/v1/requisitos) antes de validar el comportamiento en un sistema de archivos sensible a mayúsculas.
+
+
+# Almacenamiento (/docs/nvh/v1/fundamentos/almacenamiento)
+
+
+
+# Almacenamiento [#almacenamiento]
+
+Nvh combina un asset de Unity con un directorio compartido fuera de `Assets`. Las ubicaciones se centralizan en `RutasNervhub`.
+
+## Mapa de almacenamiento [#mapa-de-almacenamiento]
+
+```text
+Nervelink/
+├── Nvh/
+│   ├── ManifiestoProyecto.json
+│   ├── Temporal/
+│   └── Repositorios/
+│       ├── ManifiestoFuentes.json
+│       ├── Cache/
+│       └── Desarrollo/
+└── Pandora/
+    └── Repositorios/
+```
+
+## Qué se guarda en cada ubicación [#qué-se-guarda-en-cada-ubicación]
+
+<Cards>
+  <Card title="Catálogo" href="#catalogo">
+    Asset ScriptableObject dentro de `Assets`.
+  </Card>
+
+  <Card title="Manifiestos" href="#manifiestos">
+    Registros JSON del proyecto y de las fuentes.
+  </Card>
+
+  <Card title="Caché" href="#repositorios">
+    Copias temporales que se pueden reconstruir.
+  </Card>
+
+  <Card title="Desarrollo" href="#repositorios">
+    Copias persistentes que pueden contener cambios locales.
+  </Card>
+</Cards>
+
+## Catálogo [#catálogo]
+
+El catálogo se almacena como ScriptableObject en:
+
+```text
+Assets/NerveLink/Nvh/Datos/CatalogoPaquetes.asset
+```
+
+## Manifiestos [#manifiestos]
+
+| Archivo                   | Contenido                                                                  |
+| ------------------------- | -------------------------------------------------------------------------- |
+| `ManifiestoProyecto.json` | Instalaciones del proyecto: versión, estado, método, rutas y dependencias. |
+| `ManifiestoFuentes.json`  | Fuentes de distribución registradas localmente.                            |
+
+Ambos se serializan como JSON mediante `JsonUtility`.
+
+## Repositorios [#repositorios]
+
+| Directorio              | Finalidad                                           | Tratamiento                             |
+| ----------------------- | --------------------------------------------------- | --------------------------------------- |
+| `Cache/`                | Descargas para instalación y actualización.         | Temporal y recreable.                   |
+| `Desarrollo/`           | Trabajo y publicación de productos.                 | Persistente; conservar cambios locales. |
+| `Temporal/`             | Preparación, reemplazos y respaldos de operaciones. | Revisar antes de eliminar.              |
+| `Pandora/Repositorios/` | Repositorios del gestor independiente de Pandora.   | Separado del almacén de Nvh.            |
+
+<Tabs items="['Caché', 'Desarrollo']">
+  <Tab value="Caché">
+    La caché se utiliza para obtener una fuente durante una instalación o actualización. Sus copias son temporales y pueden descargarse otra vez cuando sea necesario.
+  </Tab>
+
+  <Tab value="Desarrollo">
+    Desarrollo conserva repositorios persistentes para preparar y publicar productos. Puede contener cambios y archivos locales del usuario; no debe borrarse ni reiniciarse automáticamente.
+  </Tab>
+</Tabs>
+
+## Raíz compartida [#raíz-compartida]
+
+La raíz compartida se calcula subiendo dos niveles desde `Application.dataPath` y combinando el resultado con `nervelink/Nervelink`. Las rutas resultantes se exponen mediante `RutasNervhub`.
+
+| Propiedad             | Ubicación relativa                        |
+| --------------------- | ----------------------------------------- |
+| `Raiz`                | `Nvh/`                                    |
+| `Repositorios`        | `Nvh/Repositorios/`                       |
+| `Cache`               | `Nvh/Repositorios/Cache/`                 |
+| `Desarrollo`          | `Nvh/Repositorios/Desarrollo/`            |
+| `ManifiestoProyecto`  | `Nvh/ManifiestoProyecto.json`             |
+| `ManifiestoFuentes`   | `Nvh/Repositorios/ManifiestoFuentes.json` |
+| `RepositoriosPandora` | `Pandora/Repositorios/`                   |
+
+<Callout title="No confundas las dos raíces" type="warn">
+  El catálogo y los archivos del producto viven dentro del proyecto Unity. Los manifiestos, temporales y repositorios se guardan en la raíz compartida fuera de `Assets`.
+</Callout>
+
+## Diferencia de capitalización [#diferencia-de-capitalización]
+
+En el árbol Git, el asset aparece bajo `Assets/NerveLink/Nvh/Datos`, mientras que la constante `RutasNervhub.RUTA_CATALOGO` utiliza `Assets/Nervelink/Nvh/Datos`. Windows normalmente no distingue ambas escrituras, pero un sistema de archivos sensible a mayúsculas sí. Esta diferencia debe corregirse en el código antes de considerar validada esa compatibilidad.
+
+
+# Arquitectura (/docs/nvh/v1/fundamentos/arquitectura)
+
+
+
+# Arquitectura [#arquitectura]
+
+Nvh es una herramienta del Editor de Unity. Separa la interfaz, la coordinación de operaciones, los gestores técnicos y los modelos persistentes. La ventana presenta acciones, pero las reglas del ciclo de vida residen en las clases de operaciones.
+
+## Mapa de componentes [#mapa-de-componentes]
+
+```text
+Unity Editor
+└── Nervhub (EditorWindow / IMGUI)
+    └── NervhubInicializador
+        ├── AlmacenNervhub
+        ├── GestorRepositorios
+        ├── GestorTareas
+        ├── ClienteGit / EjecutorProceso
+        ├── ImportadorUnityPackage
+        ├── ExportadorUnityPackage
+        └── Operaciones
+            ├── Paquetes y dependencias
+            ├── Repositorios
+            ├── Instalación y actualización
+            ├── Activación y desinstalación
+            └── Publicación
+```
+
+## Capas y responsabilidades [#capas-y-responsabilidades]
+
+<Cards>
+  <Card title="Interfaz · Nervhub" href="#interfaz">
+    Presenta el catálogo, la ficha del producto, las tareas y las acciones disponibles.
+  </Card>
+
+  <Card title="Coordinación · Operaciones" href="#operaciones">
+    Valida reglas y coordina los pasos de cada caso de uso.
+  </Card>
+
+  <Card title="Infraestructura · Gestores" href="#infraestructura">
+    Accede a almacenamiento, repositorios, procesos Git e importadores.
+  </Card>
+
+  <Card title="Persistencia · Modelos" href="/docs/nvh/v1/fundamentos/modelo-de-datos">
+    Describe los productos, versiones, fuentes y registros instalados.
+  </Card>
+</Cards>
+
+## Interfaz [#interfaz]
+
+La clase `Nervhub` hereda de `EditorWindow` y utiliza IMGUI. Se abre desde **Nerve Link → Nervhub**. Presenta categorías, productos, metadatos, dependencias, fuente y acciones disponibles.
+
+La interfaz solicita operaciones y presenta resultados. Las reglas de instalación, actualización, dependencias y publicación pertenecen a las clases de operaciones, no a la ventana.
+
+## Inicialización [#inicialización]
+
+`NervhubInicializador` utiliza `InitializeOnLoad` y expone las instancias de almacenamiento, Git, gestores y operaciones mediante propiedades estáticas. `Inicializar` crea primero las dependencias técnicas y después las operaciones que las utilizan.
+
+```text
+Inicialización
+   ↓
+Almacenamiento y modelos
+   ↓
+Cliente Git y gestores
+   ↓
+Operaciones de dominio
+   ↓
+Ventana del Editor
+```
+
+## Operaciones [#operaciones]
+
+Cada operación coordina un caso de uso completo. Por ejemplo, instalar un producto requiere validar la definición y sus dependencias, obtener la fuente, incorporar los archivos y registrar el resultado. La ventana no debería duplicar esas reglas.
+
+## Infraestructura [#infraestructura]
+
+| Componente              | Responsabilidad                        |
+| ----------------------- | -------------------------------------- |
+| `AlmacenNervhub`        | Catálogo y manifiestos.                |
+| `GestorRepositorios`    | Copias locales de Git.                 |
+| `GestorTareas`          | Progreso y cancelación de operaciones. |
+| `ClienteGit`            | Comandos Git.                          |
+| `EjecutorProceso`       | Ejecución de procesos externos.        |
+| Importador / Exportador | Intercambio de UnityPackage.           |
+
+## Cómo se recorre una solicitud [#cómo-se-recorre-una-solicitud]
+
+<Tabs items="['Desde la interfaz', 'Desde el código']">
+  <Tab value="Desde la interfaz">
+    1. El usuario selecciona un producto y una acción en `Nervhub`.
+    2. La ventana invoca la operación correspondiente.
+    3. La operación valida el estado y coordina los gestores.
+    4. El resultado se comunica a la interfaz mediante el sistema de tareas.
+  </Tab>
+
+  <Tab value="Desde el código">
+    Utiliza las propiedades de `NervhubInicializador` para acceder a las operaciones públicas. No reimplementes en una ventana o integración externa la validación que ya realiza la operación.
+  </Tab>
+</Tabs>
+
+## Ecosistema [#ecosistema]
+
+Nvh gestiona productos incorporados a un proyecto Unity. Nvs proporciona bibliotecas compartidas. Pandora es un gestor independiente de sus módulos e integraciones. Nvh puede distribuir Pandora como producto, pero no administra sus paquetes internos ni comparte su almacén de repositorios.
+
+## Código fuente [#código-fuente]
+
+<Cards>
+  <Card title="Ventana" href="https://github.com/Nervelink/nvh/blob/master/src/Assets/NerveLink/Nvh/Editor/UI/Nervhub.cs">
+    Entrada IMGUI del administrador.
+  </Card>
+
+  <Card title="Inicializador" href="https://github.com/Nervelink/nvh/blob/master/src/Assets/NerveLink/Nvh/Editor/NervhubInicializador.cs">
+    Registro y exposición de las dependencias.
+  </Card>
+
+  <Card title="Operaciones" href="https://github.com/Nervelink/nvh/tree/master/src/Assets/NerveLink/Nvh/Editor/Comunes">
+    Coordinación de casos de uso.
+  </Card>
+
+  <Card title="Git" href="https://github.com/Nervelink/nvh/tree/master/src/Assets/NerveLink/Nvh/Editor/Git">
+    Cliente Git y ejecución de procesos.
+  </Card>
+</Cards>
+
+
+# Fundamentos (/docs/nvh/v1/fundamentos)
+
+
+
+# Fundamentos [#fundamentos]
+
+Antes de utilizar las operaciones conviene distinguir qué datos describe Nvh, dónde se guardan y qué componente es responsable de cada tarea.
+
+<Cards>
+  <Card title="Arquitectura" href="/docs/nvh/v1/fundamentos/arquitectura">
+    Cómo se conectan la ventana IMGUI, el inicializador, las operaciones y la infraestructura.
+  </Card>
+
+  <Card title="Modelo de datos" href="/docs/nvh/v1/fundamentos/modelo-de-datos">
+    Qué representa cada tipo y cómo se separan definición e instalación.
+  </Card>
+
+  <Card title="Versiones y dependencias" href="/docs/nvh/v1/fundamentos/versionado-y-dependencias">
+    Cómo se comparan las versiones y cuándo una dependencia se considera satisfecha.
+  </Card>
+
+  <Card title="Almacenamiento" href="/docs/nvh/v1/fundamentos/almacenamiento">
+    Catálogo, manifiestos, Caché, Desarrollo y rutas compartidas.
+  </Card>
+</Cards>
+
+## Orden recomendado [#orden-recomendado]
+
+<div className="fd-steps">
+  <div className="fd-step">
+    ### Entender las responsabilidades \[step] [#1-entender-las-responsabilidades-step]
+
+    Empieza por [Arquitectura](./arquitectura) para saber dónde reside cada operación.
+  </div>
+
+  <div className="fd-step">
+    ### Entender los datos \[step] [#2-entender-los-datos-step]
+
+    Continúa con [Modelo de datos](./modelo-de-datos) y separa el catálogo de las instalaciones reales.
+  </div>
+
+  <div className="fd-step">
+    ### Comprender las reglas \[step] [#3-comprender-las-reglas-step]
+
+    Revisa [Versiones y dependencias](./versionado-y-dependencias) antes de crear productos relacionados.
+  </div>
+
+  <div className="fd-step">
+    ### Localizar los datos \[step] [#4-localizar-los-datos-step]
+
+    Termina con [Almacenamiento](./almacenamiento) para saber qué directorios son temporales y cuáles deben preservarse.
+  </div>
+</div>
+
+
+# Modelo de datos (/docs/nvh/v1/fundamentos/modelo-de-datos)
+
+
+
+# Modelo de datos [#modelo-de-datos]
+
+Nvh distingue tres conceptos que no deben confundirse: la definición disponible en el catálogo, el estado instalado en un proyecto y la copia local del repositorio que contiene el contenido.
+
+## Las tres piezas principales [#las-tres-piezas-principales]
+
+<Cards>
+  <Card title="Definición · Paquete" href="#definicion-del-producto">
+    Metadatos, versión, método, rutas y dependencias que describen un producto distribuible.
+  </Card>
+
+  <Card title="Instalación · Manifiesto" href="#instalacion-en-un-proyecto">
+    Estado y versión incorporados a un proyecto concreto, además de las rutas realmente registradas.
+  </Card>
+
+  <Card title="Fuente · Repositorio" href="/docs/nvh/v1/fundamentos/almacenamiento">
+    Ubicación remota y copia local utilizada para obtener o publicar contenido.
+  </Card>
+</Cards>
+
+## Tipos principales [#tipos-principales]
+
+| Tipo                 | Responsabilidad                                                         |
+| -------------------- | ----------------------------------------------------------------------- |
+| `CatalogoPaquetes`   | ScriptableObject que contiene productos disponibles.                    |
+| `Paquete`            | Identidad, metadatos, versión, categoría, dependencias, método y rutas. |
+| `VersionPaquete`     | Componentes numéricos, fase y revisión.                                 |
+| `DependenciaPaquete` | Identificador de producto y versión mínima requerida.                   |
+| `FuenteRepositorio`  | Nombre local, URL, rama y directorio dentro del repositorio.            |
+| `ManifiestoProyecto` | Registro de productos instalados.                                       |
+| `InstalacionPaquete` | Versión, estado, método, rutas instaladas y dependencias registradas.   |
+| `ManifiestoFuentes`  | Fuentes registradas en JSON.                                            |
+| `RepositorioLocal`   | Representación de una copia local de Git.                               |
+
+## Definición del producto [#definición-del-producto]
+
+`Paquete` contiene la información que utiliza el catálogo para describir y distribuir un producto. Incluye identificador, nombre, descripción, versión, categoría, método de instalación, dependencias, metadatos de autor, rutas lógicas y fuente.
+
+La definición puede cambiar con el tiempo: por ejemplo, puede publicarse una versión nueva o corregirse una ruta.
+
+## Instalación en un proyecto [#instalación-en-un-proyecto]
+
+`InstalacionPaquete` conserva el registro de la instalación concreta: identificador, versión instalada, estado, método, rutas incorporadas y dependencias registradas.
+
+<Callout title="No reconstruyas la instalación desde el catálogo actual" type="warn">
+  El catálogo puede cambiar después de instalar un producto. Para actualizar o desinstalar, Nvh necesita respetar la versión y las rutas que el manifiesto registra para esa instalación.
+</Callout>
+
+## Persistencia [#persistencia]
+
+<Tabs items="['Catálogo', 'Manifiestos', 'Repositorios']">
+  <Tab value="Catálogo">
+    `CatalogoPaquetes` se almacena como asset de Unity, dentro de `Assets`. Describe los productos disponibles.
+  </Tab>
+
+  <Tab value="Manifiestos">
+    `ManifiestoProyecto` y `ManifiestoFuentes` se serializan como JSON mediante `JsonUtility`. Guardan el estado del proyecto y las fuentes registradas.
+  </Tab>
+
+  <Tab value="Repositorios">
+    Las copias Git viven fuera de `Assets`. Se separan por tipo: Caché temporal y Desarrollo persistente.
+  </Tab>
+</Tabs>
+
+## Relaciones [#relaciones]
+
+```text
+CatalogoPaquetes
+   └── Paquete
+       ├── VersionPaquete
+       ├── DependenciaPaquete (0..n)
+       ├── FuenteRepositorio
+       └── rutasLogica (0..n)
+
+ManifiestoProyecto
+   └── InstalacionPaquete (0..n)
+       ├── versión instalada
+       ├── estado
+       ├── método
+       ├── rutasInstaladas
+       └── dependencias registradas
+```
+
+Consulta [Almacenamiento](./almacenamiento) para conocer las ubicaciones y [Versiones y dependencias](./versionado-y-dependencias) para las reglas de validación.
+
+
+# Versiones y dependencias (/docs/nvh/v1/fundamentos/versionado-y-dependencias)
+
+
+
+# Versiones y dependencias [#versiones-y-dependencias]
+
+El versionado de Nvh permite comparar versiones preliminares y estables. Las dependencias declaran una versión mínima y exigen que el producto requerido esté instalado y activo.
+
+## Formato de versión [#formato-de-versión]
+
+Una versión se compone de mayor, menor, micro, fase y revisión. Una versión estable utiliza revisión cero y no muestra sufijo.
+
+| Fase      | Representación |
+| --------- | -------------- |
+| Alfa      | `-α.n`         |
+| Beta      | `-β.n`         |
+| Candidata | `-ω.n`         |
+| Estable   | Sin sufijo     |
+
+Ejemplos:
+
+```text
+1.4.0-α.1
+1.4.0-β.2
+1.4.0-ω.1
+1.4.0
+```
+
+<Callout title="Regla de versión estable" type="info">
+  Las versiones estables utilizan revisión cero. Las fases preliminares requieren una revisión mayor que cero.
+</Callout>
+
+## Cómo se comparan [#cómo-se-comparan]
+
+`VersionPaquete.Comparar` compara los componentes en este orden:
+
+<div className="fd-steps">
+  <div className="fd-step">
+    ### Mayor \[step] [#1-mayor-step]
+
+    Compara el componente de versión mayor. Si difiere, determina el orden.
+  </div>
+
+  <div className="fd-step">
+    ### Menor \[step] [#2-menor-step]
+
+    Si el componente mayor coincide, compara el componente menor.
+  </div>
+
+  <div className="fd-step">
+    ### Micro \[step] [#3-micro-step]
+
+    Si mayor y menor coinciden, compara el componente micro.
+  </div>
+
+  <div className="fd-step">
+    ### Fase \[step] [#4-fase-step]
+
+    Si los componentes numéricos coinciden, compara la fase: Alfa, Beta, Candidata y Estable.
+  </div>
+
+  <div className="fd-step">
+    ### Revisión \[step] [#5-revisión-step]
+
+    Por último, compara el número de revisión de la fase.
+
+    El resultado de la comparación es -1, 0 o 1 según la versión comparada sea inferior, igual o superior.
+  </div>
+</div>
+
+## Dependencias [#dependencias]
+
+Una `DependenciaPaquete` declara el `paqueteID` requerido y su versión mínima.
+
+<Cards>
+  <Card title="Instalado">
+    El producto requerido debe existir en el manifiesto del proyecto.
+  </Card>
+
+  <Card title="Activo">
+    Su estado registrado debe ser `Activo`.
+  </Card>
+
+  <Card title="Versión suficiente">
+    La versión instalada debe ser igual o superior a la mínima declarada.
+  </Card>
+</Cards>
+
+## Validaciones [#validaciones]
+
+Nvh comprueba que las dependencias no estén vacías, duplicadas, autorreferenciadas ni tengan versiones inválidas. Una dependencia sólo se considera satisfecha cuando cumple simultáneamente las tres condiciones anteriores.
+
+```text
+Producto A requiere Producto B
+              │
+              ▼
+     ¿B está instalado?
+              │ sí
+              ▼
+       ¿B está activo?
+              │ sí
+              ▼
+   ¿Versión de B ≥ mínima?
+        │             │
+       sí             no
+        ▼              ▼
+ Dependencia        Bloquear
+ satisfecha         operación
+```
+
+<Callout title="Las dependencias no se instalan automáticamente" type="warn">
+  Instala y activa primero los productos requeridos. Nvh valida las relaciones, pero no descarga ni instala dependencias de forma recursiva.
+</Callout>
+
+## Dependientes [#dependientes]
+
+La relación también limita las operaciones inversas: Nvh impide desactivar o desinstalar un producto mientras haya otras instalaciones que dependan de él.
+
+## Publicación [#publicación]
+
+Después de un push correcto, la operación de publicación incrementa el componente micro de la versión del catálogo y conserva los demás componentes.
 
 
 # Arquitectura y módulos (/docs/nvs/v1/fundamentos/arquitectura)
@@ -8127,7 +8185,7 @@ Canal
 Jugador
 Objeto
 Componente
-RFC
+RMR
 Objetivo
 Nodo
 Paquete
@@ -8151,7 +8209,7 @@ Eco
 ├── Jugador
 ├── Canal
 ├── Objeto
-├── RFC
+├── RMR
 └── estado sincronizado
 ```
 
@@ -13876,7 +13934,7 @@ Steam, si aplica
 
 
 
-Cuando algo no se sincroniza, no empieces cambiando RFC al azar. Sigue una cadena de comprobaciones.
+Cuando algo no se sincroniza, no empieces cambiando RMR al azar. Sigue una cadena de comprobaciones.
 
 ## Objeto que no aparece [#objeto-que-no-aparece]
 
@@ -13894,10 +13952,10 @@ Cuando algo no se sincroniza, no empieces cambiando RFC al azar. Sigue una caden
 ¿El prefab / representación local existe?
 ```
 
-## RFC que no funciona [#rfc-que-no-funciona]
+## RMR que no funciona [#rmr-que-no-funciona]
 
 ```text
-¿La RFC está registrada?
+¿La RMR está registrada?
   ↓
 ¿Se invoca realmente?
   ↓
@@ -14939,7 +14997,7 @@ Después de una transferencia, la lógica del nuevo propietario debe continuar u
 
 # Canales persistentes [#canales-persistentes]
 
-Un canal puede marcarse como persistente para permanecer abierto aunque temporalmente no tenga jugadores. El protocolo de entrada incluye esta propiedad explícitamente. fileciteturn227file0
+Un canal puede marcarse como persistente para permanecer abierto aunque temporalmente no tenga jugadores. El protocolo de entrada incluye esta propiedad explícitamente.
 
 ## Canal normal [#canal-normal]
 
@@ -14967,11 +15025,11 @@ Esto resulta útil para mundos persistentes, lobbies estables o espacios que no 
 
 ## Persistente no significa inmortal [#persistente-no-significa-inmortal]
 
-El servidor sigue pudiendo cerrar explícitamente el canal. `RequestCloseChannel` está definido como una operación que marca el canal para cierre y elimina sus datos guardados. fileciteturn227file0
+El servidor sigue pudiendo cerrar explícitamente el canal. El protocolo incluye la operación de cierre de canal, que debe interpretarse según el estado de la sesión y las reglas de administración.
 
 ## Memoria [#memoria]
 
-La persistencia y la memoria activa son conceptos distintos. `ServidorJuego.Sleep()` puede descargar de memoria canales sin jugadores y `Wake()` volver a activarlos. fileciteturn233file0
+La persistencia y la memoria activa son conceptos distintos. `ServidorJuego.Sleep(bool)` puede dormir los canales de una instancia del servidor y reactivarlos cuando se le pasa `false`. El propio servidor realiza este trabajo automáticamente durante el guardado; no hace falta invocarlo desde gameplay de forma rutinaria.
 
 ## Elegir persistencia [#elegir-persistencia]
 
@@ -15004,12 +15062,12 @@ Servidor
 ├── serverData
 ├── Canales
 │   ├── datos del canal
-│   └── RFC guardadas
+│   └── RMR guardadas
 └── Objetos persistentes
     └── datos del objeto
 ```
 
-`ServidorJuego` mantiene un archivo de mundo y funciones de lectura/escritura que pueden sustituirse por otro almacenamiento, como un servicio externo. fileciteturn233file0
+`ServidorJuego` mantiene un archivo de mundo y funciones de lectura/escritura que pueden sustituirse por otro almacenamiento, como un servicio externo.
 
 ## Qué guardar [#qué-guardar]
 
@@ -15019,8 +15077,12 @@ Ejemplos:
 
 * objetos persistentes;
 * datos de canales;
-* RFC guardadas necesarias para reconstrucción;
+* RMR guardadas necesarias para reconstrucción;
 * configuración global del servidor.
+
+## Terminología de RMR y RFC [#terminología-de-rmr-y-rfc]
+
+La API pública de Eco utiliza **RMR** para las llamadas a métodos remotos. Algunas estructuras internas y nombres de campos persistentes conservan la denominación histórica `RFC` por compatibilidad con el protocolo heredado; por ejemplo, `Canal.RFC` y `Canal.rfcs`. No cambies esos identificadores serializados al documentar su propósito actual.
 
 ## Qué no guardar [#qué-no-guardar]
 
@@ -15028,7 +15090,7 @@ No conviertas el estado transitorio de cada frame en datos persistentes. Una pos
 
 ## Guardado y sueño [#guardado-y-sueño]
 
-El servidor puede reducir el uso de memoria de canales sin jugadores mediante `Sleep()` y recuperarlos con `Wake()`. Este mecanismo complementa el almacenamiento: libera memoria activa sin perder necesariamente el estado persistente. fileciteturn233file0
+El servidor puede reducir el uso de memoria de canales sin jugadores mediante `ServidorJuego.Sleep(true)` y reactivarlos con `ServidorJuego.Sleep(false)`. Este mecanismo complementa el almacenamiento: libera memoria activa sin perder necesariamente el estado persistente.
 
 ## Integración con el guardado del juego [#integración-con-el-guardado-del-juego]
 
@@ -15076,11 +15138,11 @@ Los objetos dinámicos pueden configurarse para conservarse en el servidor. La p
 
 ## Crear un objeto persistente [#crear-un-objeto-persistente]
 
-El protocolo distingue tipos de creación donde el objeto puede quedar guardado en el servidor. Entre las variantes descritas por Eco/TNet están los objetos guardados cuyo ownership se reasigna cuando el propietario abandona y los que se destruyen al abandonar el propietario. fileciteturn227file0
+El protocolo distingue tipos de creación donde el objeto puede quedar guardado en el servidor. Entre las variantes descritas por Eco/TNet están los objetos guardados cuyo ownership se reasigna cuando el propietario abandona y los que se destruyen al abandonar el propietario.
 
 ## Estado del objeto [#estado-del-objeto]
 
-El `Objeto` mantiene un `Nodo` con datos sincronizados. Durante la creación puede establecerse el árbol completo; después conviene modificar propiedades individuales mediante `Set`. fileciteturn235file0
+El `Objeto` mantiene un `Nodo` con datos sincronizados. Durante la creación puede establecerse el árbol completo; después conviene modificar propiedades individuales mediante `Objeto.Set`.
 
 ```text
 Creación
@@ -15100,7 +15162,7 @@ Objeto
 └── Propietario actual → Jugador B
 ```
 
-`Objeto.ownerID` y `owner` representan el propietario actual y permiten cambiarlo para objetos dinámicos cuando el jugador destino pertenece al canal. Los objetos estáticos no pueden cambiar de propietario mediante esta API. fileciteturn234file0
+`Objeto.ownerID` y `owner` representan el propietario resuelto y permiten cambiarlo para objetos dinámicos cuando el jugador destino pertenece al canal. Los objetos estáticos (ID menor de 32768) no pueden cambiar de propietario mediante esta API.
 
 ## Destrucción [#destrucción]
 
@@ -15133,7 +15195,7 @@ Estado persistente
 ├── Datos del canal
 ├── Datos del jugador
 ├── Objetos persistentes
-└── RFC guardadas
+└── RMR persistentes
 ```
 
 ## Objetos persistentes [#objetos-persistentes]
@@ -15155,9 +15217,9 @@ La persistencia significa que el servidor conservará la información necesaria 
   Un objeto persistente puede desaparecer visualmente de un cliente y reaparecer después. La persistencia describe cómo se reconstruye su existencia; la sincronización describe cómo se mantiene su estado durante la sesión.
 </Callout>
 
-## RFC persistentes [#rfc-persistentes]
+## RMR persistentes [#rmr-persistentes]
 
-Las RFC también pueden formar parte del estado persistente. Esto permite expresar el estado de un objeto como una secuencia de acciones reproducibles.
+Las RMR también pueden formar parte del estado persistente. Esto permite expresar el estado de un objeto como una secuencia de acciones reproducibles.
 
 ```text
 Creación
@@ -15173,13 +15235,13 @@ Cliente nuevo
 Reproducir estado necesario
 ```
 
-Existe además un patrón especialmente útil equivalente al antiguo `NoneSaved`: conservar la operación sin reenviarla inmediatamente a los clientes actuales.
+El objetivo `Objetivo.SoloPersistente` permite conservar la operación en el servidor sin reenviarla inmediatamente a los clientes actuales.
 
 Esto resulta apropiado para valores que pueden calcularse a partir del tiempo transcurrido, interpolación o estado base.
 
-## Orden de las RFC guardadas [#orden-de-las-rfc-guardadas]
+## Orden de las RMR persistentes [#orden-de-las-rmr-persistentes]
 
-Cuando se actualiza una RFC persistente, el orden de las operaciones guardadas importa. El servidor mantiene el orden adecuado para que la reconstrucción produzca el mismo estado lógico.
+Cuando se actualiza una RMR persistente, el orden de las operaciones guardadas importa. El servidor mantiene el orden de las operaciones persistentes para que la reconstrucción produzca el mismo estado lógico. El campo interno de canal se denomina históricamente `rfcs`, aunque la terminología actual de la API de Eco es RMR.
 
 ## Canales persistentes [#canales-persistentes]
 
@@ -15192,7 +15254,7 @@ Un canal persistente puede sobrevivir aunque no queden jugadores conectados. Est
 
 ## Reducción de memoria [#reducción-de-memoria]
 
-En servidores con muchos canales, mantener todas las representaciones activas puede ser costoso. El modelo heredado de TNet permite descargar el contenido de canales vacíos después de guardar su estado.
+En servidores con muchos canales, mantener todas las representaciones activas puede ser costoso. Eco puede descargar de memoria canales vacíos después de guardar su estado mediante la operación `ServidorJuego.Sleep(true)`; para reactivarlos se llama a `Sleep(false)`.
 
 ```text
 Canal vacío
@@ -15234,13 +15296,13 @@ Esto es útil para plantillas complejas, vehículos configurados, grupos de enti
 
 ## Qué no debe guardarse aquí [#qué-no-debe-guardarse-aquí]
 
-No conviertas todo el estado de gameplay en RFC persistentes. Datos transitorios, efectos visuales o estados derivados suelen reconstruirse mejor desde una fuente persistente más pequeña.
+No conviertas todo el estado de gameplay en RMR persistentes. Datos transitorios, efectos visuales o estados derivados suelen reconstruirse mejor desde una fuente persistente más pequeña.
 
 <Callout title="Diseña el estado mínimo" type="idea">
   La mejor persistencia es la que necesita almacenar la menor cantidad de información para reconstruir el mismo resultado.
 </Callout>
 
-<Card title="Persistir una partida" href="/docs/red/v1/guias/persistir-una-partida">
+<Card title="Persistir una partida" href="/docs/red/v1/guias/persistir-partida">
   Workflow práctico de persistencia.
 </Card>
 
@@ -15463,7 +15525,7 @@ La documentación y ejemplos históricos de TNet pueden utilizar nombres que ya 
 
 # Cliente avanzado [#cliente-avanzado]
 
-`ClienteJuego` centraliza el estado de sesión del cliente: conexión, jugador local, canales, datos del servidor y jugador, TCP, UDP y colas. La implementación expone además el estado de unión a canales y soporte para servidor local sin sockets. fileciteturn216file0
+`ClienteJuego` centraliza el estado de sesión del cliente: conexión, jugador local, canales, datos del servidor y jugador, TCP, UDP y colas. La implementación expone además el estado de unión a canales y soporte para servidor local sin sockets.
 
 ## Estados importantes [#estados-importantes]
 
@@ -15487,11 +15549,19 @@ No confundas `isConnected`, `isJoiningChannel` e `isInChannel`: representan esta
 
 ## Datos del jugador [#datos-del-jugador]
 
-`playerData` y `SetPlayerData` proporcionan almacenamiento asociado al jugador, separado del `Nodo` de un objeto. `SyncPlayerData()` permite forzar la sincronización del árbol completo. fileciteturn216file0
+`playerData` y `SetPlayerData` proporcionan almacenamiento asociado al jugador, separado del `Nodo` de un objeto. `SyncPlayerData()` permite forzar la sincronización del árbol completo.
 
 ## Datos del servidor [#datos-del-servidor]
 
-`serverData` representa configuración global asociada al servidor. No debe utilizarse como sustituto del estado de una partida o del estado individual de un jugador.
+`ClienteJuego.serverData` expone el nodo de configuración/datos asociado al servidor. Su setter sólo aplica cambios cuando el cliente es administrador y envía la modificación al servidor. No lo modifiques directamente desde código de gameplay.
+
+Para leer valores utiliza la fachada pública:
+
+```csharp
+string modo = Eco.ObtenerDatosServidor<string>("Reglas/Modo", "Normal");
+```
+
+Estos datos no sustituyen al estado de un canal, a los datos del jugador ni al sistema de guardado de partida.
 
 ## Ping y métricas [#ping-y-métricas]
 
@@ -15566,22 +15636,36 @@ Estos estados no son intercambiables. Estar conectado no implica pertenecer a un
   <div className="fd-step">
     ### Iniciar [#iniciar-step]
 
+    Para la integración habitual utiliza la fachada pública de Eco:
+
     ```csharp
-    cliente.Connect(endpoint);
+    using Nvl;
+
+    Eco.Conectar("127.0.0.1", 5127);
+    ```
+
+    Si estás desarrollando una integración de bajo nivel, `ClienteJuego.Connect` recibe un `IPEndPoint` (o un `ServidorJuego` local), no una cadena de dirección:
+
+    ```csharp
+    using System.Net;
+    using Nvl.Red;
+
+    ClienteJuego cliente = Eco.Cliente;
+    cliente.Connect(new IPEndPoint(IPAddress.Parse("127.0.0.1"), 5127));
     ```
   </div>
 
   <div className="fd-step">
     ### Esperar el handshake [#esperar-el-handshake-step]
 
-    `Connect` sólo inicia el proceso. Comprueba `isConnected` antes de usar operaciones que requieren una sesión confirmada.
+    `Conectar` sólo inicia el proceso. Escucha `Eco.alConectar` o comprueba `cliente.isConnected` antes de usar operaciones que requieren una sesión confirmada.
   </div>
 
   <div className="fd-step">
     ### Comprobar el estado [#comprobar-el-estado-step]
 
     ```csharp
-    if (cliente.isConnected)
+    if (Eco.EstaConectado)
     {
         // Puede solicitarse una operación dependiente del servidor.
     }
@@ -15599,12 +15683,14 @@ bool pendiente = cliente.IsJoiningChannel(10);
 Canal canal = cliente.GetChannel(10);
 ```
 
-Puede participar simultáneamente en varios canales:
+Puede participar simultáneamente en varios canales. Para el flujo habitual utiliza las sobrecargas de la fachada `Eco.UnirseACanal`, que gestionan sus callbacks y valores predeterminados:
 
 ```csharp
-cliente.JoinChannel(10, "Mundo", true, 100, "");
-cliente.JoinChannel(20, "Partida", false, 4, "");
+Eco.UnirseACanal(10, "Mundo", persistente: true, salirDeActual: false);
+Eco.UnirseACanal(20, "Partida", persistente: false, salirDeActual: false);
 ```
+
+El método de bajo nivel `ClienteJuego.JoinChannel` requiere los cinco argumentos: ID, nivel, persistencia, límite de jugadores y contraseña.
 
 Consulta [Canales](/docs/red/v1/modelo/canales) para entender qué significa esta pertenencia.
 
@@ -15827,11 +15913,23 @@ ServidorJuego
 
 ## Uso [#uso]
 
-Este modo resulta útil para pruebas, herramientas, partidas locales y escenarios donde no es necesario abrir puertos de red.
+Eco crea el componente `Servidor` durante su inicialización. Cuando el sistema ya está inicializado por Cardinal, inicia el servidor local y conecta la fachada:
 
 ```csharp
-cliente.Connect(servidor);
+using Nvl.Red;
+
+// Inicia el servidor dummy sin sockets.
+if (!Servidor.isActive && !Servidor.Start())
+{
+    Debug.LogError("No se pudo iniciar el servidor local.");
+    return;
+}
+
+// Conecta el cliente local al servidor iniciado.
+Eco.Conectar();
 ```
+
+La llamada `Eco.Conectar()` detecta el servidor local activo y utiliza la ruta de conexión sin sockets. Para una integración de bajo nivel, `ClienteJuego.Connect(Servidor.game)` acepta la instancia `ServidorJuego`.
 
 ## Ventajas [#ventajas]
 
@@ -15950,7 +16048,7 @@ El mismo jugador puede pertenecer a más de un canal.
 
 `ServidorJuego` dispone de un archivo de mundo y de funciones reemplazables de lectura/escritura.
 
-`Sleep()` reduce la memoria utilizada por canales sin jugadores y `Wake()` permite restaurarlos. El servidor también puede realizar este tipo de reducción durante procesos de guardado.
+`ServidorJuego.Sleep(bool)` duerme o despierta los canales que administra la instancia. El parámetro `true` duerme los canales y `false` los despierta. El propio servidor también realiza esta reducción durante procesos de guardado; no es necesario ejecutarla de forma rutinaria.
 
 <Callout title="Persistencia no significa mantener todo en RAM" type="idea">
   Un canal persistente puede existir lógicamente aunque no todos sus datos permanezcan activos en memoria todo el tiempo.
@@ -15958,7 +16056,7 @@ El mismo jugador puede pertenecer a más de un canal.
 
 ## Procesamiento multihilo [#procesamiento-multihilo]
 
-La implementación contempla ejecución multihilo y expone `isMultiThreaded` según la configuración de compilación.
+La clase `ServidorJuego` expone la constante estática `isMultiThreaded`, cuyo valor depende de la configuración de compilación.
 
 <Tabs items="['Multihilo', 'Un solo hilo']">
   <Tab value="Multihilo">
@@ -15973,6 +16071,16 @@ La implementación contempla ejecución multihilo y expone `isMultiThreaded` seg
 <Callout title="Integración con Unity" type="warn">
   No asumas que todo callback del servidor ocurre en el hilo principal de Unity. El código que acceda a objetos de Unity debe considerar explícitamente su contexto de ejecución.
 </Callout>
+
+Para solicitar el reposo o la reactivación de todos los canales desde una integración avanzada:
+
+```csharp
+ServidorJuego servidor = Servidor.game;
+servidor?.Sleep(true);  // dormir los canales
+servidor?.Sleep(false); // despertar los canales
+```
+
+Consulta `ServidorJuego.isMultiThreaded` como miembro estático, no como propiedad de una instancia.
 
 ## Paquetes personalizados [#paquetes-personalizados]
 
@@ -16577,7 +16685,7 @@ Fin partida → desactivado
 
 # Buffer en profundidad [#buffer-en-profundidad]
 
-`Buffer` combina un `MemoryStream`, `BinaryWriter` y `BinaryReader` para representar un bloque binario que puede cambiar entre modo escritura y lectura. Eco lo utiliza como una de las piezas centrales del protocolo. fileciteturn228file0
+`Buffer` combina un `MemoryStream`, `BinaryWriter` y `BinaryReader` para representar un bloque binario que puede cambiar entre modo escritura y lectura. Eco lo utiliza como una de las piezas centrales del protocolo.
 
 ## Ciclo de vida [#ciclo-de-vida]
 
@@ -16623,17 +16731,17 @@ La secuencia de lectura debe coincidir exactamente con la secuencia de escritura
 
 ## Reciclado [#reciclado]
 
-Eco puede compilar `Buffer` con reciclado habilitado. En ese modo `Recycle()` limpia el buffer y lo devuelve a un pool reutilizable; el código incluye además contadores y mecanismos de diagnóstico para detectar usos incorrectos. fileciteturn228file0
+El código compila el pool cuando se define `RECYCLE_BUFFERS`. En ese modo `Recycle(bool threadSafe = true)` libera el buffer y lo devuelve a un pool reutilizable; si el símbolo no está definido, la operación no conserva el buffer en el pool. El código incluye contadores y mecanismos de diagnóstico para detectar usos incorrectos.
 
 El pool tiene un límite y también existe `ReleaseUnusedMemory()` para liberar la memoria retenida por buffers que ya no se utilizan.
 
 ## Thread safety [#thread-safety]
 
-`Recycle(bool threadSafe = true)` permite proteger el acceso al pool cuando el buffer se libera desde diferentes hilos. No significa que todas las operaciones del buffer sean automáticamente seguras para acceso concurrente.
+`Recycle(bool threadSafe = true)` permite proteger el acceso al pool cuando el buffer se libera desde diferentes hilos. Esta protección no hace que leer o escribir sobre el mismo buffer desde varios hilos sea seguro. No significa que todas las operaciones del buffer sean automáticamente seguras para acceso concurrente.
 
 ## Rendimiento [#rendimiento]
 
-La reutilización evita asignaciones repetidas de `MemoryStream` y estructuras asociadas, pero no debe utilizarse como excusa para mantener buffers enormes vivos indefinidamente. `Clear()` puede conservar o reemplazar el stream dependiendo de su capacidad. fileciteturn228file0
+La reutilización evita asignaciones repetidas de `MemoryStream` y estructuras asociadas, pero no debe utilizarse como excusa para mantener buffers enormes vivos indefinidamente. `Clear()` reinicia el contenido del buffer; el comportamiento de memoria depende del stream y de la configuración de reciclado.
 
 ## Reglas prácticas [#reglas-prácticas]
 
@@ -17034,7 +17142,7 @@ Cada capa responde a una pregunta diferente:
 
 El protocolo incluye operaciones para handshake, ping, canales, objetos, archivos, datos de jugador/canal, UDP y funciones reenviadas. Entre ellas están `RequestID`, `ResponseID`, `RequestJoinChannel`, `RequestCreateObject`, `RequestTransferObject`, `RequestDestroyObject`, `ForwardToAll` y `ForwardToOthers`.
 
-La enumeración completa debe consultarse en `Comun/Paquete.cs` de Eco porque es la fuente normativa del protocolo actual. fileciteturn227file0
+La enumeración completa debe consultarse en `Comun/Paquete.cs` de Eco porque es la fuente normativa del protocolo actual.
 
 ## Request y Response [#request-y-response]
 
@@ -17050,6 +17158,10 @@ Otros mensajes son notificaciones o reenvíos y no tienen que seguir una pareja 
 ## Paquetes reenviados [#paquetes-reenviados]
 
 Las operaciones `ForwardToAll`, `ForwardToOthers` y variantes persistentes permiten que el servidor reenvíe datos a participantes del canal. El protocolo mantiene el contexto del jugador emisor, canal y objeto.
+
+## Terminología actual y nombres heredados [#terminología-actual-y-nombres-heredados]
+
+La API de alto nivel de Eco utiliza **RMR** para las llamadas a métodos remotos. Sin embargo, algunas estructuras internas conservan el identificador histórico `RFC` por compatibilidad y por el origen de TNet (por ejemplo, `Canal.RFC` y `Canal.rfcs`). No renombres ni cambies esos identificadores del protocolo sólo por uniformidad de nomenclatura.
 
 ## No mezclar protocolo y gameplay [#no-mezclar-protocolo-y-gameplay]
 
@@ -17241,7 +17353,7 @@ La serialización es el puente entre un objeto C# y los bytes que realmente viaj
 C#
  │
  ├── writer.Write(...)
- └── writer.WriteArray(...)
+ └── writer.Write(...)
         ↓
       Buffer
         ↓
@@ -17256,7 +17368,7 @@ bytes
 Buffer / BinaryReader
  ↓
 r.Read(...)
-r.ReadArray(...)
+r.Read(...)
  ↓
 C#
 ```
@@ -17321,7 +17433,7 @@ Evita convertir todo a `Nodo` sólo porque sea cómodo. Para tráfico frecuente,
 
 ## Compresión y formatos de persistencia [#compresión-y-formatos-de-persistencia]
 
-La arquitectura heredada de TNet contempla diferentes formatos para datos persistentes, incluidos binario y LZMA. Eco conserva piezas de esa infraestructura, pero la elección de formato debe considerarse parte de persistencia y no de cada RFC individual.
+La arquitectura heredada de TNet contempla diferentes formatos para datos persistentes, incluidos binario y LZMA. Eco conserva piezas de esa infraestructura, pero la elección de formato debe considerarse parte de persistencia y no de cada RMR individual.
 
 La compresión suele ser interesante cuando el coste de almacenamiento o transferencia domina; para mensajes pequeños y frecuentes añade complejidad innecesaria.
 
@@ -17489,7 +17601,7 @@ Eco conserva el modelo de serialización heredado de TNet, incluyendo `DataNode`
 
 # TCP y UDP en profundidad [#tcp-y-udp-en-profundidad]
 
-Eco utiliza TCP como transporte principal del cliente y contempla UDP para datos donde la pérdida o reordenación sea aceptable. `ClienteJuego` mantiene explícitamente ambos protocolos y expone si UDP puede utilizarse. fileciteturn216file0
+Eco utiliza TCP como transporte principal del cliente y contempla UDP para datos donde la pérdida o reordenación sea aceptable. `ClienteJuego` mantiene explícitamente ambos protocolos y expone si UDP puede utilizarse.
 
 ## TCP [#tcp]
 
@@ -17505,7 +17617,7 @@ La conexión TCP constituye el vínculo principal entre cliente y servidor.
 
 ## UDP [#udp]
 
-UDP puede utilizarse para tráfico frecuente donde repetir o perder datos sea preferible a bloquear el flujo fiable. El cliente comprueba `canUseUDP` antes de asumir que está disponible. fileciteturn216file0
+UDP puede utilizarse para tráfico frecuente donde repetir o perder datos sea preferible a bloquear el flujo fiable. El cliente comprueba `canUseUDP` antes de asumir que está disponible.
 
 Ejemplos conceptuales:
 
@@ -17519,11 +17631,11 @@ La elección depende de la semántica del dato, no de si el dato “parece rápi
 
 ## Activación [#activación]
 
-El protocolo incluye `RequestSetUDP`, `ResponseSetUDP` y `RequestActivateUDP`. UDP no es simplemente otro socket que se usa sin negociación: existe una fase de activación asociada a la sesión. fileciteturn227file0
+El protocolo incluye `RequestSetUDP`, `ResponseSetUDP` y `RequestActivateUDP`. UDP no es simplemente otro socket que se usa sin negociación: existe una fase de activación asociada a la sesión.
 
 ## NoDelay [#nodelay]
 
-`ClienteJuego.noDelay` permite cambiar el comportamiento de Nagle en TCP. Activarlo puede reducir latencia a costa de aumentar tráfico, por lo que debe medirse con el patrón de mensajes real. fileciteturn216file0
+`ClienteJuego.noDelay` permite cambiar el comportamiento de Nagle en TCP. Activarlo puede reducir latencia a costa de aumentar tráfico, por lo que debe medirse con el patrón de mensajes real.
 
 ## Conexión personalizada [#conexión-personalizada]
 
@@ -17601,9 +17713,19 @@ La elección depende de la semántica del mensaje:
 
 No se debe elegir UDP simplemente por ser más rápido: si el dato necesita entrega garantizada, hay que utilizar un mecanismo fiable.
 
-## `Send` y `SendQuickly` [#send-y-sendquickly]
+## Enviar RMR por la ruta rápida [#enviar-rmr-por-la-ruta-rápida]
 
-Eco abstrae gran parte de esta decisión detrás de sus operaciones de envío. `Send` representa el camino normal, mientras que `SendQuickly` permite utilizar el camino optimizado para datos donde la fiabilidad completa no sea necesaria.
+La API de `Objeto` ofrece dos métodos con la misma semántica de destinatarios, pero distinta selección de transporte:
+
+* `Enviar(...)`: camino fiable.
+* `EnviarRapido(...)`: solicita el camino rápido/no fiable (UDP) cuando está disponible.
+
+```csharp
+ero.Enviar(nameof(ActualizarEstado), Objetivo.Otros, estado);
+ero.EnviarRapido(nameof(ActualizarPosicion), Objetivo.Otros, posicion);
+```
+
+Utiliza `EnviarRapido` sólo cuando el mensaje tolere pérdida o sustitución por una actualización posterior. No lo uses para operaciones críticas o estado persistente.
 
 La capa de gameplay no debería construir datagramas manualmente salvo que esté implementando una extensión de transporte.
 
@@ -17622,7 +17744,7 @@ La misma configuración se comunica al servidor para mantener el comportamiento 
 `ServidorJuego` puede abrir un puerto TCP y, opcionalmente, un puerto UDP al arrancar.
 
 ```csharp
-servidor.Start(tcpPort: 5127, udpPort: 5128);
+servidor.Start(5127, 5128);
 ```
 
 El puerto UDP sólo se activa cuando se proporciona uno válido durante el arranque.
@@ -17655,11 +17777,11 @@ El mismo concepto de protocolo puede utilizar distintas rutas de transporte seg�
 
 El modelo corresponde al de los protocolos TCP y UDP de TNet, pero Eco utiliza `ProtocoloTcp`, `ProtocoloUdp`, `ClienteJuego` y `ServidorJuego` como API interna.
 
-<Card title="Eco · ClienteJuego" href="https://github.com/Nervelink/eco/blob/main/src/Assets/Pandora/Logica/Nucleo/Core/Red/Cliente/ClienteJuego.cs">
+<Card title="Eco · ClienteJuego" href="https://github.com/Nervelink/eco/blob/main/src/Assets/NerveLink/Red/Cliente/ClienteJuego.cs">
   Gestión cliente de TCP, UDP y envío de paquetes.
 </Card>
 
-<Card title="Eco · ServidorJuego" href="https://github.com/Nervelink/eco/blob/main/src/Assets/Pandora/Logica/Nucleo/Core/Red/Servidor/ServidorJuego.cs">
+<Card title="Eco · ServidorJuego" href="https://github.com/Nervelink/eco/blob/main/src/Assets/NerveLink/Red/Servidor/ServidorJuego.cs">
   Gestión servidor de listeners TCP/UDP.
 </Card>
 
@@ -18118,64 +18240,6 @@ En términos de arquitectura, la vista debe responder a:
 * si posición, rotación y propiedades deben suavizarse.
 
 Esto permite que el componente `Camara` permanezca estable mientras el contexto cambia.
-
-
-# Fundamentos (/docs/cid/v1/fundamentos)
-
-
-
-Esta página será el punto de partida para explicar la arquitectura y los conceptos principales de `Cid`.
-
-
-# Guías (/docs/cid/v1/guias)
-
-
-
-Esta página reunirá los workflows y procedimientos recomendados para trabajar con `Cid`.
-
-
-# Inicio Rápido (/docs/cid/v1)
-
-
-
-<Callout title="Documentación en preparación" type="info">
-  Esta sección define la estructura base de `Cid`. El contenido específico se añadirá dentro de `Contenido`.
-</Callout>
-
-<Cards>
-  <Card title="Fundamentos" href="/docs/cid/v1/fundamentos">
-    Conceptos y arquitectura de Cid.
-  </Card>
-
-  <Card title="Guías" href="/docs/cid/v1/guias">
-    Workflows prácticos.
-  </Card>
-
-  <Card title="Referencia" href="/docs/cid/v1/referencia">
-    API y detalles técnicos.
-  </Card>
-</Cards>
-
-
-# Preguntas frecuentes (/docs/cid/v1/preguntas-frecuentes)
-
-
-
-Esta página reunirá las dudas habituales sobre instalación, arquitectura, uso y limitaciones de `Cid`.
-
-
-# Referencia (/docs/cid/v1/referencia)
-
-
-
-Esta página será la entrada de la referencia técnica de `Cid`: tipos, API, propiedades y detalles de implementación.
-
-
-# Requisitos (/docs/cid/v1/requisitos)
-
-
-
-Esta página establecerá los requisitos, dependencias, versiones compatibles y limitaciones conocidas de `Cid`.
 
 
 # APIs de bajo nivel (/docs/red/v1/referencia/api/bajo-nivel)

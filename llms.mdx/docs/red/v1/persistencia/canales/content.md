@@ -4,7 +4,7 @@
 
 # Canales persistentes [#canales-persistentes]
 
-Un canal puede marcarse como persistente para permanecer abierto aunque temporalmente no tenga jugadores. El protocolo de entrada incluye esta propiedad explícitamente. fileciteturn227file0
+Un canal puede marcarse como persistente para permanecer abierto aunque temporalmente no tenga jugadores. El protocolo de entrada incluye esta propiedad explícitamente.
 
 ## Canal normal [#canal-normal]
 
@@ -32,11 +32,11 @@ Esto resulta útil para mundos persistentes, lobbies estables o espacios que no 
 
 ## Persistente no significa inmortal [#persistente-no-significa-inmortal]
 
-El servidor sigue pudiendo cerrar explícitamente el canal. `RequestCloseChannel` está definido como una operación que marca el canal para cierre y elimina sus datos guardados. fileciteturn227file0
+El servidor sigue pudiendo cerrar explícitamente el canal. El protocolo incluye la operación de cierre de canal, que debe interpretarse según el estado de la sesión y las reglas de administración.
 
 ## Memoria [#memoria]
 
-La persistencia y la memoria activa son conceptos distintos. `ServidorJuego.Sleep()` puede descargar de memoria canales sin jugadores y `Wake()` volver a activarlos. fileciteturn233file0
+La persistencia y la memoria activa son conceptos distintos. `ServidorJuego.Sleep(bool)` puede dormir los canales de una instancia del servidor y reactivarlos cuando se le pasa `false`. El propio servidor realiza este trabajo automáticamente durante el guardado; no hace falta invocarlo desde gameplay de forma rutinaria.
 
 ## Elegir persistencia [#elegir-persistencia]
 

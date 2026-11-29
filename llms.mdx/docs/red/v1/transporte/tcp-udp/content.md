@@ -55,9 +55,19 @@ La elección depende de la semántica del mensaje:
 
 No se debe elegir UDP simplemente por ser más rápido: si el dato necesita entrega garantizada, hay que utilizar un mecanismo fiable.
 
-## `Send` y `SendQuickly` [#send-y-sendquickly]
+## Enviar RMR por la ruta rápida [#enviar-rmr-por-la-ruta-rápida]
 
-Eco abstrae gran parte de esta decisión detrás de sus operaciones de envío. `Send` representa el camino normal, mientras que `SendQuickly` permite utilizar el camino optimizado para datos donde la fiabilidad completa no sea necesaria.
+La API de `Objeto` ofrece dos métodos con la misma semántica de destinatarios, pero distinta selección de transporte:
+
+* `Enviar(...)`: camino fiable.
+* `EnviarRapido(...)`: solicita el camino rápido/no fiable (UDP) cuando está disponible.
+
+```csharp
+ero.Enviar(nameof(ActualizarEstado), Objetivo.Otros, estado);
+ero.EnviarRapido(nameof(ActualizarPosicion), Objetivo.Otros, posicion);
+```
+
+Utiliza `EnviarRapido` sólo cuando el mensaje tolere pérdida o sustitución por una actualización posterior. No lo uses para operaciones críticas o estado persistente.
 
 La capa de gameplay no debería construir datagramas manualmente salvo que esté implementando una extensión de transporte.
 
@@ -76,7 +86,7 @@ La misma configuración se comunica al servidor para mantener el comportamiento 
 `ServidorJuego` puede abrir un puerto TCP y, opcionalmente, un puerto UDP al arrancar.
 
 ```csharp
-servidor.Start(tcpPort: 5127, udpPort: 5128);
+servidor.Start(5127, 5128);
 ```
 
 El puerto UDP sólo se activa cuando se proporciona uno válido durante el arranque.
@@ -109,11 +119,11 @@ El mismo concepto de protocolo puede utilizar distintas rutas de transporte seg�
 
 El modelo corresponde al de los protocolos TCP y UDP de TNet, pero Eco utiliza `ProtocoloTcp`, `ProtocoloUdp`, `ClienteJuego` y `ServidorJuego` como API interna.
 
-<Card title="Eco · ClienteJuego" href="https://github.com/Nervelink/eco/blob/main/src/Assets/Pandora/Logica/Nucleo/Core/Red/Cliente/ClienteJuego.cs">
+<Card title="Eco · ClienteJuego" href="https://github.com/Nervelink/eco/blob/main/src/Assets/NerveLink/Red/Cliente/ClienteJuego.cs">
   Gestión cliente de TCP, UDP y envío de paquetes.
 </Card>
 
-<Card title="Eco · ServidorJuego" href="https://github.com/Nervelink/eco/blob/main/src/Assets/Pandora/Logica/Nucleo/Core/Red/Servidor/ServidorJuego.cs">
+<Card title="Eco · ServidorJuego" href="https://github.com/Nervelink/eco/blob/main/src/Assets/NerveLink/Red/Servidor/ServidorJuego.cs">
   Gestión servidor de listeners TCP/UDP.
 </Card>
 

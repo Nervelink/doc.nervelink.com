@@ -2,7 +2,7 @@
 
 
 
-Cuando algo no se sincroniza, no empieces cambiando RFC al azar. Sigue una cadena de comprobaciones.
+Cuando algo no se sincroniza, no empieces cambiando RMR al azar. Sigue una cadena de comprobaciones.
 
 ## Objeto que no aparece [#objeto-que-no-aparece]
 
@@ -20,10 +20,10 @@ Cuando algo no se sincroniza, no empieces cambiando RFC al azar. Sigue una caden
 ¿El prefab / representación local existe?
 ```
 
-## RFC que no funciona [#rfc-que-no-funciona]
+## RMR que no funciona [#rmr-que-no-funciona]
 
 ```text
-¿La RFC está registrada?
+¿La RMR está registrada?
   ↓
 ¿Se invoca realmente?
   ↓

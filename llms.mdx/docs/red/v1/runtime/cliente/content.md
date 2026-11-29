@@ -52,22 +52,36 @@ Estos estados no son intercambiables. Estar conectado no implica pertenecer a un
   <div className="fd-step">
     ### Iniciar [#iniciar-step]
 
+    Para la integración habitual utiliza la fachada pública de Eco:
+
     ```csharp
-    cliente.Connect(endpoint);
+    using Nvl;
+
+    Eco.Conectar("127.0.0.1", 5127);
+    ```
+
+    Si estás desarrollando una integración de bajo nivel, `ClienteJuego.Connect` recibe un `IPEndPoint` (o un `ServidorJuego` local), no una cadena de dirección:
+
+    ```csharp
+    using System.Net;
+    using Nvl.Red;
+
+    ClienteJuego cliente = Eco.Cliente;
+    cliente.Connect(new IPEndPoint(IPAddress.Parse("127.0.0.1"), 5127));
     ```
   </div>
 
   <div className="fd-step">
     ### Esperar el handshake [#esperar-el-handshake-step]
 
-    `Connect` sólo inicia el proceso. Comprueba `isConnected` antes de usar operaciones que requieren una sesión confirmada.
+    `Conectar` sólo inicia el proceso. Escucha `Eco.alConectar` o comprueba `cliente.isConnected` antes de usar operaciones que requieren una sesión confirmada.
   </div>
 
   <div className="fd-step">
     ### Comprobar el estado [#comprobar-el-estado-step]
 
     ```csharp
-    if (cliente.isConnected)
+    if (Eco.EstaConectado)
     {
         // Puede solicitarse una operación dependiente del servidor.
     }
@@ -85,12 +99,14 @@ bool pendiente = cliente.IsJoiningChannel(10);
 Canal canal = cliente.GetChannel(10);
 ```
 
-Puede participar simultáneamente en varios canales:
+Puede participar simultáneamente en varios canales. Para el flujo habitual utiliza las sobrecargas de la fachada `Eco.UnirseACanal`, que gestionan sus callbacks y valores predeterminados:
 
 ```csharp
-cliente.JoinChannel(10, "Mundo", true, 100, "");
-cliente.JoinChannel(20, "Partida", false, 4, "");
+Eco.UnirseACanal(10, "Mundo", persistente: true, salirDeActual: false);
+Eco.UnirseACanal(20, "Partida", persistente: false, salirDeActual: false);
 ```
+
+El método de bajo nivel `ClienteJuego.JoinChannel` requiere los cinco argumentos: ID, nivel, persistencia, límite de jugadores y contraseña.
 
 Consulta [Canales](/docs/red/v1/modelo/canales) para entender qué significa esta pertenencia.
 

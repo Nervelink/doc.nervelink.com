@@ -53,7 +53,7 @@ Canal
 Jugador
 Objeto
 Componente
-RFC
+RMR
 Objetivo
 Nodo
 Paquete
@@ -77,7 +77,7 @@ Eco
 ├── Jugador
 ├── Canal
 ├── Objeto
-├── RFC
+├── RMR
 └── estado sincronizado
 ```
 
