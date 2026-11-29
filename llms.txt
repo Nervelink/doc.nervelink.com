@@ -112,6 +112,37 @@
     - [Fundamentos](/docs/motor/v1/fundamentos): Conceptos fundamentales de Motor.
     - [Guías](/docs/motor/v1/guias): Flujos de trabajo de Motor.
     - [Referencia](/docs/motor/v1/referencia): Referencia técnica y API de Motor.
+- Nix
+  - Nix
+
+    - **Introducción**
+    - [Inicio rápido](/docs/nix/v1): Entrada a Nix, la terminal interactiva de Nerve Link para Unity.
+    - [Requisitos y compatibilidad](/docs/nix/v1/requisitos): Entorno Unity, estructura del proyecto y recursos necesarios para ejecutar Nix.
+    - [Preguntas frecuentes](/docs/nix/v1/preguntas-frecuentes): Respuestas a dudas habituales sobre el funcionamiento y los límites de Nix.
+
+    - **Contenido**
+    - Fundamentos
+      - [Fundamentos](/docs/nix/v1/fundamentos): Arquitectura y conceptos esenciales del motor de Nix.
+      - [Arquitectura](/docs/nix/v1/fundamentos/arquitectura): Separación entre controlador visual, vista y motor lógico.
+      - [Motor Terminal](/docs/nix/v1/fundamentos/motor-terminal): Construcción del motor, eventos de entrada, ejecución e historial.
+      - [Registro de comandos](/docs/nix/v1/fundamentos/registro-de-comandos): Descubrimiento por reflexión, atributos, sobrecargas y activación.
+      - [Análisis y tokenización](/docs/nix/v1/fundamentos/analisis-y-tokenizacion): Cómo Nix interpreta argumentos y selecciona sobrecargas.
+      - [Inyección y objetivos](/docs/nix/v1/fundamentos/inyeccion-y-objetivos): Resolución de parámetros inyectados y selección de componentes de escena.
+      - [Interfaz y ciclo de vida](/docs/nix/v1/fundamentos/interfaz-y-ciclo-de-vida): Controlador visual, VistaTerminal, PanelRenderer y entradas Editor/runtime.
+    - Guías
+      - [Guías](/docs/nix/v1/guias): Procedimientos prácticos para ampliar y utilizar Nix.
+      - [Abrir la terminal](/docs/nix/v1/guias/abrir-terminal): Cómo abrir Nix desde Unity Editor o desde runtime.
+      - [Crear un comando](/docs/nix/v1/guias/crear-comando): Registrar métodos C# estáticos y de instancia con el atributo Nix.
+      - [Usar parámetros](/docs/nix/v1/guias/usar-parametros): Definir argumentos tipados, sobrecargas y parámetros inyectados.
+      - [Usar objetivos](/docs/nix/v1/guias/usar-objetivos): Seleccionar componentes de escena para comandos de instancia.
+      - [Crear un analizador](/docs/nix/v1/guias/crear-analizador): Extender el tokenizador para admitir un tipo de argumento propio.
+      - [Crear sugerencias](/docs/nix/v1/guias/crear-sugerencias): Añadir sugerencias literales o proveedores contextuales para parámetros.
+    - Referencia
+      - [Referencia](/docs/nix/v1/referencia): Atributos, interfaces, eventos y tipos utilizados por Nix.
+      - [Atributos](/docs/nix/v1/referencia/atributos): Referencia de atributos que participan en el registro y análisis de comandos.
+      - [Interfaces](/docs/nix/v1/referencia/interfaces): Contratos de extensión para tokenización y sugerencias.
+      - [Eventos](/docs/nix/v1/referencia/eventos): Eventos del motor Terminal y momento en que se producen.
+      - [Tipos de token](/docs/nix/v1/referencia/tipos-de-token): Tipos de datos que cuentan con analizadores incluidos.
 - Nucleo
   - Nucleo
 
