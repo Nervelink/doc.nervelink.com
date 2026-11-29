@@ -181,6 +181,64 @@ El paquete `com.pandora.modulo.camara` declara actualmente:
 El difuminado puede aumentar coste de render y memoria. `Resolucion`, `RegionDifuminada` y `actualizacionMax` existen precisamente para limitar ese coste. fileciteturn419file0
 
 
+# Fundamentos (/docs/cid/v1/fundamentos)
+
+
+
+Esta página será el punto de partida para explicar la arquitectura y los conceptos principales de `Cid`.
+
+
+# Guías (/docs/cid/v1/guias)
+
+
+
+Esta página reunirá los workflows y procedimientos recomendados para trabajar con `Cid`.
+
+
+# Inicio Rápido (/docs/cid/v1)
+
+
+
+<Callout title="Documentación en preparación" type="info">
+  Esta sección define la estructura base de `Cid`. El contenido específico se añadirá dentro de `Contenido`.
+</Callout>
+
+<Cards>
+  <Card title="Fundamentos" href="/docs/cid/v1/fundamentos">
+    Conceptos y arquitectura de Cid.
+  </Card>
+
+  <Card title="Guías" href="/docs/cid/v1/guias">
+    Workflows prácticos.
+  </Card>
+
+  <Card title="Referencia" href="/docs/cid/v1/referencia">
+    API y detalles técnicos.
+  </Card>
+</Cards>
+
+
+# Preguntas frecuentes (/docs/cid/v1/preguntas-frecuentes)
+
+
+
+Esta página reunirá las dudas habituales sobre instalación, arquitectura, uso y limitaciones de `Cid`.
+
+
+# Referencia (/docs/cid/v1/referencia)
+
+
+
+Esta página será la entrada de la referencia técnica de `Cid`: tipos, API, propiedades y detalles de implementación.
+
+
+# Requisitos (/docs/cid/v1/requisitos)
+
+
+
+Esta página establecerá los requisitos, dependencias, versiones compatibles y limitaciones conocidas de `Cid`.
+
+
 # Fundamentos (/docs/dev/v1/fundamentos)
 
 
@@ -1762,64 +1820,6 @@ Esta página establecerá los requisitos, dependencias, versiones compatibles y 
 Texto aquí.
 
 
-# Fundamentos (/docs/cid/v1/fundamentos)
-
-
-
-Esta página será el punto de partida para explicar la arquitectura y los conceptos principales de `Cid`.
-
-
-# Guías (/docs/cid/v1/guias)
-
-
-
-Esta página reunirá los workflows y procedimientos recomendados para trabajar con `Cid`.
-
-
-# Inicio Rápido (/docs/cid/v1)
-
-
-
-<Callout title="Documentación en preparación" type="info">
-  Esta sección define la estructura base de `Cid`. El contenido específico se añadirá dentro de `Contenido`.
-</Callout>
-
-<Cards>
-  <Card title="Fundamentos" href="/docs/cid/v1/fundamentos">
-    Conceptos y arquitectura de Cid.
-  </Card>
-
-  <Card title="Guías" href="/docs/cid/v1/guias">
-    Workflows prácticos.
-  </Card>
-
-  <Card title="Referencia" href="/docs/cid/v1/referencia">
-    API y detalles técnicos.
-  </Card>
-</Cards>
-
-
-# Preguntas frecuentes (/docs/cid/v1/preguntas-frecuentes)
-
-
-
-Esta página reunirá las dudas habituales sobre instalación, arquitectura, uso y limitaciones de `Cid`.
-
-
-# Referencia (/docs/cid/v1/referencia)
-
-
-
-Esta página será la entrada de la referencia técnica de `Cid`: tipos, API, propiedades y detalles de implementación.
-
-
-# Requisitos (/docs/cid/v1/requisitos)
-
-
-
-Esta página establecerá los requisitos, dependencias, versiones compatibles y limitaciones conocidas de `Cid`.
-
-
 # Arquitectura (/docs/camara/v1/fundamentos/arquitectura)
 
 
@@ -2272,6 +2272,84 @@ En términos de arquitectura, la vista debe responder a:
 Esto permite que el componente `Camara` permanezca estable mientras el contexto cambia.
 
 
+# Arquitectura (/docs/misiones/v1/fundamentos/arquitectura)
+
+
+
+`Misiones` está diseñado como una capa de datos apoyada sobre `Pandora.Motor`. El manifiesto declara una futura lógica de misión principal, secundarias y ramificaciones, pero la implementación actual visible en el repositorio se reduce a `DatosMisiones`. fileciteturn451file0
+
+```text
+Pandora.Motor
+      │
+      ▼
+    IDatos
+      │
+      ▼
+DatosMisiones
+      │
+      ▼
+Resources/Datos/DatosMisiones
+```
+
+La separación es útil porque permite que la definición de misiones permanezca fuera de los sistemas de gameplay que posteriormente consuman esos datos.
+
+<Callout title="Límite actual" type="warn">
+  No existe actualmente en el árbol analizado un controlador de estado de misión, evaluador de objetivos, gestor de ramas ni resolvedor de recompensas. La documentación no los trata como API disponible.
+</Callout>
+
+
+# Ciclo de carga (/docs/misiones/v1/fundamentos/ciclo-de-carga)
+
+
+
+El módulo utiliza dos rutas de acceso principales.
+
+<Steps>
+  <Step>
+    En el editor, `DatosMisiones` se inicializa mediante `IDatos.Inicializar<DatosMisiones>()`.
+  </Step>
+
+  <Step>
+    La ruta predeterminada de datos se define como `Assets/Pandora/Datos/Misiones/Resources`.
+  </Step>
+
+  <Step>
+    En ejecución, `DatosMisiones.I` busca `Datos/DatosMisiones` mediante `Resources.Load`.
+  </Step>
+
+  <Step>
+    Cuando se necesita una carga independiente, `DatosMisiones.Cargar()` delega en `IDatos.Cargar<DatosMisiones>()`.
+  </Step>
+</Steps>
+
+La ruta del editor y la ruta usada por `Resources.Load` cumplen funciones diferentes: la primera localiza los datos predeterminados del paquete; la segunda identifica el recurso que Unity puede cargar en ejecución. fileciteturn453file0
+
+
+# Modelo de datos (/docs/misiones/v1/fundamentos/modelo-de-datos)
+
+
+
+La pieza disponible actualmente es `DatosMisiones`, una clase de datos que hereda de `IDatos` de `Pandora.Motor`. Su responsabilidad es localizar la base de datos de misiones y proporcionar acceso a ella. fileciteturn453file0
+
+## Acceso global [#acceso-global]
+
+`DatosMisiones.I` mantiene una instancia cargada desde:
+
+```text
+Resources/Datos/DatosMisiones
+```
+
+La carga utiliza `Resources.Load` y devuelve el recurso `DatosMisiones` existente. fileciteturn453file0
+
+## Carga de una copia [#carga-de-una-copia]
+
+`DatosMisiones.Cargar()` delega en `IDatos.Cargar<DatosMisiones>()`. Esto debe entenderse como un mecanismo diferente al acceso de la propiedad `I`: la aplicación puede trabajar con una copia cargada mediante la infraestructura genérica de datos. fileciteturn453file0
+
+<Callout title="Datos frente a estado" type="info">
+  La base de datos define contenido. El estado de una misión activa —por ejemplo, si un objetivo fue completado— debe pertenecer al sistema de ejecución que consuma esos datos, no a `DatosMisiones`.
+</Callout>
+
+
 # Cargar los datos (/docs/misiones/v1/guias/cargar-datos)
 
 
@@ -2385,84 +2463,6 @@ Assets/Pandora/Datos/Misiones/Resources
 ```
 
 Esto forma parte del tooling de datos; no es una operación que el gameplay deba repetir manualmente. fileciteturn453file0
-
-
-# Arquitectura (/docs/misiones/v1/fundamentos/arquitectura)
-
-
-
-`Misiones` está diseñado como una capa de datos apoyada sobre `Pandora.Motor`. El manifiesto declara una futura lógica de misión principal, secundarias y ramificaciones, pero la implementación actual visible en el repositorio se reduce a `DatosMisiones`. fileciteturn451file0
-
-```text
-Pandora.Motor
-      │
-      ▼
-    IDatos
-      │
-      ▼
-DatosMisiones
-      │
-      ▼
-Resources/Datos/DatosMisiones
-```
-
-La separación es útil porque permite que la definición de misiones permanezca fuera de los sistemas de gameplay que posteriormente consuman esos datos.
-
-<Callout title="Límite actual" type="warn">
-  No existe actualmente en el árbol analizado un controlador de estado de misión, evaluador de objetivos, gestor de ramas ni resolvedor de recompensas. La documentación no los trata como API disponible.
-</Callout>
-
-
-# Ciclo de carga (/docs/misiones/v1/fundamentos/ciclo-de-carga)
-
-
-
-El módulo utiliza dos rutas de acceso principales.
-
-<Steps>
-  <Step>
-    En el editor, `DatosMisiones` se inicializa mediante `IDatos.Inicializar<DatosMisiones>()`.
-  </Step>
-
-  <Step>
-    La ruta predeterminada de datos se define como `Assets/Pandora/Datos/Misiones/Resources`.
-  </Step>
-
-  <Step>
-    En ejecución, `DatosMisiones.I` busca `Datos/DatosMisiones` mediante `Resources.Load`.
-  </Step>
-
-  <Step>
-    Cuando se necesita una carga independiente, `DatosMisiones.Cargar()` delega en `IDatos.Cargar<DatosMisiones>()`.
-  </Step>
-</Steps>
-
-La ruta del editor y la ruta usada por `Resources.Load` cumplen funciones diferentes: la primera localiza los datos predeterminados del paquete; la segunda identifica el recurso que Unity puede cargar en ejecución. fileciteturn453file0
-
-
-# Modelo de datos (/docs/misiones/v1/fundamentos/modelo-de-datos)
-
-
-
-La pieza disponible actualmente es `DatosMisiones`, una clase de datos que hereda de `IDatos` de `Pandora.Motor`. Su responsabilidad es localizar la base de datos de misiones y proporcionar acceso a ella. fileciteturn453file0
-
-## Acceso global [#acceso-global]
-
-`DatosMisiones.I` mantiene una instancia cargada desde:
-
-```text
-Resources/Datos/DatosMisiones
-```
-
-La carga utiliza `Resources.Load` y devuelve el recurso `DatosMisiones` existente. fileciteturn453file0
-
-## Carga de una copia [#carga-de-una-copia]
-
-`DatosMisiones.Cargar()` delega en `IDatos.Cargar<DatosMisiones>()`. Esto debe entenderse como un mecanismo diferente al acceso de la propiedad `I`: la aplicación puede trabajar con una copia cargada mediante la infraestructura genérica de datos. fileciteturn453file0
-
-<Callout title="Datos frente a estado" type="info">
-  La base de datos define contenido. El estado de una misión activa —por ejemplo, si un objetivo fue completado— debe pertenecer al sistema de ejecución que consuma esos datos, no a `DatosMisiones`.
-</Callout>
 
 
 # Alexandria (/docs/nucleo/v1/sistemas/alexandria)
@@ -4369,6 +4369,224 @@ Transform visual
 ```
 
 En un juego en red puede utilizarse junto a Eco, pero debe permanecer separado del estado autoritativo que se sincroniza.
+
+
+# Configurar la entrada (/docs/personaje/v1/guias/configurar-entrada)
+
+
+
+La entrada de `Jugador` está separada de la resolución física mediante `ControladorEntradaJugador`.
+
+<div className="fd-steps">
+  <div className="fd-step">
+    ### Preparar el controlador [#preparar-el-controlador-step]
+
+    Asegúrate de que `Jugador` disponga de una instancia de `ControladorEntradaJugador`. La implementación actual la crea automáticamente cuando no existe.
+  </div>
+
+  <div className="fd-step">
+    ### Conectar la fuente de entrada [#conectar-la-fuente-de-entrada-step]
+
+    Haz que tu sistema de input entregue movimiento y acciones de salto a la capa de entrada, en lugar de modificar directamente el `Transform` del personaje.
+  </div>
+
+  <div className="fd-step">
+    ### Configurar la cámara [#configurar-la-cámara-step]
+
+    Cuando el movimiento debe ser relativo a la cámara, asigna `Jugador.trCamara`. El controlador utilizará esa referencia para calcular la dirección.
+  </div>
+
+  <div className="fd-step">
+    ### Validar el resultado [#validar-el-resultado-step]
+
+    Comprueba que el input sólo expresa intención y que `Jugador` sigue siendo responsable de velocidad, gravedad, salto, pendientes y colisiones.
+
+    <Callout title="Separación recomendada" type="info">
+      La entrada decide qué quiere hacer el jugador. `Jugador` decide cómo convertir esa intención en movimiento físico.
+    </Callout>
+  </div>
+</div>
+
+
+# Configurar un jugador (/docs/personaje/v1/guias/configurar-jugador)
+
+
+
+<div className="fd-steps">
+  <div className="fd-step">
+    ### Preparar el objeto [#preparar-el-objeto-step]
+
+    Usa una jerarquía con el modelo visual y un `Animator` si vas a utilizar animación automática.
+  </div>
+
+  <div className="fd-step">
+    ### Usar `Jugador` [#usar-jugador-step]
+
+    Configura `velMovimiento`, `velSalto`, `controlAire`, `friccionSuelo`, `friccionAire`, `gravedad` y `limitePendiente` según la sensación de movimiento que busques.
+  </div>
+
+  <div className="fd-step">
+    ### Configurar entrada [#configurar-entrada-step]
+
+    Deja que `ControladorEntradaJugador` sea la capa que traduzca el dispositivo de entrada a intención de movimiento y salto.
+  </div>
+
+  <div className="fd-step">
+    ### Configurar cámara [#configurar-cámara-step]
+
+    Asigna `trCamara` para que la dirección del movimiento pueda calcularse respecto a la orientación de la cámara.
+  </div>
+
+  <div className="fd-step">
+    ### Probar estados [#probar-estados-step]
+
+    Comprueba suelo, salto, caída, pendiente y golpe de techo. Estos estados alimentan tanto la locomoción como la presentación.
+  </div>
+</div>
+
+
+# Configurar un personaje (/docs/personaje/v1/guias/configurar-personaje)
+
+
+
+<div className="fd-steps">
+  <div className="fd-step">
+    ### Preparar el GameObject [#preparar-el-gameobject-step]
+
+    Crea el objeto raíz del personaje y coloca el modelo visual en la jerarquía esperada.
+  </div>
+
+  <div className="fd-step">
+    ### Añadir el controlador [#añadir-el-controlador-step]
+
+    Configura `Personaje` como controlador de movimiento. Revisa `velMovimiento`, `gravedad`, `tiempoCancelarMovimiento` y `distanciaMinima`.
+  </div>
+
+  <div className="fd-step">
+    ### Preparar locomoción y sensores [#preparar-locomoción-y-sensores-step]
+
+    Asegúrate de que `Locomocion` pueda inicializarse y que el objeto tenga la geometría necesaria para detectar suelo y superficies.
+  </div>
+
+  <div className="fd-step">
+    ### Crear una ruta [#crear-una-ruta-step]
+
+    Añade `PuntoRuta` y asígnalos a `camino`. El controlador utiliza el índice actual para seleccionar el objetivo.
+  </div>
+
+  <div className="fd-step">
+    ### Probar el recorrido [#probar-el-recorrido-step]
+
+    Ejecuta el personaje y verifica que avance entre puntos, aplique gravedad y vuelva al primer punto cuando complete la lista.
+
+    <Callout title="Importante" type="warn">
+      `Personaje` recorre puntos. Si necesitas generar rutas dinámicamente o evitar obstáculos, intégralo con un sistema de navegación y utiliza Personaje como capa de locomoción.
+    </Callout>
+  </div>
+</div>
+
+
+# Crear una ruta (/docs/personaje/v1/guias/crear-ruta)
+
+
+
+Una ruta de Personaje es una secuencia de `PuntoRuta` que actúan como posiciones objetivo.
+
+<div className="fd-steps">
+  <div className="fd-step">
+    ### Crear los puntos [#crear-los-puntos-step]
+
+    Añade objetos que representen cada posición y configúralos como `PuntoRuta`.
+  </div>
+
+  <div className="fd-step">
+    ### Ordenar la ruta [#ordenar-la-ruta-step]
+
+    Mantén los puntos en el orden en el que debe recorrerlos el personaje. El controlador utiliza un índice sobre `camino`.
+  </div>
+
+  <div className="fd-step">
+    ### Asignar la lista [#asignar-la-lista-step]
+
+    Asigna los puntos a la lista `camino` de `Personaje`.
+  </div>
+
+  <div className="fd-step">
+    ### Ajustar la distancia [#ajustar-la-distancia-step]
+
+    `distanciaMinima` determina cuándo el personaje considera alcanzado el punto y pasa al siguiente.
+  </div>
+
+  <div className="fd-step">
+    ### Verificar el ciclo [#verificar-el-ciclo-step]
+
+    La implementación actual vuelve al primer punto cuando llega al último, por lo que una ruta se comporta como un recorrido cíclico.
+  </div>
+</div>
+
+
+# Guías (/docs/personaje/v1/guias/index)
+
+
+
+<Cards>
+  <Card title="Configurar un personaje" href="/docs/personaje/v1/guias/configurar-personaje">
+    Prepara un personaje que recorre una ruta.
+  </Card>
+
+  <Card title="Configurar un jugador" href="/docs/personaje/v1/guias/configurar-jugador">
+    Configura control humano, salto y cámara.
+  </Card>
+
+  <Card title="Crear una ruta" href="/docs/personaje/v1/guias/crear-ruta">
+    Define puntos de ruta y su recorrido cíclico.
+  </Card>
+
+  <Card title="Configurar la entrada" href="/docs/personaje/v1/guias/configurar-entrada">
+    Separa el sistema de input de la locomoción.
+  </Card>
+
+  <Card title="Suavizar otro personaje" href="/docs/personaje/v1/guias/suavizar-otro-personaje">
+    Suaviza visualmente posiciones y rotaciones externas.
+  </Card>
+</Cards>
+
+
+# Suavizar otro personaje (/docs/personaje/v1/guias/suavizar-otro-personaje)
+
+
+
+`SuavizadoPosicion` y `SuavizadoRotacion` son útiles cuando un personaje recibe cambios de posición u orientación desde una fuente externa.
+
+<div className="fd-steps">
+  <div className="fd-step">
+    ### Separar el estado lógico [#separar-el-estado-lógico-step]
+
+    Mantén la posición y rotación reales en la capa que posee la autoridad del movimiento.
+  </div>
+
+  <div className="fd-step">
+    ### Aplicar el suavizado [#aplicar-el-suavizado-step]
+
+    Utiliza `SuavizadoPosicion` y `SuavizadoRotacion` sobre la representación visual para amortiguar los cambios.
+  </div>
+
+  <div className="fd-step">
+    ### Ajustar la respuesta [#ajustar-la-respuesta-step]
+
+    Busca un equilibrio entre respuesta inmediata y continuidad visual. Un suavizado excesivo introduce sensación de retraso.
+  </div>
+
+  <div className="fd-step">
+    ### Usarlo con red [#usarlo-con-red-step]
+
+    Cuando el estado procede de Eco, el valor sincronizado sigue siendo la referencia lógica y el suavizado sólo modifica la presentación local.
+
+    <Callout title="No confundir conceptos" type="warn">
+      Suavizar una transformación no corrige por sí mismo latencia, predicción, reconciliación ni autoridad de red.
+    </Callout>
+  </div>
+</div>
 
 
 # AnimacionPersonaje (/docs/personaje/v1/referencia/animacion-personaje)
@@ -15651,224 +15869,6 @@ El modelo corresponde al de los protocolos TCP y UDP de TNet, pero Eco utiliza `
 <Card title="TNet" href="https://github.com/tasharen/tnet">
   Repositorio upstream.
 </Card>
-
-
-# Configurar la entrada (/docs/personaje/v1/guias/configurar-entrada)
-
-
-
-La entrada de `Jugador` está separada de la resolución física mediante `ControladorEntradaJugador`.
-
-<div className="fd-steps">
-  <div className="fd-step">
-    ### Preparar el controlador [#preparar-el-controlador-step]
-
-    Asegúrate de que `Jugador` disponga de una instancia de `ControladorEntradaJugador`. La implementación actual la crea automáticamente cuando no existe.
-  </div>
-
-  <div className="fd-step">
-    ### Conectar la fuente de entrada [#conectar-la-fuente-de-entrada-step]
-
-    Haz que tu sistema de input entregue movimiento y acciones de salto a la capa de entrada, en lugar de modificar directamente el `Transform` del personaje.
-  </div>
-
-  <div className="fd-step">
-    ### Configurar la cámara [#configurar-la-cámara-step]
-
-    Cuando el movimiento debe ser relativo a la cámara, asigna `Jugador.trCamara`. El controlador utilizará esa referencia para calcular la dirección.
-  </div>
-
-  <div className="fd-step">
-    ### Validar el resultado [#validar-el-resultado-step]
-
-    Comprueba que el input sólo expresa intención y que `Jugador` sigue siendo responsable de velocidad, gravedad, salto, pendientes y colisiones.
-
-    <Callout title="Separación recomendada" type="info">
-      La entrada decide qué quiere hacer el jugador. `Jugador` decide cómo convertir esa intención en movimiento físico.
-    </Callout>
-  </div>
-</div>
-
-
-# Configurar un jugador (/docs/personaje/v1/guias/configurar-jugador)
-
-
-
-<div className="fd-steps">
-  <div className="fd-step">
-    ### Preparar el objeto [#preparar-el-objeto-step]
-
-    Usa una jerarquía con el modelo visual y un `Animator` si vas a utilizar animación automática.
-  </div>
-
-  <div className="fd-step">
-    ### Usar `Jugador` [#usar-jugador-step]
-
-    Configura `velMovimiento`, `velSalto`, `controlAire`, `friccionSuelo`, `friccionAire`, `gravedad` y `limitePendiente` según la sensación de movimiento que busques.
-  </div>
-
-  <div className="fd-step">
-    ### Configurar entrada [#configurar-entrada-step]
-
-    Deja que `ControladorEntradaJugador` sea la capa que traduzca el dispositivo de entrada a intención de movimiento y salto.
-  </div>
-
-  <div className="fd-step">
-    ### Configurar cámara [#configurar-cámara-step]
-
-    Asigna `trCamara` para que la dirección del movimiento pueda calcularse respecto a la orientación de la cámara.
-  </div>
-
-  <div className="fd-step">
-    ### Probar estados [#probar-estados-step]
-
-    Comprueba suelo, salto, caída, pendiente y golpe de techo. Estos estados alimentan tanto la locomoción como la presentación.
-  </div>
-</div>
-
-
-# Configurar un personaje (/docs/personaje/v1/guias/configurar-personaje)
-
-
-
-<div className="fd-steps">
-  <div className="fd-step">
-    ### Preparar el GameObject [#preparar-el-gameobject-step]
-
-    Crea el objeto raíz del personaje y coloca el modelo visual en la jerarquía esperada.
-  </div>
-
-  <div className="fd-step">
-    ### Añadir el controlador [#añadir-el-controlador-step]
-
-    Configura `Personaje` como controlador de movimiento. Revisa `velMovimiento`, `gravedad`, `tiempoCancelarMovimiento` y `distanciaMinima`.
-  </div>
-
-  <div className="fd-step">
-    ### Preparar locomoción y sensores [#preparar-locomoción-y-sensores-step]
-
-    Asegúrate de que `Locomocion` pueda inicializarse y que el objeto tenga la geometría necesaria para detectar suelo y superficies.
-  </div>
-
-  <div className="fd-step">
-    ### Crear una ruta [#crear-una-ruta-step]
-
-    Añade `PuntoRuta` y asígnalos a `camino`. El controlador utiliza el índice actual para seleccionar el objetivo.
-  </div>
-
-  <div className="fd-step">
-    ### Probar el recorrido [#probar-el-recorrido-step]
-
-    Ejecuta el personaje y verifica que avance entre puntos, aplique gravedad y vuelva al primer punto cuando complete la lista.
-
-    <Callout title="Importante" type="warn">
-      `Personaje` recorre puntos. Si necesitas generar rutas dinámicamente o evitar obstáculos, intégralo con un sistema de navegación y utiliza Personaje como capa de locomoción.
-    </Callout>
-  </div>
-</div>
-
-
-# Crear una ruta (/docs/personaje/v1/guias/crear-ruta)
-
-
-
-Una ruta de Personaje es una secuencia de `PuntoRuta` que actúan como posiciones objetivo.
-
-<div className="fd-steps">
-  <div className="fd-step">
-    ### Crear los puntos [#crear-los-puntos-step]
-
-    Añade objetos que representen cada posición y configúralos como `PuntoRuta`.
-  </div>
-
-  <div className="fd-step">
-    ### Ordenar la ruta [#ordenar-la-ruta-step]
-
-    Mantén los puntos en el orden en el que debe recorrerlos el personaje. El controlador utiliza un índice sobre `camino`.
-  </div>
-
-  <div className="fd-step">
-    ### Asignar la lista [#asignar-la-lista-step]
-
-    Asigna los puntos a la lista `camino` de `Personaje`.
-  </div>
-
-  <div className="fd-step">
-    ### Ajustar la distancia [#ajustar-la-distancia-step]
-
-    `distanciaMinima` determina cuándo el personaje considera alcanzado el punto y pasa al siguiente.
-  </div>
-
-  <div className="fd-step">
-    ### Verificar el ciclo [#verificar-el-ciclo-step]
-
-    La implementación actual vuelve al primer punto cuando llega al último, por lo que una ruta se comporta como un recorrido cíclico.
-  </div>
-</div>
-
-
-# Guías (/docs/personaje/v1/guias/index)
-
-
-
-<Cards>
-  <Card title="Configurar un personaje" href="/docs/personaje/v1/guias/configurar-personaje">
-    Prepara un personaje que recorre una ruta.
-  </Card>
-
-  <Card title="Configurar un jugador" href="/docs/personaje/v1/guias/configurar-jugador">
-    Configura control humano, salto y cámara.
-  </Card>
-
-  <Card title="Crear una ruta" href="/docs/personaje/v1/guias/crear-ruta">
-    Define puntos de ruta y su recorrido cíclico.
-  </Card>
-
-  <Card title="Configurar la entrada" href="/docs/personaje/v1/guias/configurar-entrada">
-    Separa el sistema de input de la locomoción.
-  </Card>
-
-  <Card title="Suavizar otro personaje" href="/docs/personaje/v1/guias/suavizar-otro-personaje">
-    Suaviza visualmente posiciones y rotaciones externas.
-  </Card>
-</Cards>
-
-
-# Suavizar otro personaje (/docs/personaje/v1/guias/suavizar-otro-personaje)
-
-
-
-`SuavizadoPosicion` y `SuavizadoRotacion` son útiles cuando un personaje recibe cambios de posición u orientación desde una fuente externa.
-
-<div className="fd-steps">
-  <div className="fd-step">
-    ### Separar el estado lógico [#separar-el-estado-lógico-step]
-
-    Mantén la posición y rotación reales en la capa que posee la autoridad del movimiento.
-  </div>
-
-  <div className="fd-step">
-    ### Aplicar el suavizado [#aplicar-el-suavizado-step]
-
-    Utiliza `SuavizadoPosicion` y `SuavizadoRotacion` sobre la representación visual para amortiguar los cambios.
-  </div>
-
-  <div className="fd-step">
-    ### Ajustar la respuesta [#ajustar-la-respuesta-step]
-
-    Busca un equilibrio entre respuesta inmediata y continuidad visual. Un suavizado excesivo introduce sensación de retraso.
-  </div>
-
-  <div className="fd-step">
-    ### Usarlo con red [#usarlo-con-red-step]
-
-    Cuando el estado procede de Eco, el valor sincronizado sigue siendo la referencia lógica y el suavizado sólo modifica la presentación local.
-
-    <Callout title="No confundir conceptos" type="warn">
-      Suavizar una transformación no corrige por sí mismo latencia, predicción, reconciliación ni autoridad de red.
-    </Callout>
-  </div>
-</div>
 
 
 # APIs de bajo nivel (/docs/red/v1/referencia/api/bajo-nivel)
