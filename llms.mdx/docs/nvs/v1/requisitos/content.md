@@ -36,7 +36,7 @@ No todos los módulos son independientes:
 
 * `Vesta` utiliza `UnityEngine.Pool.ObjectPool<GameObject>`.
 * `Lineas` utiliza Unity Burst, Collections, Mathematics y Jobs; contiene adaptadores específicos para URP y HDRP. Comprueba las dependencias resueltas del proyecto, porque no todas aparecen como dependencias directas en el manifiesto.
-* `IMGUI` está limitado a Editor y utiliza el namespace `Nvl.Interno`. Varios estilos e iconos se cargan desde rutas bajo `Assets/Pandora/Recursos/`.
+* `IMGUI` está limitado a Editor y utiliza el namespace `Nvl.Interno`. `Interfaz` carga iconos desde `Assets/Plugins/Nervelink/Pandora/Datos/Motor/Interfaz/`; `Estilo` y `Icono` utilizan recursos bajo `Assets/Pandora/Recursos/`; y `Colores` carga `Assets/Pandora/Datos/Motor/Resources/Colores/Colores.asset`.
 * El catálogo de `Iconos` utiliza el namespace `Pandora.Motor`; los controles IMGUI y el catálogo de iconos no son la misma API.
 * `Primitivas` está limitado a Editor y carga mallas y ajustes mediante `AssetDatabase`.
 * `Produccion` utiliza APIs de Editor, BuildPipeline y, para publicar, SteamCMD.

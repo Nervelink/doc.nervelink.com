@@ -47,6 +47,8 @@ public sealed class ControlEnemigo : MonoBehaviour
 
 Sin `[NixObjetivo]`, el método se ejecuta en todas las instancias encontradas de ese tipo. Con el atributo, el comando exige un objetivo como primer argumento, antes de los parámetros del método. Por ejemplo: `curar @EnemigoOrco 25`.
 
+El objetivo se consume durante la ejecución y **no forma parte de la firma del método**. En el ejemplo, el método recibe únicamente `cantidad`; no añadas un parámetro `Objetivo` a `Curar`.
+
 ## Nombre y sobrecargas [#nombre-y-sobrecargas]
 
 Puedes declarar varias firmas con el mismo nombre para ofrecer sobrecargas. El parser evalúa la entrada frente a las firmas disponibles y selecciona una coincidencia completa.

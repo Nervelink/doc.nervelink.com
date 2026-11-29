@@ -1397,7 +1397,7 @@ No todos los módulos son independientes:
 
 * `Vesta` utiliza `UnityEngine.Pool.ObjectPool<GameObject>`.
 * `Lineas` utiliza Unity Burst, Collections, Mathematics y Jobs; contiene adaptadores específicos para URP y HDRP. Comprueba las dependencias resueltas del proyecto, porque no todas aparecen como dependencias directas en el manifiesto.
-* `IMGUI` está limitado a Editor y utiliza el namespace `Nvl.Interno`. Varios estilos e iconos se cargan desde rutas bajo `Assets/Pandora/Recursos/`.
+* `IMGUI` está limitado a Editor y utiliza el namespace `Nvl.Interno`. `Interfaz` carga iconos desde `Assets/Plugins/Nervelink/Pandora/Datos/Motor/Interfaz/`; `Estilo` y `Icono` utilizan recursos bajo `Assets/Pandora/Recursos/`; y `Colores` carga `Assets/Pandora/Datos/Motor/Resources/Colores/Colores.asset`.
 * El catálogo de `Iconos` utiliza el namespace `Pandora.Motor`; los controles IMGUI y el catálogo de iconos no son la misma API.
 * `Primitivas` está limitado a Editor y carga mallas y ajustes mediante `AssetDatabase`.
 * `Produccion` utiliza APIs de Editor, BuildPipeline y, para publicar, SteamCMD.
@@ -2213,6 +2213,84 @@ El paquete `com.pandora.modulo.camara` declara actualmente:
 El difuminado puede aumentar coste de render y memoria. `Resolucion`, `RegionDifuminada` y `actualizacionMax` existen precisamente para limitar ese coste. fileciteturn419file0
 
 
+# Arquitectura (/docs/misiones/v1/fundamentos/arquitectura)
+
+
+
+`Misiones` está diseñado como una capa de datos apoyada sobre `Pandora.Motor`. El manifiesto declara una futura lógica de misión principal, secundarias y ramificaciones, pero la implementación actual visible en el repositorio se reduce a `DatosMisiones`. fileciteturn451file0
+
+```text
+Pandora.Motor
+      │
+      ▼
+    IDatos
+      │
+      ▼
+DatosMisiones
+      │
+      ▼
+Resources/Datos/DatosMisiones
+```
+
+La separación es útil porque permite que la definición de misiones permanezca fuera de los sistemas de gameplay que posteriormente consuman esos datos.
+
+<Callout title="Límite actual" type="warn">
+  No existe actualmente en el árbol analizado un controlador de estado de misión, evaluador de objetivos, gestor de ramas ni resolvedor de recompensas. La documentación no los trata como API disponible.
+</Callout>
+
+
+# Ciclo de carga (/docs/misiones/v1/fundamentos/ciclo-de-carga)
+
+
+
+El módulo utiliza dos rutas de acceso principales.
+
+<Steps>
+  <Step>
+    En el editor, `DatosMisiones` se inicializa mediante `IDatos.Inicializar<DatosMisiones>()`.
+  </Step>
+
+  <Step>
+    La ruta predeterminada de datos se define como `Assets/Pandora/Datos/Misiones/Resources`.
+  </Step>
+
+  <Step>
+    En ejecución, `DatosMisiones.I` busca `Datos/DatosMisiones` mediante `Resources.Load`.
+  </Step>
+
+  <Step>
+    Cuando se necesita una carga independiente, `DatosMisiones.Cargar()` delega en `IDatos.Cargar<DatosMisiones>()`.
+  </Step>
+</Steps>
+
+La ruta del editor y la ruta usada por `Resources.Load` cumplen funciones diferentes: la primera localiza los datos predeterminados del paquete; la segunda identifica el recurso que Unity puede cargar en ejecución. fileciteturn453file0
+
+
+# Modelo de datos (/docs/misiones/v1/fundamentos/modelo-de-datos)
+
+
+
+La pieza disponible actualmente es `DatosMisiones`, una clase de datos que hereda de `IDatos` de `Pandora.Motor`. Su responsabilidad es localizar la base de datos de misiones y proporcionar acceso a ella. fileciteturn453file0
+
+## Acceso global [#acceso-global]
+
+`DatosMisiones.I` mantiene una instancia cargada desde:
+
+```text
+Resources/Datos/DatosMisiones
+```
+
+La carga utiliza `Resources.Load` y devuelve el recurso `DatosMisiones` existente. fileciteturn453file0
+
+## Carga de una copia [#carga-de-una-copia]
+
+`DatosMisiones.Cargar()` delega en `IDatos.Cargar<DatosMisiones>()`. Esto debe entenderse como un mecanismo diferente al acceso de la propiedad `I`: la aplicación puede trabajar con una copia cargada mediante la infraestructura genérica de datos. fileciteturn453file0
+
+<Callout title="Datos frente a estado" type="info">
+  La base de datos define contenido. El estado de una misión activa —por ejemplo, si un objetivo fue completado— debe pertenecer al sistema de ejecución que consuma esos datos, no a `DatosMisiones`.
+</Callout>
+
+
 # Cargar los datos (/docs/misiones/v1/guias/cargar-datos)
 
 
@@ -2328,81 +2406,545 @@ Assets/Pandora/Datos/Misiones/Resources
 Esto forma parte del tooling de datos; no es una operación que el gameplay deba repetir manualmente. fileciteturn453file0
 
 
-# Arquitectura (/docs/misiones/v1/fundamentos/arquitectura)
+# Análisis y tokenización (/docs/nix/v1/fundamentos/analisis-y-tokenizacion)
 
 
 
-`Misiones` está diseñado como una capa de datos apoyada sobre `Pandora.Motor`. El manifiesto declara una futura lógica de misión principal, secundarias y ramificaciones, pero la implementación actual visible en el repositorio se reduce a `DatosMisiones`. fileciteturn451file0
+# Análisis y tokenización [#análisis-y-tokenización]
+
+AnalisisComando interpreta el nombre y compara los argumentos con las firmas registradas. Tokenizador delega cada valor a un analizador compatible con el tipo esperado.
+
+## Estados de análisis [#estados-de-análisis]
+
+Los analizadores reconocen valores completos, prefijos parciales o entradas inválidas. Estos estados permiten mostrar feedback mientras el usuario escribe y diferenciar un comando desconocido de argumentos incorrectos.
+
+| Estado   | Significado                                              |
+| -------- | -------------------------------------------------------- |
+| Completo | El texto representa un valor válido del tipo esperado.   |
+| Parcial  | El texto puede completarse hasta formar un valor válido. |
+| Fallido  | El texto no puede convertirse en el valor esperado.      |
+
+## Tipos con analizadores [#tipos-con-analizadores]
+
+La implementación incluye analizadores para booleanos, caracteres, cadenas, números, enumeraciones, Color, Quaternion, Rect, vectores y listas, además de tipos internos de Nix.
+
+## Formatos [#formatos]
+
+<Tabs items="['Vectores', 'Color', 'Listas', 'Texto y booleanos']">
+  <Tab value="Vectores">
+    Los vectores utilizan tuplas cuyos componentes se interpretan según el tipo esperado: (10, 4, 2) o (0.25, 0.5).
+  </Tab>
+
+  <Tab value="Color">
+    Admite nombres de color, hexadecimal y tuplas de canales: rojo, #FF8800, (1, 0.5, 0, 1).
+  </Tab>
+
+  <Tab value="Listas">
+    Las listas usan corchetes. El tipo de cada elemento deriva del tipo esperado por el parámetro: [1, 2, 3].
+  </Tab>
+
+  <Tab value="Texto y booleanos">
+    Las cadenas con espacios se escriben entre comillas. El conversor booleano actual reconoce si y no.
+  </Tab>
+</Tabs>
+
+No supongas que todos los tipos .NET o Unity son analizables. Comprueba el analizador concreto y el tipo esperado.
+
+## Extender el parser [#extender-el-parser]
+
+Implementa ITokenAnalisis para declarar el tipo, analizar el estado del texto y convertirlo al valor final. Registra una fábrica en RegistroAnalisis cuando el analizador necesite una construcción específica.
+
+Las sugerencias se implementan aparte mediante ISugerencia y \[SugeridorPara]. Un proveedor de sugerencias no sustituye la validación del analizador.
+
+## Discrepancias conocidas [#discrepancias-conocidas]
+
+<Accordions>
+  <Accordion title="Booleanos: implementación frente a tests">
+    ConvertirBool implementa si/no y sus prefijos parciales. Algunos tests esperan true/false. No documentes estos últimos como soportados hasta que código y tests estén reconciliados.
+  </Accordion>
+
+  <Accordion title="Comandos delimitados: apertura y cierre">
+    ConvertirComandoDelimitado implementa <comando>: apertura con < y cierre con >. BoundCommandParserTests.cs espera el orden opuesto. La etiqueta de ayuda también indica <comando arg>.
+  </Accordion>
+</Accordions>
+
+
+# Arquitectura (/docs/nix/v1/fundamentos/arquitectura)
+
+
+
+# Arquitectura [#arquitectura]
+
+Nix se divide en dos áreas coordinadas: la terminal lógica y la interfaz Unity. La separación evita que el parser dependa de la presentación visual.
+
+## Componentes principales [#componentes-principales]
+
+| Componente         | Función                                                                           |
+| ------------------ | --------------------------------------------------------------------------------- |
+| Nix                | MonoBehaviour que controla activación, configuración y ciclo de vida de la vista. |
+| VistaTerminal      | Crea una instancia de Terminal y compone los elementos visuales.                  |
+| Terminal           | Mantiene registro, análisis, ejecución, eventos e historial.                      |
+| RegistroComando    | Descubre y agrupa métodos registrados.                                            |
+| AnalisisComando    | Evalúa la entrada frente a las firmas disponibles.                                |
+| Tokenizador        | Reconoce y convierte argumentos tipados.                                          |
+| EjecutorComando    | Resuelve inyección y objetivos e invoca el método.                                |
+| RegistroSugerencia | Descubre proveedores de autocompletado.                                           |
+| RegistroAnalisis   | Crea y ordena analizadores de tokens.                                             |
+
+## Estructura del código [#estructura-del-código]
+
+<Files>
+  <Folder name="src/Assets/NerveLink/Nix">
+    <Folder name="Scripts">
+      <Folder name="Terminal">
+        <Folder name="Atributos" />
+
+        <Folder name="Comando" />
+
+        <Folder name="Objetivos" />
+
+        <Folder name="Sugerencias" />
+
+        <Folder name="Token" />
+
+        <File name="Inyector.cs" />
+
+        <File name="Terminal.cs" />
+      </Folder>
+
+      <Folder name="UI">
+        <File name="Nix.cs" />
+
+        <File name="VistaTerminal.cs" />
+
+        <File name="EditorTerminalUI.cs" />
+      </Folder>
+
+      <Folder name="Comandos" />
+
+      <Folder name="ScriptableObjects" />
+
+      <Folder name="Editor">
+        <Folder name="Tests" />
+      </Folder>
+    </Folder>
+
+    <Folder name="UI">
+      <Folder name="UXML" />
+
+      <Folder name="USS" />
+
+      <Folder name="Icons" />
+    </Folder>
+
+    <Folder name="Resources">
+      <Folder name="Nix">
+        <File name="NixTerminal.prefab" />
+      </Folder>
+    </Folder>
+  </Folder>
+</Files>
+
+## Flujo general [#flujo-general]
 
 ```text
-Pandora.Motor
-      │
-      ▼
-    IDatos
-      │
-      ▼
-DatosMisiones
-      │
-      ▼
-Resources/Datos/DatosMisiones
+Nix (controlador Unity)
+  └── VistaTerminal
+        └── Terminal
+              ├── RegistroComando
+              ├── AnalisisComando
+              │     └── Tokenizador
+              ├── RegistroSugerencia
+              ├── ObjetivoEscena
+              └── EjecutorComando
 ```
 
-La separación es útil porque permite que la definición de misiones permanezca fuera de los sistemas de gameplay que posteriormente consuman esos datos.
+## Dos entradas visuales [#dos-entradas-visuales]
 
-<Callout title="Límite actual" type="warn">
-  No existe actualmente en el árbol analizado un controlador de estado de misión, evaluador de objetivos, gestor de ramas ni resolvedor de recompensas. La documentación no los trata como API disponible.
-</Callout>
+<Tabs items="['Runtime', 'Editor']">
+  <Tab value="Runtime">
+    El prefab Resources/Nix/NixTerminal.prefab contiene PanelRenderer y Nix. El componente carga TerminalConfig y construye VistaTerminal cuando el árbol visual está disponible.
+  </Tab>
+
+  <Tab value="Editor">
+    EditorTerminalUI abre una ventana desde Nerve Link → Nix. Utiliza TerminalSingleton para cargar UXML, StyleSheet y TerminalConfig.
+  </Tab>
+</Tabs>
+
+## Límites entre capas [#límites-entre-capas]
+
+* La UI presenta controles, foco, historial y sugerencias; no decide las sobrecargas por su cuenta.
+* Terminal coordina registro, análisis, inyección y ejecución.
+* Los analizadores convierten valores según el tipo que exige la firma.
+* Los proveedores de sugerencias proponen candidatos; no sustituyen la validación del parser.
+* EjecutorComando invoca métodos mediante reflexión y resuelve las instancias de escena.
+
+Nix utiliza APIs de Nvs, especialmente logging. Esta relación no convierte a Nvs en parte del módulo Nix. Nvh es también independiente. Mantén las responsabilidades y los contratos en sus respectivos repositorios.
 
 
-# Ciclo de carga (/docs/misiones/v1/fundamentos/ciclo-de-carga)
+# Fundamentos (/docs/nix/v1/fundamentos)
 
 
 
-El módulo utiliza dos rutas de acceso principales.
+# Fundamentos [#fundamentos]
+
+Nix combina un motor lógico de comandos con una interfaz visual para Unity. La separación permite utilizar el motor sin acoplar la lógica de análisis a los elementos visuales.
+
+<Cards>
+  <Card title="Arquitectura" href="/docs/nix/v1/fundamentos/arquitectura">
+    Responsabilidades y estructura del módulo.
+  </Card>
+
+  <Card title="Motor Terminal" href="/docs/nix/v1/fundamentos/motor-terminal">
+    Construcción, eventos, historial y ejecución.
+  </Card>
+
+  <Card title="Registro de comandos" href="/docs/nix/v1/fundamentos/registro-de-comandos">
+    Descubrimiento por reflexión, atributos y sobrecargas.
+  </Card>
+
+  <Card title="Análisis y tokenización" href="/docs/nix/v1/fundamentos/analisis-y-tokenizacion">
+    Estados de token, conversiones y analizadores.
+  </Card>
+
+  <Card title="Inyección y objetivos" href="/docs/nix/v1/fundamentos/inyeccion-y-objetivos">
+    Resolución de dependencias y selección de objetos.
+  </Card>
+
+  <Card title="Interfaz y ciclo de vida" href="/docs/nix/v1/fundamentos/interfaz-y-ciclo-de-vida">
+    Runtime, Editor, PanelRenderer y VistaTerminal.
+  </Card>
+</Cards>
+
+## Orden recomendado [#orden-recomendado]
 
 <Steps>
   <Step>
-    En el editor, `DatosMisiones` se inicializa mediante `IDatos.Inicializar<DatosMisiones>()`.
+    Empieza por la 
+
+    [arquitectura](./arquitectura)
+
+     para separar el controlador visual del motor lógico.
   </Step>
 
   <Step>
-    La ruta predeterminada de datos se define como `Assets/Pandora/Datos/Misiones/Resources`.
+    Comprende cómo Terminal recibe y procesa las 
+
+    [entradas](./motor-terminal)
+
+    .
   </Step>
 
   <Step>
-    En ejecución, `DatosMisiones.I` busca `Datos/DatosMisiones` mediante `Resources.Load`.
+    Revisa cómo se descubren los 
+
+    [comandos](./registro-de-comandos)
+
+    .
   </Step>
 
   <Step>
-    Cuando se necesita una carga independiente, `DatosMisiones.Cargar()` delega en `IDatos.Cargar<DatosMisiones>()`.
+    Profundiza en el 
+
+    [parser](./analisis-y-tokenizacion)
+
+     y en la 
+
+    [inyección y los objetivos](./inyeccion-y-objetivos)
+
+    .
+  </Step>
+
+  <Step>
+    Consulta el 
+
+    [ciclo de vida de la interfaz](./interfaz-y-ciclo-de-vida)
+
+     si vas a modificar UI Toolkit.
   </Step>
 </Steps>
 
-La ruta del editor y la ruta usada por `Resources.Load` cumplen funciones diferentes: la primera localiza los datos predeterminados del paquete; la segunda identifica el recurso que Unity puede cargar en ejecución. fileciteturn453file0
 
-
-# Modelo de datos (/docs/misiones/v1/fundamentos/modelo-de-datos)
+# Interfaz y ciclo de vida (/docs/nix/v1/fundamentos/interfaz-y-ciclo-de-vida)
 
 
 
-La pieza disponible actualmente es `DatosMisiones`, una clase de datos que hereda de `IDatos` de `Pandora.Motor`. Su responsabilidad es localizar la base de datos de misiones y proporcionar acceso a ella. fileciteturn453file0
+# Interfaz y ciclo de vida [#interfaz-y-ciclo-de-vida]
 
-## Acceso global [#acceso-global]
+La clase `Nix` es el `MonoBehaviour` que controla la terminal visual. `Terminal` es el motor lógico; no son intercambiables.
 
-`DatosMisiones.I` mantiene una instancia cargada desde:
+## Runtime [#runtime]
 
-```text
-Resources/Datos/DatosMisiones
+<Steps>
+  <Step>
+    El prefab 
+
+    `Resources/Nix/NixTerminal.prefab`
+
+     incorpora 
+
+    `PanelRenderer`
+
+     y el componente 
+
+    `Nix`
+
+    . El renderer tiene asignado el UXML raíz de runtime.
+  </Step>
+
+  <Step>
+    En 
+
+    `Awake`
+
+    , 
+
+    `Nix`
+
+     obtiene el renderer y prepara el ejecutor de enlaces si todavía no existe.
+  </Step>
+
+  <Step>
+    Al recargarse el árbol visual, 
+
+    `AlActualizarUI`
+
+     comprueba su versión y construye 
+
+    `VistaTerminal`
+
+     una sola vez por versión.
+  </Step>
+
+  <Step>
+    La vista localiza 
+
+    `game-window`
+
+     e 
+
+    `input-field`
+
+    , registra el foco y añade 
+
+    `TerminalActivador`
+
+     cuando existe el control esperado.
+  </Step>
+</Steps>
+
+## Unity Editor [#unity-editor]
+
+`EditorTerminalUI` abre una ventana desde **Nerve Link → Nix**. `TerminalSingleton.I` localiza el asset mediante `AssetDatabase` y carga el UXML raíz del Editor, la hoja de estilos y `TerminalConfig`.
+
+## PanelRenderer y recargas [#panelrenderer-y-recargas]
+
+`Nix` registra `AlActualizarUI` en `OnEnable` y retira el callback en `OnDisable`. Cuando cambia la versión del árbol visual, crea una nueva vista.
+
+Al modificar esta ruta, revisa:
+
+* Las suscripciones y su retirada al desactivar el componente.
+* Los nombres de los elementos UXML consultados por código.
+* El foco del `TextField`.
+* Las referencias a controles que pertenecían al árbol anterior.
+* La reconstrucción de los componentes visuales de `VistaTerminal`.
+
+## Configuración [#configuración]
+
+`TerminalConfig` define la tecla activadora, las plantillas UXML de entrada y sugerencias, los cursores, las restricciones de arrastre y la paleta de resaltadores. El asset de referencia del prefab utiliza F1.
+
+El UXML raíz de runtime pertenece al `sourceAsset` del `PanelRenderer`; no se obtiene de `TerminalConfig`. En el Editor, el UXML raíz y la hoja de estilos se cargan desde `TerminalSingleton`.
+
+## Assets serializados [#assets-serializados]
+
+El prefab y otros assets conservan identificadores de clase históricos en `m_EditorClassIdentifier`. Antes de concluir que una referencia está rota, comprueba el GUID del script y su archivo `.meta`.
+
+
+# Inyección y objetivos (/docs/nix/v1/fundamentos/inyeccion-y-objetivos)
+
+
+
+# Inyección y objetivos [#inyección-y-objetivos]
+
+Nix puede resolver algunos parámetros fuera de la línea de comandos. También permite dirigir métodos de instancia a componentes de escena.
+
+## Parámetros inyectados [#parámetros-inyectados]
+
+Marca el parámetro con \[Injectar]. El usuario no escribe ese argumento: el ejecutor solicita el valor a Terminal.Inyector.
+
+```csharp
+[Nix("estado")]
+private static void Estado([Injectar] Terminal terminal)
+{
+    terminal.Log("Terminal disponible");
+}
 ```
 
-La carga utiliza `Resources.Load` y devuelve el recurso `DatosMisiones` existente. fileciteturn453file0
+El constructor de Terminal registra automáticamente una fábrica para la propia instancia de Terminal. Otros tipos requieren una fábrica explícita.
 
-## Carga de una copia [#carga-de-una-copia]
+Inyector utiliza un diccionario indexado por el tipo exacto. No resuelve automáticamente cualquier clase derivada o interfaz compatible.
 
-`DatosMisiones.Cargar()` delega en `IDatos.Cargar<DatosMisiones>()`. Esto debe entenderse como un mecanismo diferente al acceso de la propiedad `I`: la aplicación puede trabajar con una copia cargada mediante la infraestructura genérica de datos. fileciteturn453file0
+```csharp
+terminal.Inyector.Registrar(() => servicioInventario);
+```
 
-<Callout title="Datos frente a estado" type="info">
-  La base de datos define contenido. El estado de una misión activa —por ejemplo, si un objetivo fue completado— debe pertenecer al sistema de ejecución que consuma esos datos, no a `DatosMisiones`.
+## Objetivos de escena [#objetivos-de-escena]
+
+Los métodos de instancia deben pertenecer a componentes MonoBehaviour concretos.
+
+* Sin \[NixObjetivo], el método se ejecuta en todas las instancias encontradas del tipo.
+* Con \[NixObjetivo], se analiza un parámetro de tipo Objetivo antes de los argumentos normales.
+* @todos selecciona todas las instancias del tipo.
+* @NombreGameObject compara el nombre del GameObject y ejecuta el método en las instancias coincidentes.
+* Si hay nombres duplicados, pueden seleccionarse varias instancias.
+
+```csharp
+public sealed class ControlEnemigo : MonoBehaviour
+{
+    [Nix("curar")]
+    [NixObjetivo]
+    private void Curar(int cantidad) { }
+}
+```
+
+Entrada:
+
+```text
+curar @EnemigoOrco 25
+curar @todos 10
+```
+
+## Caché de instancias [#caché-de-instancias]
+
+El registro mantiene una caché de instancias por tipo. Si el conjunto de componentes cambia durante la ejecución, revisa InvalidarInstanciaCache(Type) y el momento en que se consulta la lista.
+
+
+# Motor Terminal (/docs/nix/v1/fundamentos/motor-terminal)
+
+
+
+# Motor Terminal [#motor-terminal]
+
+Terminal es el núcleo lógico de Nix. No es el MonoBehaviour visual: representa una instancia del motor que recibe entradas, resuelve comandos y expone eventos.
+
+## Construcción [#construcción]
+
+Al crearse, prepara el inyector, el registro de comandos, el resolvedor de objetivos, los proveedores de sugerencias, los analizadores, el tokenizador, el analizador principal y el ejecutor. También inicializa el resaltado y conecta la integración de enlaces de teclado.
+
+El constructor recibe opcionalmente una PaletaResaltadores y limita el historial a 1000 entradas por defecto.
+
+## Pipeline de entrada [#pipeline-de-entrada]
+
+```text
+Enviar(texto)
+  ├─ alEnviarComando(texto)
+  ├─ alEnviar()
+  ├─ resaltado de la entrada
+  ├─ registro en historial
+  └─ EjecutorComando.Ejecutar(texto)
+       ├─ AnalisisComando.Analizar
+       ├─ Tokenizador.ConvertirValor
+       ├─ Inyector.Resolver
+       └─ MethodInfo.Invoke
+```
+
+## Eventos [#eventos]
+
+| Evento                                    | Momento                                                              |
+| ----------------------------------------- | -------------------------------------------------------------------- |
+| alLimpiar                                 | Cuando se vacía el historial.                                        |
+| alAgregarEntrada                          | Cuando se añade una entrada o log.                                   |
+| alEnviar                                  | Al comenzar el envío de una entrada, antes de la ejecución.          |
+| alEnviarComando(string)                   | Antes de analizar el texto del comando.                              |
+| alActualizarEntrada(int, TerminalEntrada) | Cuando se actualiza una entrada existente, por ejemplo una temporal. |
+| alEliminarEntrada(int)                    | Cuando se elimina una entrada del historial.                         |
+
+<Callout title="El evento no confirma el éxito" type="warn">
+  alEnviarComando y alEnviar se invocan antes de analizar y ejecutar el texto. No utilices estos eventos como confirmación de que el comando existe o terminó correctamente.
+</Callout>
+
+## API de historial [#api-de-historial]
+
+* Log(...) añade una entrada normal y elimina la más antigua cuando se alcanza el máximo configurado.
+* CrearTemporal(...) añade una entrada temporal y devuelve un HandleTemporal.
+* ActualizarTemporal(...) actualiza la entrada asociada a ese handle.
+* CerrarTemporal(...) deja de gestionar esa entrada como temporal, manteniéndola en el historial.
+* EliminarUltimaEntrada() elimina la última entrada.
+* Limpiar() vacía el historial.
+
+## Entradas silenciadas [#entradas-silenciadas]
+
+EntradasSilenciadas contiene textos que no deben mostrarse como errores normales al ejecutar. El ejecutor consulta ese conjunto antes de registrar el error de análisis.
+
+## Nota sobre varias terminales [#nota-sobre-varias-terminales]
+
+Cada instancia de Terminal construye sus registros y analizadores. Sin embargo, la integración de enlaces guarda una referencia estática (ComandosEnlazar.Terminal) y el canal de logging (Nix.canalNix) también es estático. No asumas aislamiento completo entre múltiples instancias sin revisar esos puntos.
+
+
+# Registro de comandos (/docs/nix/v1/fundamentos/registro-de-comandos)
+
+
+
+# Registro de comandos [#registro-de-comandos]
+
+Los comandos se registran mediante métodos C# decorados con \[Nix]. RegistroComando.Escanear() inspecciona los ensamblados cargados al construir Terminal.
+
+## Métodos compatibles [#métodos-compatibles]
+
+* Métodos estáticos públicos y privados.
+* Métodos de instancia en tipos concretos derivados de MonoBehaviour.
+
+Se omiten ensamblados dinámicos y ensamblados que referencian nunit.framework. Al recorrer un ensamblado con tipos parcialmente cargados, el registro utiliza los tipos disponibles de ReflectionTypeLoadException.
+
+## Nombre y sobrecargas [#nombre-y-sobrecargas]
+
+El nombre indicado en \[Nix("nombre")] es el que escribe el usuario. Si se omite, se utiliza el nombre del método. Varias firmas pueden compartir el mismo nombre para ofrecer sobrecargas.
+
+```csharp
+[Nix("teleport")]
+private static void Teleport(Vector3 posicion) { }
+
+[Nix("teleport")]
+private static void Teleport(string nombreDestino) { }
+```
+
+El analizador compara los argumentos con cada firma registrada y devuelve una coincidencia completa cuando la encuentra. Si no hay coincidencia completa, conserva la firma con mayor número de tokens completos/parciales para poder mostrar feedback de error.
+
+## Métodos estáticos y de instancia [#métodos-estáticos-y-de-instancia]
+
+<Tabs items="['Estático', 'Instancia']">
+  <Tab value="Estático">
+    El método se invoca una vez, con destino null en la reflexión.
+  </Tab>
+
+  <Tab value="Instancia">
+    El método debe pertenecer a un MonoBehaviour concreto. Sin [NixObjetivo], se ejecuta en todas las instancias encontradas de ese tipo.
+  </Tab>
+</Tabs>
+
+## Atributos asociados [#atributos-asociados]
+
+| Atributo          | Uso                                                        |
+| ----------------- | ---------------------------------------------------------- |
+| \[Nix]            | Registra método, nombre visible y activación inicial.      |
+| \[NixDescripcion] | Proporciona descripción para ayuda y presentación.         |
+| \[NixEtiqueta]    | Agrupa nombres de comandos mediante etiquetas.             |
+| \[NixObjetivo]    | Exige seleccionar un objetivo para un método de instancia. |
+
+## Registro manual [#registro-manual]
+
+RegistrarTipo(Type) permite escanear explícitamente los métodos de un tipo. El registro inicial no se repite automáticamente cada vez que aparece un nuevo componente o ensamblado en escena.
+
+## Caché de instancias [#caché-de-instancias]
+
+El registro cachea las instancias de cada tipo mediante Object.FindObjectsByType. InvalidarInstanciaCache(Type) elimina una entrada de caché. El ejecutor vuelve a consultar el tipo si detecta referencias nulas en la lista cacheada.
+
+## Activación y etiquetas [#activación-y-etiquetas]
+
+El estado de activación se aplica por nombre de comando. Las sobrecargas que comparten nombre comparten estado. ActivarEtiqueta y DesactivarEtiqueta actúan sobre los nombres asociados a esa etiqueta.
+
+<Callout title="No es un sistema de permisos" type="warn">
+  Desactivar u ocultar un comando no protege su método frente a otras vías de invocación. Los comandos sensibles deben validar permisos en su propia lógica.
 </Callout>
 
 
@@ -2606,6 +3148,8 @@ public sealed class ControlEnemigo : MonoBehaviour
 ```
 
 Sin `[NixObjetivo]`, el método se ejecuta en todas las instancias encontradas de ese tipo. Con el atributo, el comando exige un objetivo como primer argumento, antes de los parámetros del método. Por ejemplo: `curar @EnemigoOrco 25`.
+
+El objetivo se consume durante la ejecución y **no forma parte de la firma del método**. En el ejemplo, el método recibe únicamente `cantidad`; no añadas un parámetro `Objetivo` a `Curar`.
 
 ## Nombre y sobrecargas [#nombre-y-sobrecargas]
 
@@ -3250,548 +3794,6 @@ No presupongas que cualquier clase o struct es compatible. El parser debe tener 
 Hay diferencias conocidas entre implementación y tests para los booleanos y comandos delimitados. Consulta [Análisis y tokenización](/docs/nix/v1/fundamentos/analisis-y-tokenizacion) antes de depender de esos formatos.
 
 
-# Análisis y tokenización (/docs/nix/v1/fundamentos/analisis-y-tokenizacion)
-
-
-
-# Análisis y tokenización [#análisis-y-tokenización]
-
-AnalisisComando interpreta el nombre y compara los argumentos con las firmas registradas. Tokenizador delega cada valor a un analizador compatible con el tipo esperado.
-
-## Estados de análisis [#estados-de-análisis]
-
-Los analizadores reconocen valores completos, prefijos parciales o entradas inválidas. Estos estados permiten mostrar feedback mientras el usuario escribe y diferenciar un comando desconocido de argumentos incorrectos.
-
-| Estado   | Significado                                              |
-| -------- | -------------------------------------------------------- |
-| Completo | El texto representa un valor válido del tipo esperado.   |
-| Parcial  | El texto puede completarse hasta formar un valor válido. |
-| Fallido  | El texto no puede convertirse en el valor esperado.      |
-
-## Tipos con analizadores [#tipos-con-analizadores]
-
-La implementación incluye analizadores para booleanos, caracteres, cadenas, números, enumeraciones, Color, Quaternion, Rect, vectores y listas, además de tipos internos de Nix.
-
-## Formatos [#formatos]
-
-<Tabs items="['Vectores', 'Color', 'Listas', 'Texto y booleanos']">
-  <Tab value="Vectores">
-    Los vectores utilizan tuplas cuyos componentes se interpretan según el tipo esperado: (10, 4, 2) o (0.25, 0.5).
-  </Tab>
-
-  <Tab value="Color">
-    Admite nombres de color, hexadecimal y tuplas de canales: rojo, #FF8800, (1, 0.5, 0, 1).
-  </Tab>
-
-  <Tab value="Listas">
-    Las listas usan corchetes. El tipo de cada elemento deriva del tipo esperado por el parámetro: [1, 2, 3].
-  </Tab>
-
-  <Tab value="Texto y booleanos">
-    Las cadenas con espacios se escriben entre comillas. El conversor booleano actual reconoce si y no.
-  </Tab>
-</Tabs>
-
-No supongas que todos los tipos .NET o Unity son analizables. Comprueba el analizador concreto y el tipo esperado.
-
-## Extender el parser [#extender-el-parser]
-
-Implementa ITokenAnalisis para declarar el tipo, analizar el estado del texto y convertirlo al valor final. Registra una fábrica en RegistroAnalisis cuando el analizador necesite una construcción específica.
-
-Las sugerencias se implementan aparte mediante ISugerencia y \[SugeridorPara]. Un proveedor de sugerencias no sustituye la validación del analizador.
-
-## Discrepancias conocidas [#discrepancias-conocidas]
-
-<Accordions>
-  <Accordion title="Booleanos: implementación frente a tests">
-    ConvertirBool implementa si/no y sus prefijos parciales. Algunos tests esperan true/false. No documentes estos últimos como soportados hasta que código y tests estén reconciliados.
-  </Accordion>
-
-  <Accordion title="Comandos delimitados: apertura y cierre">
-    ConvertirComandoDelimitado implementa <comando>: apertura con < y cierre con >. BoundCommandParserTests.cs espera el orden opuesto. La etiqueta de ayuda también indica <comando arg>.
-  </Accordion>
-</Accordions>
-
-
-# Arquitectura (/docs/nix/v1/fundamentos/arquitectura)
-
-
-
-# Arquitectura [#arquitectura]
-
-Nix se divide en dos áreas coordinadas: la terminal lógica y la interfaz Unity. La separación evita que el parser dependa de la presentación visual.
-
-## Componentes principales [#componentes-principales]
-
-| Componente         | Función                                                                           |
-| ------------------ | --------------------------------------------------------------------------------- |
-| Nix                | MonoBehaviour que controla activación, configuración y ciclo de vida de la vista. |
-| VistaTerminal      | Crea una instancia de Terminal y compone los elementos visuales.                  |
-| Terminal           | Mantiene registro, análisis, ejecución, eventos e historial.                      |
-| RegistroComando    | Descubre y agrupa métodos registrados.                                            |
-| AnalisisComando    | Evalúa la entrada frente a las firmas disponibles.                                |
-| Tokenizador        | Reconoce y convierte argumentos tipados.                                          |
-| EjecutorComando    | Resuelve inyección y objetivos e invoca el método.                                |
-| RegistroSugerencia | Descubre proveedores de autocompletado.                                           |
-| RegistroAnalisis   | Crea y ordena analizadores de tokens.                                             |
-
-## Estructura del código [#estructura-del-código]
-
-<Files>
-  <Folder name="src/Assets/NerveLink/Nix">
-    <Folder name="Scripts">
-      <Folder name="Terminal">
-        <Folder name="Atributos" />
-
-        <Folder name="Comando" />
-
-        <Folder name="Objetivos" />
-
-        <Folder name="Sugerencias" />
-
-        <Folder name="Token" />
-
-        <File name="Inyector.cs" />
-
-        <File name="Terminal.cs" />
-      </Folder>
-
-      <Folder name="UI">
-        <File name="Nix.cs" />
-
-        <File name="VistaTerminal.cs" />
-
-        <File name="EditorTerminalUI.cs" />
-      </Folder>
-
-      <Folder name="Comandos" />
-
-      <Folder name="ScriptableObjects" />
-
-      <Folder name="Editor">
-        <Folder name="Tests" />
-      </Folder>
-    </Folder>
-
-    <Folder name="UI">
-      <Folder name="UXML" />
-
-      <Folder name="USS" />
-
-      <Folder name="Icons" />
-    </Folder>
-
-    <Folder name="Resources">
-      <Folder name="Nix">
-        <File name="NixTerminal.prefab" />
-      </Folder>
-    </Folder>
-  </Folder>
-</Files>
-
-## Flujo general [#flujo-general]
-
-```text
-Nix (controlador Unity)
-  └── VistaTerminal
-        └── Terminal
-              ├── RegistroComando
-              ├── AnalisisComando
-              │     └── Tokenizador
-              ├── RegistroSugerencia
-              ├── ObjetivoEscena
-              └── EjecutorComando
-```
-
-## Dos entradas visuales [#dos-entradas-visuales]
-
-<Tabs items="['Runtime', 'Editor']">
-  <Tab value="Runtime">
-    El prefab Resources/Nix/NixTerminal.prefab contiene PanelRenderer y Nix. El componente carga TerminalConfig y construye VistaTerminal cuando el árbol visual está disponible.
-  </Tab>
-
-  <Tab value="Editor">
-    EditorTerminalUI abre una ventana desde Nerve Link → Nix. Utiliza TerminalSingleton para cargar UXML, StyleSheet y TerminalConfig.
-  </Tab>
-</Tabs>
-
-## Límites entre capas [#límites-entre-capas]
-
-* La UI presenta controles, foco, historial y sugerencias; no decide las sobrecargas por su cuenta.
-* Terminal coordina registro, análisis, inyección y ejecución.
-* Los analizadores convierten valores según el tipo que exige la firma.
-* Los proveedores de sugerencias proponen candidatos; no sustituyen la validación del parser.
-* EjecutorComando invoca métodos mediante reflexión y resuelve las instancias de escena.
-
-Nix utiliza APIs de Nvs, especialmente logging. Esta relación no convierte a Nvs en parte del módulo Nix. Nvh es también independiente. Mantén las responsabilidades y los contratos en sus respectivos repositorios.
-
-
-# Fundamentos (/docs/nix/v1/fundamentos)
-
-
-
-# Fundamentos [#fundamentos]
-
-Nix combina un motor lógico de comandos con una interfaz visual para Unity. La separación permite utilizar el motor sin acoplar la lógica de análisis a los elementos visuales.
-
-<Cards>
-  <Card title="Arquitectura" href="/docs/nix/v1/fundamentos/arquitectura">
-    Responsabilidades y estructura del módulo.
-  </Card>
-
-  <Card title="Motor Terminal" href="/docs/nix/v1/fundamentos/motor-terminal">
-    Construcción, eventos, historial y ejecución.
-  </Card>
-
-  <Card title="Registro de comandos" href="/docs/nix/v1/fundamentos/registro-de-comandos">
-    Descubrimiento por reflexión, atributos y sobrecargas.
-  </Card>
-
-  <Card title="Análisis y tokenización" href="/docs/nix/v1/fundamentos/analisis-y-tokenizacion">
-    Estados de token, conversiones y analizadores.
-  </Card>
-
-  <Card title="Inyección y objetivos" href="/docs/nix/v1/fundamentos/inyeccion-y-objetivos">
-    Resolución de dependencias y selección de objetos.
-  </Card>
-
-  <Card title="Interfaz y ciclo de vida" href="/docs/nix/v1/fundamentos/interfaz-y-ciclo-de-vida">
-    Runtime, Editor, PanelRenderer y VistaTerminal.
-  </Card>
-</Cards>
-
-## Orden recomendado [#orden-recomendado]
-
-<Steps>
-  <Step>
-    Empieza por la 
-
-    [arquitectura](./arquitectura)
-
-     para separar el controlador visual del motor lógico.
-  </Step>
-
-  <Step>
-    Comprende cómo Terminal recibe y procesa las 
-
-    [entradas](./motor-terminal)
-
-    .
-  </Step>
-
-  <Step>
-    Revisa cómo se descubren los 
-
-    [comandos](./registro-de-comandos)
-
-    .
-  </Step>
-
-  <Step>
-    Profundiza en el 
-
-    [parser](./analisis-y-tokenizacion)
-
-     y en la 
-
-    [inyección y los objetivos](./inyeccion-y-objetivos)
-
-    .
-  </Step>
-
-  <Step>
-    Consulta el 
-
-    [ciclo de vida de la interfaz](./interfaz-y-ciclo-de-vida)
-
-     si vas a modificar UI Toolkit.
-  </Step>
-</Steps>
-
-
-# Interfaz y ciclo de vida (/docs/nix/v1/fundamentos/interfaz-y-ciclo-de-vida)
-
-
-
-# Interfaz y ciclo de vida [#interfaz-y-ciclo-de-vida]
-
-La clase `Nix` es el `MonoBehaviour` que controla la terminal visual. `Terminal` es el motor lógico; no son intercambiables.
-
-## Runtime [#runtime]
-
-<Steps>
-  <Step>
-    El prefab 
-
-    `Resources/Nix/NixTerminal.prefab`
-
-     incorpora 
-
-    `PanelRenderer`
-
-     y el componente 
-
-    `Nix`
-
-    . El renderer tiene asignado el UXML raíz de runtime.
-  </Step>
-
-  <Step>
-    En 
-
-    `Awake`
-
-    , 
-
-    `Nix`
-
-     obtiene el renderer y prepara el ejecutor de enlaces si todavía no existe.
-  </Step>
-
-  <Step>
-    Al recargarse el árbol visual, 
-
-    `AlActualizarUI`
-
-     comprueba su versión y construye 
-
-    `VistaTerminal`
-
-     una sola vez por versión.
-  </Step>
-
-  <Step>
-    La vista localiza 
-
-    `game-window`
-
-     e 
-
-    `input-field`
-
-    , registra el foco y añade 
-
-    `TerminalActivador`
-
-     cuando existe el control esperado.
-  </Step>
-</Steps>
-
-## Unity Editor [#unity-editor]
-
-`EditorTerminalUI` abre una ventana desde **Nerve Link → Nix**. `TerminalSingleton.I` localiza el asset mediante `AssetDatabase` y carga el UXML raíz del Editor, la hoja de estilos y `TerminalConfig`.
-
-## PanelRenderer y recargas [#panelrenderer-y-recargas]
-
-`Nix` registra `AlActualizarUI` en `OnEnable` y retira el callback en `OnDisable`. Cuando cambia la versión del árbol visual, crea una nueva vista.
-
-Al modificar esta ruta, revisa:
-
-* Las suscripciones y su retirada al desactivar el componente.
-* Los nombres de los elementos UXML consultados por código.
-* El foco del `TextField`.
-* Las referencias a controles que pertenecían al árbol anterior.
-* La reconstrucción de los componentes visuales de `VistaTerminal`.
-
-## Configuración [#configuración]
-
-`TerminalConfig` define la tecla activadora, las plantillas UXML de entrada y sugerencias, los cursores, las restricciones de arrastre y la paleta de resaltadores. El asset de referencia del prefab utiliza F1.
-
-El UXML raíz de runtime pertenece al `sourceAsset` del `PanelRenderer`; no se obtiene de `TerminalConfig`. En el Editor, el UXML raíz y la hoja de estilos se cargan desde `TerminalSingleton`.
-
-## Assets serializados [#assets-serializados]
-
-El prefab y otros assets conservan identificadores de clase históricos en `m_EditorClassIdentifier`. Antes de concluir que una referencia está rota, comprueba el GUID del script y su archivo `.meta`.
-
-
-# Inyección y objetivos (/docs/nix/v1/fundamentos/inyeccion-y-objetivos)
-
-
-
-# Inyección y objetivos [#inyección-y-objetivos]
-
-Nix puede resolver algunos parámetros fuera de la línea de comandos. También permite dirigir métodos de instancia a componentes de escena.
-
-## Parámetros inyectados [#parámetros-inyectados]
-
-Marca el parámetro con \[Injectar]. El usuario no escribe ese argumento: el ejecutor solicita el valor a Terminal.Inyector.
-
-```csharp
-[Nix("estado")]
-private static void Estado([Injectar] Terminal terminal)
-{
-    terminal.Log("Terminal disponible");
-}
-```
-
-El constructor de Terminal registra automáticamente una fábrica para la propia instancia de Terminal. Otros tipos requieren una fábrica explícita.
-
-Inyector utiliza un diccionario indexado por el tipo exacto. No resuelve automáticamente cualquier clase derivada o interfaz compatible.
-
-```csharp
-terminal.Inyector.Registrar(() => servicioInventario);
-```
-
-## Objetivos de escena [#objetivos-de-escena]
-
-Los métodos de instancia deben pertenecer a componentes MonoBehaviour concretos.
-
-* Sin \[NixObjetivo], el método se ejecuta en todas las instancias encontradas del tipo.
-* Con \[NixObjetivo], se analiza un parámetro de tipo Objetivo antes de los argumentos normales.
-* @todos selecciona todas las instancias del tipo.
-* @NombreGameObject compara el nombre del GameObject y ejecuta el método en las instancias coincidentes.
-* Si hay nombres duplicados, pueden seleccionarse varias instancias.
-
-```csharp
-public sealed class ControlEnemigo : MonoBehaviour
-{
-    [Nix("curar")]
-    [NixObjetivo]
-    private void Curar(int cantidad) { }
-}
-```
-
-Entrada:
-
-```text
-curar @EnemigoOrco 25
-curar @todos 10
-```
-
-## Caché de instancias [#caché-de-instancias]
-
-El registro mantiene una caché de instancias por tipo. Si el conjunto de componentes cambia durante la ejecución, revisa InvalidarInstanciaCache(Type) y el momento en que se consulta la lista.
-
-
-# Motor Terminal (/docs/nix/v1/fundamentos/motor-terminal)
-
-
-
-# Motor Terminal [#motor-terminal]
-
-Terminal es el núcleo lógico de Nix. No es el MonoBehaviour visual: representa una instancia del motor que recibe entradas, resuelve comandos y expone eventos.
-
-## Construcción [#construcción]
-
-Al crearse, prepara el inyector, el registro de comandos, el resolvedor de objetivos, los proveedores de sugerencias, los analizadores, el tokenizador, el analizador principal y el ejecutor. También inicializa el resaltado y conecta la integración de enlaces de teclado.
-
-El constructor recibe opcionalmente una PaletaResaltadores y limita el historial a 1000 entradas por defecto.
-
-## Pipeline de entrada [#pipeline-de-entrada]
-
-```text
-Enviar(texto)
-  ├─ alEnviarComando(texto)
-  ├─ alEnviar()
-  ├─ resaltado de la entrada
-  ├─ registro en historial
-  └─ EjecutorComando.Ejecutar(texto)
-       ├─ AnalisisComando.Analizar
-       ├─ Tokenizador.ConvertirValor
-       ├─ Inyector.Resolver
-       └─ MethodInfo.Invoke
-```
-
-## Eventos [#eventos]
-
-| Evento                                    | Momento                                                              |
-| ----------------------------------------- | -------------------------------------------------------------------- |
-| alLimpiar                                 | Cuando se vacía el historial.                                        |
-| alAgregarEntrada                          | Cuando se añade una entrada o log.                                   |
-| alEnviar                                  | Al comenzar el envío de una entrada, antes de la ejecución.          |
-| alEnviarComando(string)                   | Antes de analizar el texto del comando.                              |
-| alActualizarEntrada(int, TerminalEntrada) | Cuando se actualiza una entrada existente, por ejemplo una temporal. |
-| alEliminarEntrada(int)                    | Cuando se elimina una entrada del historial.                         |
-
-<Callout title="El evento no confirma el éxito" type="warn">
-  alEnviarComando y alEnviar se invocan antes de analizar y ejecutar el texto. No utilices estos eventos como confirmación de que el comando existe o terminó correctamente.
-</Callout>
-
-## API de historial [#api-de-historial]
-
-* Log(...) añade una entrada normal y elimina la más antigua cuando se alcanza el máximo configurado.
-* CrearTemporal(...) añade una entrada temporal y devuelve un HandleTemporal.
-* ActualizarTemporal(...) actualiza la entrada asociada a ese handle.
-* CerrarTemporal(...) deja de gestionar esa entrada como temporal, manteniéndola en el historial.
-* EliminarUltimaEntrada() elimina la última entrada.
-* Limpiar() vacía el historial.
-
-## Entradas silenciadas [#entradas-silenciadas]
-
-EntradasSilenciadas contiene textos que no deben mostrarse como errores normales al ejecutar. El ejecutor consulta ese conjunto antes de registrar el error de análisis.
-
-## Nota sobre varias terminales [#nota-sobre-varias-terminales]
-
-Cada instancia de Terminal construye sus registros y analizadores. Sin embargo, la integración de enlaces guarda una referencia estática (ComandosEnlazar.Terminal) y el canal de logging (Nix.canalNix) también es estático. No asumas aislamiento completo entre múltiples instancias sin revisar esos puntos.
-
-
-# Registro de comandos (/docs/nix/v1/fundamentos/registro-de-comandos)
-
-
-
-# Registro de comandos [#registro-de-comandos]
-
-Los comandos se registran mediante métodos C# decorados con \[Nix]. RegistroComando.Escanear() inspecciona los ensamblados cargados al construir Terminal.
-
-## Métodos compatibles [#métodos-compatibles]
-
-* Métodos estáticos públicos y privados.
-* Métodos de instancia en tipos concretos derivados de MonoBehaviour.
-
-Se omiten ensamblados dinámicos y ensamblados que referencian nunit.framework. Al recorrer un ensamblado con tipos parcialmente cargados, el registro utiliza los tipos disponibles de ReflectionTypeLoadException.
-
-## Nombre y sobrecargas [#nombre-y-sobrecargas]
-
-El nombre indicado en \[Nix("nombre")] es el que escribe el usuario. Si se omite, se utiliza el nombre del método. Varias firmas pueden compartir el mismo nombre para ofrecer sobrecargas.
-
-```csharp
-[Nix("teleport")]
-private static void Teleport(Vector3 posicion) { }
-
-[Nix("teleport")]
-private static void Teleport(string nombreDestino) { }
-```
-
-El analizador compara los argumentos con cada firma registrada y devuelve una coincidencia completa cuando la encuentra. Si no hay coincidencia completa, conserva la firma con mayor número de tokens completos/parciales para poder mostrar feedback de error.
-
-## Métodos estáticos y de instancia [#métodos-estáticos-y-de-instancia]
-
-<Tabs items="['Estático', 'Instancia']">
-  <Tab value="Estático">
-    El método se invoca una vez, con destino null en la reflexión.
-  </Tab>
-
-  <Tab value="Instancia">
-    El método debe pertenecer a un MonoBehaviour concreto. Sin [NixObjetivo], se ejecuta en todas las instancias encontradas de ese tipo.
-  </Tab>
-</Tabs>
-
-## Atributos asociados [#atributos-asociados]
-
-| Atributo          | Uso                                                        |
-| ----------------- | ---------------------------------------------------------- |
-| \[Nix]            | Registra método, nombre visible y activación inicial.      |
-| \[NixDescripcion] | Proporciona descripción para ayuda y presentación.         |
-| \[NixEtiqueta]    | Agrupa nombres de comandos mediante etiquetas.             |
-| \[NixObjetivo]    | Exige seleccionar un objetivo para un método de instancia. |
-
-## Registro manual [#registro-manual]
-
-RegistrarTipo(Type) permite escanear explícitamente los métodos de un tipo. El registro inicial no se repite automáticamente cada vez que aparece un nuevo componente o ensamblado en escena.
-
-## Caché de instancias [#caché-de-instancias]
-
-El registro cachea las instancias de cada tipo mediante Object.FindObjectsByType. InvalidarInstanciaCache(Type) elimina una entrada de caché. El ejecutor vuelve a consultar el tipo si detecta referencias nulas en la lista cacheada.
-
-## Activación y etiquetas [#activación-y-etiquetas]
-
-El estado de activación se aplica por nombre de comando. Las sobrecargas que comparten nombre comparten estado. ActivarEtiqueta y DesactivarEtiqueta actúan sobre los nombres asociados a esa etiqueta.
-
-<Callout title="No es un sistema de permisos" type="warn">
-  Desactivar u ocultar un comando no protege su método frente a otras vías de invocación. Los comandos sensibles deben validar permisos en su propia lógica.
-</Callout>
-
-
 # Alexandria (/docs/nucleo/v1/sistemas/alexandria)
 
 
@@ -3831,6 +3833,501 @@ Define metadata del sistema.
 ```csharp
 [Sistema(int prioridad, string nombre)]
 ```
+
+
+# Almacenamiento (/docs/nvh/v1/fundamentos/almacenamiento)
+
+
+
+# Almacenamiento [#almacenamiento]
+
+Nvh combina un asset de Unity con un directorio compartido fuera de `Assets`. Las ubicaciones se centralizan en `RutasNervhub`.
+
+## Mapa de almacenamiento [#mapa-de-almacenamiento]
+
+```text
+Nervelink/
+├── Nvh/
+│   ├── ManifiestoProyecto.json
+│   ├── Temporal/
+│   └── Repositorios/
+│       ├── ManifiestoFuentes.json
+│       ├── Cache/
+│       └── Desarrollo/
+└── Pandora/
+    └── Repositorios/
+```
+
+## Qué se guarda en cada ubicación [#qué-se-guarda-en-cada-ubicación]
+
+<Cards>
+  <Card title="Catálogo" href="#catalogo">
+    Asset ScriptableObject dentro de `Assets`.
+  </Card>
+
+  <Card title="Manifiestos" href="#manifiestos">
+    Registros JSON del proyecto y de las fuentes.
+  </Card>
+
+  <Card title="Caché" href="#repositorios">
+    Copias temporales que se pueden reconstruir.
+  </Card>
+
+  <Card title="Desarrollo" href="#repositorios">
+    Copias persistentes que pueden contener cambios locales.
+  </Card>
+</Cards>
+
+## Catálogo [#catálogo]
+
+El catálogo se almacena como ScriptableObject en:
+
+```text
+Assets/NerveLink/Nvh/Datos/CatalogoPaquetes.asset
+```
+
+## Manifiestos [#manifiestos]
+
+| Archivo                   | Contenido                                                                  |
+| ------------------------- | -------------------------------------------------------------------------- |
+| `ManifiestoProyecto.json` | Instalaciones del proyecto: versión, estado, método, rutas y dependencias. |
+| `ManifiestoFuentes.json`  | Fuentes de distribución registradas localmente.                            |
+
+Ambos se serializan como JSON mediante `JsonUtility`.
+
+## Repositorios [#repositorios]
+
+| Directorio              | Finalidad                                           | Tratamiento                             |
+| ----------------------- | --------------------------------------------------- | --------------------------------------- |
+| `Cache/`                | Descargas para instalación y actualización.         | Temporal y recreable.                   |
+| `Desarrollo/`           | Trabajo y publicación de productos.                 | Persistente; conservar cambios locales. |
+| `Temporal/`             | Preparación, reemplazos y respaldos de operaciones. | Revisar antes de eliminar.              |
+| `Pandora/Repositorios/` | Repositorios del gestor independiente de Pandora.   | Separado del almacén de Nvh.            |
+
+<Tabs items="['Caché', 'Desarrollo']">
+  <Tab value="Caché">
+    La caché se utiliza para obtener una fuente durante una instalación o actualización. Sus copias son temporales y pueden descargarse otra vez cuando sea necesario.
+  </Tab>
+
+  <Tab value="Desarrollo">
+    Desarrollo conserva repositorios persistentes para preparar y publicar productos. Puede contener cambios y archivos locales del usuario; no debe borrarse ni reiniciarse automáticamente.
+  </Tab>
+</Tabs>
+
+## Raíz compartida [#raíz-compartida]
+
+La raíz compartida se calcula subiendo dos niveles desde `Application.dataPath` y combinando el resultado con `nervelink/Nervelink`. Las rutas resultantes se exponen mediante `RutasNervhub`.
+
+| Propiedad             | Ubicación relativa                        |
+| --------------------- | ----------------------------------------- |
+| `Raiz`                | `Nvh/`                                    |
+| `Repositorios`        | `Nvh/Repositorios/`                       |
+| `Cache`               | `Nvh/Repositorios/Cache/`                 |
+| `Desarrollo`          | `Nvh/Repositorios/Desarrollo/`            |
+| `ManifiestoProyecto`  | `Nvh/ManifiestoProyecto.json`             |
+| `ManifiestoFuentes`   | `Nvh/Repositorios/ManifiestoFuentes.json` |
+| `RepositoriosPandora` | `Pandora/Repositorios/`                   |
+
+<Callout title="No confundas las dos raíces" type="warn">
+  El catálogo y los archivos del producto viven dentro del proyecto Unity. Los manifiestos, temporales y repositorios se guardan en la raíz compartida fuera de `Assets`.
+</Callout>
+
+## Diferencia de capitalización [#diferencia-de-capitalización]
+
+En el árbol Git, el asset aparece bajo `Assets/NerveLink/Nvh/Datos`, mientras que la constante `RutasNervhub.RUTA_CATALOGO` utiliza `Assets/Nervelink/Nvh/Datos`. Windows normalmente no distingue ambas escrituras, pero un sistema de archivos sensible a mayúsculas sí. Esta diferencia debe corregirse en el código antes de considerar validada esa compatibilidad.
+
+
+# Arquitectura (/docs/nvh/v1/fundamentos/arquitectura)
+
+
+
+# Arquitectura [#arquitectura]
+
+Nvh es una herramienta del Editor de Unity. Separa la interfaz, la coordinación de operaciones, los gestores técnicos y los modelos persistentes. La ventana presenta acciones, pero las reglas del ciclo de vida residen en las clases de operaciones.
+
+## Mapa de componentes [#mapa-de-componentes]
+
+```text
+Unity Editor
+└── Nervhub (EditorWindow / IMGUI)
+    └── NervhubInicializador
+        ├── AlmacenNervhub
+        ├── GestorRepositorios
+        ├── GestorTareas
+        ├── ClienteGit / EjecutorProceso
+        ├── ImportadorUnityPackage
+        ├── ExportadorUnityPackage
+        └── Operaciones
+            ├── Paquetes y dependencias
+            ├── Repositorios
+            ├── Instalación y actualización
+            ├── Activación y desinstalación
+            └── Publicación
+```
+
+## Capas y responsabilidades [#capas-y-responsabilidades]
+
+<Cards>
+  <Card title="Interfaz · Nervhub" href="#interfaz">
+    Presenta el catálogo, la ficha del producto, las tareas y las acciones disponibles.
+  </Card>
+
+  <Card title="Coordinación · Operaciones" href="#operaciones">
+    Valida reglas y coordina los pasos de cada caso de uso.
+  </Card>
+
+  <Card title="Infraestructura · Gestores" href="#infraestructura">
+    Accede a almacenamiento, repositorios, procesos Git e importadores.
+  </Card>
+
+  <Card title="Persistencia · Modelos" href="/docs/nvh/v1/fundamentos/modelo-de-datos">
+    Describe los productos, versiones, fuentes y registros instalados.
+  </Card>
+</Cards>
+
+## Interfaz [#interfaz]
+
+La clase `Nervhub` hereda de `EditorWindow` y utiliza IMGUI. Se abre desde **Nerve Link → Nervhub**. Presenta categorías, productos, metadatos, dependencias, fuente y acciones disponibles.
+
+La interfaz solicita operaciones y presenta resultados. Las reglas de instalación, actualización, dependencias y publicación pertenecen a las clases de operaciones, no a la ventana.
+
+## Inicialización [#inicialización]
+
+`NervhubInicializador` utiliza `InitializeOnLoad` y expone las instancias de almacenamiento, Git, gestores y operaciones mediante propiedades estáticas. `Inicializar` crea primero las dependencias técnicas y después las operaciones que las utilizan.
+
+```text
+Inicialización
+   ↓
+Almacenamiento y modelos
+   ↓
+Cliente Git y gestores
+   ↓
+Operaciones de dominio
+   ↓
+Ventana del Editor
+```
+
+## Operaciones [#operaciones]
+
+Cada operación coordina un caso de uso completo. Por ejemplo, instalar un producto requiere validar la definición y sus dependencias, obtener la fuente, incorporar los archivos y registrar el resultado. La ventana no debería duplicar esas reglas.
+
+## Infraestructura [#infraestructura]
+
+| Componente              | Responsabilidad                        |
+| ----------------------- | -------------------------------------- |
+| `AlmacenNervhub`        | Catálogo y manifiestos.                |
+| `GestorRepositorios`    | Copias locales de Git.                 |
+| `GestorTareas`          | Progreso y cancelación de operaciones. |
+| `ClienteGit`            | Comandos Git.                          |
+| `EjecutorProceso`       | Ejecución de procesos externos.        |
+| Importador / Exportador | Intercambio de UnityPackage.           |
+
+## Cómo se recorre una solicitud [#cómo-se-recorre-una-solicitud]
+
+<Tabs items="['Desde la interfaz', 'Desde el código']">
+  <Tab value="Desde la interfaz">
+    1. El usuario selecciona un producto y una acción en `Nervhub`.
+    2. La ventana invoca la operación correspondiente.
+    3. La operación valida el estado y coordina los gestores.
+    4. El resultado se comunica a la interfaz mediante el sistema de tareas.
+  </Tab>
+
+  <Tab value="Desde el código">
+    Utiliza las propiedades de `NervhubInicializador` para acceder a las operaciones públicas. No reimplementes en una ventana o integración externa la validación que ya realiza la operación.
+  </Tab>
+</Tabs>
+
+## Ecosistema [#ecosistema]
+
+Nvh gestiona productos incorporados a un proyecto Unity. Nvs proporciona bibliotecas compartidas. Pandora es un gestor independiente de sus módulos e integraciones. Nvh puede distribuir Pandora como producto, pero no administra sus paquetes internos ni comparte su almacén de repositorios.
+
+## Código fuente [#código-fuente]
+
+<Cards>
+  <Card title="Ventana" href="https://github.com/Nervelink/nvh/blob/master/src/Assets/NerveLink/Nvh/Editor/UI/Nervhub.cs">
+    Entrada IMGUI del administrador.
+  </Card>
+
+  <Card title="Inicializador" href="https://github.com/Nervelink/nvh/blob/master/src/Assets/NerveLink/Nvh/Editor/NervhubInicializador.cs">
+    Registro y exposición de las dependencias.
+  </Card>
+
+  <Card title="Operaciones" href="https://github.com/Nervelink/nvh/tree/master/src/Assets/NerveLink/Nvh/Editor/Comunes">
+    Coordinación de casos de uso.
+  </Card>
+
+  <Card title="Git" href="https://github.com/Nervelink/nvh/tree/master/src/Assets/NerveLink/Nvh/Editor/Git">
+    Cliente Git y ejecución de procesos.
+  </Card>
+</Cards>
+
+
+# Fundamentos (/docs/nvh/v1/fundamentos)
+
+
+
+# Fundamentos [#fundamentos]
+
+Antes de utilizar las operaciones conviene distinguir qué datos describe Nvh, dónde se guardan y qué componente es responsable de cada tarea.
+
+<Cards>
+  <Card title="Arquitectura" href="/docs/nvh/v1/fundamentos/arquitectura">
+    Cómo se conectan la ventana IMGUI, el inicializador, las operaciones y la infraestructura.
+  </Card>
+
+  <Card title="Modelo de datos" href="/docs/nvh/v1/fundamentos/modelo-de-datos">
+    Qué representa cada tipo y cómo se separan definición e instalación.
+  </Card>
+
+  <Card title="Versiones y dependencias" href="/docs/nvh/v1/fundamentos/versionado-y-dependencias">
+    Cómo se comparan las versiones y cuándo una dependencia se considera satisfecha.
+  </Card>
+
+  <Card title="Almacenamiento" href="/docs/nvh/v1/fundamentos/almacenamiento">
+    Catálogo, manifiestos, Caché, Desarrollo y rutas compartidas.
+  </Card>
+</Cards>
+
+## Orden recomendado [#orden-recomendado]
+
+<div className="fd-steps">
+  <div className="fd-step">
+    ### Entender las responsabilidades \[step] [#1-entender-las-responsabilidades-step]
+
+    Empieza por [Arquitectura](./arquitectura) para saber dónde reside cada operación.
+  </div>
+
+  <div className="fd-step">
+    ### Entender los datos \[step] [#2-entender-los-datos-step]
+
+    Continúa con [Modelo de datos](./modelo-de-datos) y separa el catálogo de las instalaciones reales.
+  </div>
+
+  <div className="fd-step">
+    ### Comprender las reglas \[step] [#3-comprender-las-reglas-step]
+
+    Revisa [Versiones y dependencias](./versionado-y-dependencias) antes de crear productos relacionados.
+  </div>
+
+  <div className="fd-step">
+    ### Localizar los datos \[step] [#4-localizar-los-datos-step]
+
+    Termina con [Almacenamiento](./almacenamiento) para saber qué directorios son temporales y cuáles deben preservarse.
+  </div>
+</div>
+
+
+# Modelo de datos (/docs/nvh/v1/fundamentos/modelo-de-datos)
+
+
+
+# Modelo de datos [#modelo-de-datos]
+
+Nvh distingue tres conceptos que no deben confundirse: la definición disponible en el catálogo, el estado instalado en un proyecto y la copia local del repositorio que contiene el contenido.
+
+## Las tres piezas principales [#las-tres-piezas-principales]
+
+<Cards>
+  <Card title="Definición · Paquete" href="#definicion-del-producto">
+    Metadatos, versión, método, rutas y dependencias que describen un producto distribuible.
+  </Card>
+
+  <Card title="Instalación · Manifiesto" href="#instalacion-en-un-proyecto">
+    Estado y versión incorporados a un proyecto concreto, además de las rutas realmente registradas.
+  </Card>
+
+  <Card title="Fuente · Repositorio" href="/docs/nvh/v1/fundamentos/almacenamiento">
+    Ubicación remota y copia local utilizada para obtener o publicar contenido.
+  </Card>
+</Cards>
+
+## Tipos principales [#tipos-principales]
+
+| Tipo                 | Responsabilidad                                                         |
+| -------------------- | ----------------------------------------------------------------------- |
+| `CatalogoPaquetes`   | ScriptableObject que contiene productos disponibles.                    |
+| `Paquete`            | Identidad, metadatos, versión, categoría, dependencias, método y rutas. |
+| `VersionPaquete`     | Componentes numéricos, fase y revisión.                                 |
+| `DependenciaPaquete` | Identificador de producto y versión mínima requerida.                   |
+| `FuenteRepositorio`  | Nombre local, URL, rama y directorio dentro del repositorio.            |
+| `ManifiestoProyecto` | Registro de productos instalados.                                       |
+| `InstalacionPaquete` | Versión, estado, método, rutas instaladas y dependencias registradas.   |
+| `ManifiestoFuentes`  | Fuentes registradas en JSON.                                            |
+| `RepositorioLocal`   | Representación de una copia local de Git.                               |
+
+## Definición del producto [#definición-del-producto]
+
+`Paquete` contiene la información que utiliza el catálogo para describir y distribuir un producto. Incluye identificador, nombre, descripción, versión, categoría, método de instalación, dependencias, metadatos de autor, rutas lógicas y fuente.
+
+La definición puede cambiar con el tiempo: por ejemplo, puede publicarse una versión nueva o corregirse una ruta.
+
+## Instalación en un proyecto [#instalación-en-un-proyecto]
+
+`InstalacionPaquete` conserva el registro de la instalación concreta: identificador, versión instalada, estado, método, rutas incorporadas y dependencias registradas.
+
+<Callout title="No reconstruyas la instalación desde el catálogo actual" type="warn">
+  El catálogo puede cambiar después de instalar un producto. Para actualizar o desinstalar, Nvh necesita respetar la versión y las rutas que el manifiesto registra para esa instalación.
+</Callout>
+
+## Persistencia [#persistencia]
+
+<Tabs items="['Catálogo', 'Manifiestos', 'Repositorios']">
+  <Tab value="Catálogo">
+    `CatalogoPaquetes` se almacena como asset de Unity, dentro de `Assets`. Describe los productos disponibles.
+  </Tab>
+
+  <Tab value="Manifiestos">
+    `ManifiestoProyecto` y `ManifiestoFuentes` se serializan como JSON mediante `JsonUtility`. Guardan el estado del proyecto y las fuentes registradas.
+  </Tab>
+
+  <Tab value="Repositorios">
+    Las copias Git viven fuera de `Assets`. Se separan por tipo: Caché temporal y Desarrollo persistente.
+  </Tab>
+</Tabs>
+
+## Relaciones [#relaciones]
+
+```text
+CatalogoPaquetes
+   └── Paquete
+       ├── VersionPaquete
+       ├── DependenciaPaquete (0..n)
+       ├── FuenteRepositorio
+       └── rutasLogica (0..n)
+
+ManifiestoProyecto
+   └── InstalacionPaquete (0..n)
+       ├── versión instalada
+       ├── estado
+       ├── método
+       ├── rutasInstaladas
+       └── dependencias registradas
+```
+
+Consulta [Almacenamiento](./almacenamiento) para conocer las ubicaciones y [Versiones y dependencias](./versionado-y-dependencias) para las reglas de validación.
+
+
+# Versiones y dependencias (/docs/nvh/v1/fundamentos/versionado-y-dependencias)
+
+
+
+# Versiones y dependencias [#versiones-y-dependencias]
+
+El versionado de Nvh permite comparar versiones preliminares y estables. Las dependencias declaran una versión mínima y exigen que el producto requerido esté instalado y activo.
+
+## Formato de versión [#formato-de-versión]
+
+Una versión se compone de mayor, menor, micro, fase y revisión. Una versión estable utiliza revisión cero y no muestra sufijo.
+
+| Fase      | Representación |
+| --------- | -------------- |
+| Alfa      | `-α.n`         |
+| Beta      | `-β.n`         |
+| Candidata | `-ω.n`         |
+| Estable   | Sin sufijo     |
+
+Ejemplos:
+
+```text
+1.4.0-α.1
+1.4.0-β.2
+1.4.0-ω.1
+1.4.0
+```
+
+<Callout title="Regla de versión estable" type="info">
+  Las versiones estables utilizan revisión cero. Las fases preliminares requieren una revisión mayor que cero.
+</Callout>
+
+## Cómo se comparan [#cómo-se-comparan]
+
+`VersionPaquete.Comparar` compara los componentes en este orden:
+
+<div className="fd-steps">
+  <div className="fd-step">
+    ### Mayor \[step] [#1-mayor-step]
+
+    Compara el componente de versión mayor. Si difiere, determina el orden.
+  </div>
+
+  <div className="fd-step">
+    ### Menor \[step] [#2-menor-step]
+
+    Si el componente mayor coincide, compara el componente menor.
+  </div>
+
+  <div className="fd-step">
+    ### Micro \[step] [#3-micro-step]
+
+    Si mayor y menor coinciden, compara el componente micro.
+  </div>
+
+  <div className="fd-step">
+    ### Fase \[step] [#4-fase-step]
+
+    Si los componentes numéricos coinciden, compara la fase: Alfa, Beta, Candidata y Estable.
+  </div>
+
+  <div className="fd-step">
+    ### Revisión \[step] [#5-revisión-step]
+
+    Por último, compara el número de revisión de la fase.
+
+    El resultado de la comparación es -1, 0 o 1 según la versión comparada sea inferior, igual o superior.
+  </div>
+</div>
+
+## Dependencias [#dependencias]
+
+Una `DependenciaPaquete` declara el `paqueteID` requerido y su versión mínima.
+
+<Cards>
+  <Card title="Instalado">
+    El producto requerido debe existir en el manifiesto del proyecto.
+  </Card>
+
+  <Card title="Activo">
+    Su estado registrado debe ser `Activo`.
+  </Card>
+
+  <Card title="Versión suficiente">
+    La versión instalada debe ser igual o superior a la mínima declarada.
+  </Card>
+</Cards>
+
+## Validaciones [#validaciones]
+
+Nvh comprueba que las dependencias no estén vacías, duplicadas, autorreferenciadas ni tengan versiones inválidas. Una dependencia sólo se considera satisfecha cuando cumple simultáneamente las tres condiciones anteriores.
+
+```text
+Producto A requiere Producto B
+              │
+              ▼
+     ¿B está instalado?
+              │ sí
+              ▼
+       ¿B está activo?
+              │ sí
+              ▼
+   ¿Versión de B ≥ mínima?
+        │             │
+       sí             no
+        ▼              ▼
+ Dependencia        Bloquear
+ satisfecha         operación
+```
+
+<Callout title="Las dependencias no se instalan automáticamente" type="warn">
+  Instala y activa primero los productos requeridos. Nvh valida las relaciones, pero no descarga ni instala dependencias de forma recursiva.
+</Callout>
+
+## Dependientes [#dependientes]
+
+La relación también limita las operaciones inversas: Nvh impide desactivar o desinstalar un producto mientras haya otras instalaciones que dependan de él.
+
+## Publicación [#publicación]
+
+Después de un push correcto, la operación de publicación incrementa el componente micro de la versión del catálogo y conserva los demás componentes.
 
 
 # Abrir el administrador (/docs/nvh/v1/guias/abrir-administrador)
@@ -5461,10 +5958,10 @@ Por ejemplo, `GUILista.Mostrar` recibe un `SerializedProperty`. El objeto serial
 ## Dependencias de recursos [#dependencias-de-recursos]
 
 <Callout title="No es un módulo autónomo" type="warn">
-  Varios controles cargan texturas desde rutas fijas bajo `Assets/Pandora/Recursos/` y `Colores` utiliza un asset ubicado bajo `Assets/Pandora/Datos/`. Si esos recursos no existen en el proyecto anfitrión, parte de la interfaz puede aparecer sin iconos o colores personalizados.
+  Los controles consultan recursos de Pandora en varias rutas: `Interfaz` carga iconos de mensaje desde `Assets/Plugins/Nervelink/Pandora/Datos/Motor/Interfaz/`; `Estilo` y `Icono` utilizan `Assets/Pandora/Recursos/`; y `Colores` carga `Assets/Pandora/Datos/Motor/Resources/Colores/Colores.asset`. Si faltan los assets correspondientes en el proyecto anfitrión, los iconos, estilos o colores personalizados pueden no mostrarse.
 </Callout>
 
-Antes de distribuir una ventana que utilice estos controles, comprueba los assets que carga la clase concreta. No presupongas que importar sólo los archivos C# de NVS incorpora las texturas de Pandora.
+Antes de distribuir una ventana que utilice estos controles, comprueba los assets que carga cada clase concreta. Importar únicamente los scripts C# de NVS no incorpora los recursos de Pandora.
 
 ## Relacionado [#relacionado]
 
@@ -5857,7 +6354,15 @@ Las utilidades se compilan bajo `UNITY_EDITOR` y utilizan el namespace `Nvl.Inte
 | `GUIIcono` | `Dibujar(...)`, `CambiarColorIcono(...)`                                            | Dibujo y tintado de iconos.                    |
 | `Colores`  | `Colores.I`, colores configurables                                                  | Paleta de colores de las herramientas.         |
 
-Los recursos gráficos no están todos dentro de `Nvs/IMGUI`. Las clases utilizan rutas bajo `Assets/Pandora/Recursos/` y el asset de color bajo `Assets/Pandora/Datos/Motor/Resources/Colores/Colores.asset`. La ausencia de esos assets limita la presentación visual.
+Los recursos gráficos no están todos dentro de `Nvs/IMGUI`. Hay tres grupos diferentes:
+
+| Recurso                                | Ruta utilizada                                               |
+| -------------------------------------- | ------------------------------------------------------------ |
+| Iconos de mensajes de `Interfaz`       | `Assets/Plugins/Nervelink/Pandora/Datos/Motor/Interfaz/`     |
+| Estilos e iconos de `Estilo` / `Icono` | `Assets/Pandora/Recursos/`                                   |
+| Paleta serializada de `Colores`        | `Assets/Pandora/Datos/Motor/Resources/Colores/Colores.asset` |
+
+La ausencia de cualquiera de estos recursos limita la presentación visual o impide cargar el asset correspondiente. La ruta debe conservarse exactamente, incluida su capitalización.
 
 ## Catálogo de Iconos [#catálogo-de-iconos]
 
@@ -17396,153 +17901,6 @@ El modelo corresponde al de los protocolos TCP y UDP de TNet, pero Eco utiliza `
 </Card>
 
 
-# Arquitectura (/docs/camara/v1/fundamentos/arquitectura)
-
-
-
-`Camara` actúa como orquestador. Mantiene una `VistaCamara` activa, calcula posición y dirección, aplica transiciones, suavizado y cambios de proyección, y coordina el render auxiliar utilizado por el difuminado. fileciteturn412file0
-
-```text
-VistaCamara
-    ↓
-Camara
-├── posición
-├── rotación
-├── proyección
-├── transición
-├── suavizado
-└── difuminado
-```
-
-La arquitectura separa las decisiones de la vista de la ejecución física de la cámara. Esto permite reutilizar una misma implementación para cámara normal, minimapa, combate u otros estilos declarados por el módulo. fileciteturn411file0
-
-
-# Difuminado (/docs/camara/v1/fundamentos/difuminado)
-
-
-
-El módulo genera una `RenderTexture` auxiliar y ejecuta un algoritmo de difuminado para ocultar o suavizar elementos de la escena cuando interfieren con la vista. `Camara` expone la textura mediante `VentanaDifuminada` y controla cuándo necesita actualizarse. fileciteturn414file0
-
-El flujo es:
-
-```text
-Camera
-  ↓
-RenderTexture
-  ↓
-IAlgoritmoDifuminado
-  ↓
-VentanaDifuminada
-```
-
-La implementación actual utiliza `AlgoritmoDifuminado.DifuminadoEscalable`, respaldado por `AlgoritmoEscalable`, y dispone de configuración específica para el algoritmo. fileciteturn418file0
-
-## Coste [#coste]
-
-El difuminado implica renderizado adicional. `Resolucion`, `RegionDifuminada` y `actualizacionMax` permiten limitar coste de memoria y frecuencia de actualización. No conviene ejecutarlo a máxima resolución y máxima frecuencia cuando la escena no lo necesita.
-
-
-# Fundamentos (/docs/camara/v1/fundamentos/index)
-
-
-
-En esta sección se explica cómo `Camara` combina vistas, transiciones, suavizado, proyección y difuminado.
-
-<Cards>
-  <Card title="Arquitectura" href="/docs/camara/v1/fundamentos/arquitectura">
-    Modelo general del módulo.
-  </Card>
-
-  <Card title="Vistas" href="/docs/camara/v1/fundamentos/vistas">
-    Contextos reutilizables de cámara.
-  </Card>
-
-  <Card title="Transiciones" href="/docs/camara/v1/fundamentos/transiciones">
-    Cambios inmediatos e interpolados.
-  </Card>
-
-  <Card title="Difuminado" href="/docs/camara/v1/fundamentos/difuminado">
-    Render auxiliar para obstáculos.
-  </Card>
-</Cards>
-
-
-# Proyección y propiedades (/docs/camara/v1/fundamentos/proyeccion-y-propiedades)
-
-
-
-La vista activa determina si la cámara trabaja en proyección ortográfica o perspectiva. `Camara` aplica este dato sobre la `Camera` de Unity y actualiza `orthographicSize` o `fieldOfView` según corresponda. fileciteturn414file0
-
-```text
-Vista
- ├── Ortográfica → dimension → orthographicSize
- └── Perspectiva  → FOV       → fieldOfView
-```
-
-Durante una transición, las propiedades pueden interpolarse hasta alcanzar el valor de la vista destino. Esto evita que cambiar de perspectiva a ortográfica implique necesariamente un salto visual.
-
-
-# Suavizado (/docs/camara/v1/fundamentos/suavizado)
-
-
-
-`Camara` admite dos estrategias de suavizado para la posición: `Lineal` y `Progresivo`. La rotación utiliza interpolación esférica. fileciteturn414file0
-
-| Tipo         | Uso                                  |
-| ------------ | ------------------------------------ |
-| `Lineal`     | Interpolación basada en velocidad    |
-| `Progresivo` | `SmoothDamp` con tiempo de respuesta |
-
-Además, la cámara puede extrapolar posición y rotación cuando la configuración lo requiere. Estas opciones deben utilizarse con criterio: la extrapolación puede hacer que la cámara anticipe un objetivo que todavía no se ha confirmado.
-
-`velLineal`, `tiempoProgresivo` y `velSuavizado` controlan respectivamente la respuesta de posición lineal, posición progresiva y rotación.
-
-
-# Transiciones (/docs/camara/v1/fundamentos/transiciones)
-
-
-
-`CambiarVista(VistaCamara vista, float duracion)` permite cambiar la vista de forma instantánea o mediante una transición temporal. La clase guarda la posición y dirección iniciales y calcula la interpolación hasta el objetivo. fileciteturn414file0
-
-```text
-Vista A
-  ↓
-posición / dirección inicial
-  ↓
-transición
-  ↓
-Vista B
-```
-
-Una duración de `0` aplica el cambio directamente. Una duración positiva utiliza interpolación de posición y rotación.
-
-La transición es independiente del suavizado posterior: primero se resuelve el cambio de vista y después la cámara puede seguir suavizando posición o rotación según la configuración.
-
-
-# Vistas (/docs/camara/v1/fundamentos/vistas)
-
-
-
-Una `VistaCamara` representa una configuración lógica de cámara. `Camara` la activa y consulta para obtener posición, dirección y propiedades de proyección.
-
-El flujo conceptual es:
-
-```text
-VistaCamara
-   ↓
-ActivarVista()
-   ↓
-ObtenerPosicion()
-ObtenerDireccion()
-   ↓
-Camara
-```
-
-Una vista puede representar diferentes contextos del juego: cámara normal, minimapa, combate u otros estilos. El módulo se diseñó precisamente alrededor de esta separación de estilos. fileciteturn411file0
-
-La ventaja es que cambiar de vista no obliga a reemplazar el componente `Camara`; se cambia el proveedor de posición, dirección y propiedades.
-
-
 # Cambiar de vista (/docs/camara/v1/guias/cambiar-vista)
 
 
@@ -17848,499 +18206,151 @@ En términos de arquitectura, la vista debe responder a:
 Esto permite que el componente `Camara` permanezca estable mientras el contexto cambia.
 
 
-# Almacenamiento (/docs/nvh/v1/fundamentos/almacenamiento)
+# Arquitectura (/docs/camara/v1/fundamentos/arquitectura)
 
 
 
-# Almacenamiento [#almacenamiento]
-
-Nvh combina un asset de Unity con un directorio compartido fuera de `Assets`. Las ubicaciones se centralizan en `RutasNervhub`.
-
-## Mapa de almacenamiento [#mapa-de-almacenamiento]
+`Camara` actúa como orquestador. Mantiene una `VistaCamara` activa, calcula posición y dirección, aplica transiciones, suavizado y cambios de proyección, y coordina el render auxiliar utilizado por el difuminado. fileciteturn412file0
 
 ```text
-Nervelink/
-├── Nvh/
-│   ├── ManifiestoProyecto.json
-│   ├── Temporal/
-│   └── Repositorios/
-│       ├── ManifiestoFuentes.json
-│       ├── Cache/
-│       └── Desarrollo/
-└── Pandora/
-    └── Repositorios/
+VistaCamara
+    ↓
+Camara
+├── posición
+├── rotación
+├── proyección
+├── transición
+├── suavizado
+└── difuminado
 ```
 
-## Qué se guarda en cada ubicación [#qué-se-guarda-en-cada-ubicación]
+La arquitectura separa las decisiones de la vista de la ejecución física de la cámara. Esto permite reutilizar una misma implementación para cámara normal, minimapa, combate u otros estilos declarados por el módulo. fileciteturn411file0
+
+
+# Difuminado (/docs/camara/v1/fundamentos/difuminado)
+
+
+
+El módulo genera una `RenderTexture` auxiliar y ejecuta un algoritmo de difuminado para ocultar o suavizar elementos de la escena cuando interfieren con la vista. `Camara` expone la textura mediante `VentanaDifuminada` y controla cuándo necesita actualizarse. fileciteturn414file0
+
+El flujo es:
+
+```text
+Camera
+  ↓
+RenderTexture
+  ↓
+IAlgoritmoDifuminado
+  ↓
+VentanaDifuminada
+```
+
+La implementación actual utiliza `AlgoritmoDifuminado.DifuminadoEscalable`, respaldado por `AlgoritmoEscalable`, y dispone de configuración específica para el algoritmo. fileciteturn418file0
+
+## Coste [#coste]
+
+El difuminado implica renderizado adicional. `Resolucion`, `RegionDifuminada` y `actualizacionMax` permiten limitar coste de memoria y frecuencia de actualización. No conviene ejecutarlo a máxima resolución y máxima frecuencia cuando la escena no lo necesita.
+
+
+# Fundamentos (/docs/camara/v1/fundamentos/index)
+
+
+
+En esta sección se explica cómo `Camara` combina vistas, transiciones, suavizado, proyección y difuminado.
 
 <Cards>
-  <Card title="Catálogo" href="#catalogo">
-    Asset ScriptableObject dentro de `Assets`.
+  <Card title="Arquitectura" href="/docs/camara/v1/fundamentos/arquitectura">
+    Modelo general del módulo.
   </Card>
 
-  <Card title="Manifiestos" href="#manifiestos">
-    Registros JSON del proyecto y de las fuentes.
+  <Card title="Vistas" href="/docs/camara/v1/fundamentos/vistas">
+    Contextos reutilizables de cámara.
   </Card>
 
-  <Card title="Caché" href="#repositorios">
-    Copias temporales que se pueden reconstruir.
+  <Card title="Transiciones" href="/docs/camara/v1/fundamentos/transiciones">
+    Cambios inmediatos e interpolados.
   </Card>
 
-  <Card title="Desarrollo" href="#repositorios">
-    Copias persistentes que pueden contener cambios locales.
+  <Card title="Difuminado" href="/docs/camara/v1/fundamentos/difuminado">
+    Render auxiliar para obstáculos.
   </Card>
 </Cards>
 
-## Catálogo [#catálogo]
 
-El catálogo se almacena como ScriptableObject en:
+# Proyección y propiedades (/docs/camara/v1/fundamentos/proyeccion-y-propiedades)
+
+
+
+La vista activa determina si la cámara trabaja en proyección ortográfica o perspectiva. `Camara` aplica este dato sobre la `Camera` de Unity y actualiza `orthographicSize` o `fieldOfView` según corresponda. fileciteturn414file0
 
 ```text
-Assets/NerveLink/Nvh/Datos/CatalogoPaquetes.asset
+Vista
+ ├── Ortográfica → dimension → orthographicSize
+ └── Perspectiva  → FOV       → fieldOfView
 ```
 
-## Manifiestos [#manifiestos]
-
-| Archivo                   | Contenido                                                                  |
-| ------------------------- | -------------------------------------------------------------------------- |
-| `ManifiestoProyecto.json` | Instalaciones del proyecto: versión, estado, método, rutas y dependencias. |
-| `ManifiestoFuentes.json`  | Fuentes de distribución registradas localmente.                            |
-
-Ambos se serializan como JSON mediante `JsonUtility`.
-
-## Repositorios [#repositorios]
-
-| Directorio              | Finalidad                                           | Tratamiento                             |
-| ----------------------- | --------------------------------------------------- | --------------------------------------- |
-| `Cache/`                | Descargas para instalación y actualización.         | Temporal y recreable.                   |
-| `Desarrollo/`           | Trabajo y publicación de productos.                 | Persistente; conservar cambios locales. |
-| `Temporal/`             | Preparación, reemplazos y respaldos de operaciones. | Revisar antes de eliminar.              |
-| `Pandora/Repositorios/` | Repositorios del gestor independiente de Pandora.   | Separado del almacén de Nvh.            |
-
-<Tabs items="['Caché', 'Desarrollo']">
-  <Tab value="Caché">
-    La caché se utiliza para obtener una fuente durante una instalación o actualización. Sus copias son temporales y pueden descargarse otra vez cuando sea necesario.
-  </Tab>
-
-  <Tab value="Desarrollo">
-    Desarrollo conserva repositorios persistentes para preparar y publicar productos. Puede contener cambios y archivos locales del usuario; no debe borrarse ni reiniciarse automáticamente.
-  </Tab>
-</Tabs>
-
-## Raíz compartida [#raíz-compartida]
-
-La raíz compartida se calcula subiendo dos niveles desde `Application.dataPath` y combinando el resultado con `nervelink/Nervelink`. Las rutas resultantes se exponen mediante `RutasNervhub`.
-
-| Propiedad             | Ubicación relativa                        |
-| --------------------- | ----------------------------------------- |
-| `Raiz`                | `Nvh/`                                    |
-| `Repositorios`        | `Nvh/Repositorios/`                       |
-| `Cache`               | `Nvh/Repositorios/Cache/`                 |
-| `Desarrollo`          | `Nvh/Repositorios/Desarrollo/`            |
-| `ManifiestoProyecto`  | `Nvh/ManifiestoProyecto.json`             |
-| `ManifiestoFuentes`   | `Nvh/Repositorios/ManifiestoFuentes.json` |
-| `RepositoriosPandora` | `Pandora/Repositorios/`                   |
-
-<Callout title="No confundas las dos raíces" type="warn">
-  El catálogo y los archivos del producto viven dentro del proyecto Unity. Los manifiestos, temporales y repositorios se guardan en la raíz compartida fuera de `Assets`.
-</Callout>
-
-## Diferencia de capitalización [#diferencia-de-capitalización]
-
-En el árbol Git, el asset aparece bajo `Assets/NerveLink/Nvh/Datos`, mientras que la constante `RutasNervhub.RUTA_CATALOGO` utiliza `Assets/Nervelink/Nvh/Datos`. Windows normalmente no distingue ambas escrituras, pero un sistema de archivos sensible a mayúsculas sí. Esta diferencia debe corregirse en el código antes de considerar validada esa compatibilidad.
+Durante una transición, las propiedades pueden interpolarse hasta alcanzar el valor de la vista destino. Esto evita que cambiar de perspectiva a ortográfica implique necesariamente un salto visual.
 
 
-# Arquitectura (/docs/nvh/v1/fundamentos/arquitectura)
+# Suavizado (/docs/camara/v1/fundamentos/suavizado)
 
 
 
-# Arquitectura [#arquitectura]
+`Camara` admite dos estrategias de suavizado para la posición: `Lineal` y `Progresivo`. La rotación utiliza interpolación esférica. fileciteturn414file0
 
-Nvh es una herramienta del Editor de Unity. Separa la interfaz, la coordinación de operaciones, los gestores técnicos y los modelos persistentes. La ventana presenta acciones, pero las reglas del ciclo de vida residen en las clases de operaciones.
+| Tipo         | Uso                                  |
+| ------------ | ------------------------------------ |
+| `Lineal`     | Interpolación basada en velocidad    |
+| `Progresivo` | `SmoothDamp` con tiempo de respuesta |
 
-## Mapa de componentes [#mapa-de-componentes]
+Además, la cámara puede extrapolar posición y rotación cuando la configuración lo requiere. Estas opciones deben utilizarse con criterio: la extrapolación puede hacer que la cámara anticipe un objetivo que todavía no se ha confirmado.
+
+`velLineal`, `tiempoProgresivo` y `velSuavizado` controlan respectivamente la respuesta de posición lineal, posición progresiva y rotación.
+
+
+# Transiciones (/docs/camara/v1/fundamentos/transiciones)
+
+
+
+`CambiarVista(VistaCamara vista, float duracion)` permite cambiar la vista de forma instantánea o mediante una transición temporal. La clase guarda la posición y dirección iniciales y calcula la interpolación hasta el objetivo. fileciteturn414file0
 
 ```text
-Unity Editor
-└── Nervhub (EditorWindow / IMGUI)
-    └── NervhubInicializador
-        ├── AlmacenNervhub
-        ├── GestorRepositorios
-        ├── GestorTareas
-        ├── ClienteGit / EjecutorProceso
-        ├── ImportadorUnityPackage
-        ├── ExportadorUnityPackage
-        └── Operaciones
-            ├── Paquetes y dependencias
-            ├── Repositorios
-            ├── Instalación y actualización
-            ├── Activación y desinstalación
-            └── Publicación
+Vista A
+  ↓
+posición / dirección inicial
+  ↓
+transición
+  ↓
+Vista B
 ```
 
-## Capas y responsabilidades [#capas-y-responsabilidades]
+Una duración de `0` aplica el cambio directamente. Una duración positiva utiliza interpolación de posición y rotación.
 
-<Cards>
-  <Card title="Interfaz · Nervhub" href="#interfaz">
-    Presenta el catálogo, la ficha del producto, las tareas y las acciones disponibles.
-  </Card>
+La transición es independiente del suavizado posterior: primero se resuelve el cambio de vista y después la cámara puede seguir suavizando posición o rotación según la configuración.
 
-  <Card title="Coordinación · Operaciones" href="#operaciones">
-    Valida reglas y coordina los pasos de cada caso de uso.
-  </Card>
 
-  <Card title="Infraestructura · Gestores" href="#infraestructura">
-    Accede a almacenamiento, repositorios, procesos Git e importadores.
-  </Card>
+# Vistas (/docs/camara/v1/fundamentos/vistas)
 
-  <Card title="Persistencia · Modelos" href="/docs/nvh/v1/fundamentos/modelo-de-datos">
-    Describe los productos, versiones, fuentes y registros instalados.
-  </Card>
-</Cards>
 
-## Interfaz [#interfaz]
 
-La clase `Nervhub` hereda de `EditorWindow` y utiliza IMGUI. Se abre desde **Nerve Link → Nervhub**. Presenta categorías, productos, metadatos, dependencias, fuente y acciones disponibles.
+Una `VistaCamara` representa una configuración lógica de cámara. `Camara` la activa y consulta para obtener posición, dirección y propiedades de proyección.
 
-La interfaz solicita operaciones y presenta resultados. Las reglas de instalación, actualización, dependencias y publicación pertenecen a las clases de operaciones, no a la ventana.
-
-## Inicialización [#inicialización]
-
-`NervhubInicializador` utiliza `InitializeOnLoad` y expone las instancias de almacenamiento, Git, gestores y operaciones mediante propiedades estáticas. `Inicializar` crea primero las dependencias técnicas y después las operaciones que las utilizan.
+El flujo conceptual es:
 
 ```text
-Inicialización
+VistaCamara
    ↓
-Almacenamiento y modelos
+ActivarVista()
    ↓
-Cliente Git y gestores
+ObtenerPosicion()
+ObtenerDireccion()
    ↓
-Operaciones de dominio
-   ↓
-Ventana del Editor
+Camara
 ```
 
-## Operaciones [#operaciones]
+Una vista puede representar diferentes contextos del juego: cámara normal, minimapa, combate u otros estilos. El módulo se diseñó precisamente alrededor de esta separación de estilos. fileciteturn411file0
 
-Cada operación coordina un caso de uso completo. Por ejemplo, instalar un producto requiere validar la definición y sus dependencias, obtener la fuente, incorporar los archivos y registrar el resultado. La ventana no debería duplicar esas reglas.
-
-## Infraestructura [#infraestructura]
-
-| Componente              | Responsabilidad                        |
-| ----------------------- | -------------------------------------- |
-| `AlmacenNervhub`        | Catálogo y manifiestos.                |
-| `GestorRepositorios`    | Copias locales de Git.                 |
-| `GestorTareas`          | Progreso y cancelación de operaciones. |
-| `ClienteGit`            | Comandos Git.                          |
-| `EjecutorProceso`       | Ejecución de procesos externos.        |
-| Importador / Exportador | Intercambio de UnityPackage.           |
-
-## Cómo se recorre una solicitud [#cómo-se-recorre-una-solicitud]
-
-<Tabs items="['Desde la interfaz', 'Desde el código']">
-  <Tab value="Desde la interfaz">
-    1. El usuario selecciona un producto y una acción en `Nervhub`.
-    2. La ventana invoca la operación correspondiente.
-    3. La operación valida el estado y coordina los gestores.
-    4. El resultado se comunica a la interfaz mediante el sistema de tareas.
-  </Tab>
-
-  <Tab value="Desde el código">
-    Utiliza las propiedades de `NervhubInicializador` para acceder a las operaciones públicas. No reimplementes en una ventana o integración externa la validación que ya realiza la operación.
-  </Tab>
-</Tabs>
-
-## Ecosistema [#ecosistema]
-
-Nvh gestiona productos incorporados a un proyecto Unity. Nvs proporciona bibliotecas compartidas. Pandora es un gestor independiente de sus módulos e integraciones. Nvh puede distribuir Pandora como producto, pero no administra sus paquetes internos ni comparte su almacén de repositorios.
-
-## Código fuente [#código-fuente]
-
-<Cards>
-  <Card title="Ventana" href="https://github.com/Nervelink/nvh/blob/master/src/Assets/NerveLink/Nvh/Editor/UI/Nervhub.cs">
-    Entrada IMGUI del administrador.
-  </Card>
-
-  <Card title="Inicializador" href="https://github.com/Nervelink/nvh/blob/master/src/Assets/NerveLink/Nvh/Editor/NervhubInicializador.cs">
-    Registro y exposición de las dependencias.
-  </Card>
-
-  <Card title="Operaciones" href="https://github.com/Nervelink/nvh/tree/master/src/Assets/NerveLink/Nvh/Editor/Comunes">
-    Coordinación de casos de uso.
-  </Card>
-
-  <Card title="Git" href="https://github.com/Nervelink/nvh/tree/master/src/Assets/NerveLink/Nvh/Editor/Git">
-    Cliente Git y ejecución de procesos.
-  </Card>
-</Cards>
-
-
-# Fundamentos (/docs/nvh/v1/fundamentos)
-
-
-
-# Fundamentos [#fundamentos]
-
-Antes de utilizar las operaciones conviene distinguir qué datos describe Nvh, dónde se guardan y qué componente es responsable de cada tarea.
-
-<Cards>
-  <Card title="Arquitectura" href="/docs/nvh/v1/fundamentos/arquitectura">
-    Cómo se conectan la ventana IMGUI, el inicializador, las operaciones y la infraestructura.
-  </Card>
-
-  <Card title="Modelo de datos" href="/docs/nvh/v1/fundamentos/modelo-de-datos">
-    Qué representa cada tipo y cómo se separan definición e instalación.
-  </Card>
-
-  <Card title="Versiones y dependencias" href="/docs/nvh/v1/fundamentos/versionado-y-dependencias">
-    Cómo se comparan las versiones y cuándo una dependencia se considera satisfecha.
-  </Card>
-
-  <Card title="Almacenamiento" href="/docs/nvh/v1/fundamentos/almacenamiento">
-    Catálogo, manifiestos, Caché, Desarrollo y rutas compartidas.
-  </Card>
-</Cards>
-
-## Orden recomendado [#orden-recomendado]
-
-<div className="fd-steps">
-  <div className="fd-step">
-    ### Entender las responsabilidades \[step] [#1-entender-las-responsabilidades-step]
-
-    Empieza por [Arquitectura](./arquitectura) para saber dónde reside cada operación.
-  </div>
-
-  <div className="fd-step">
-    ### Entender los datos \[step] [#2-entender-los-datos-step]
-
-    Continúa con [Modelo de datos](./modelo-de-datos) y separa el catálogo de las instalaciones reales.
-  </div>
-
-  <div className="fd-step">
-    ### Comprender las reglas \[step] [#3-comprender-las-reglas-step]
-
-    Revisa [Versiones y dependencias](./versionado-y-dependencias) antes de crear productos relacionados.
-  </div>
-
-  <div className="fd-step">
-    ### Localizar los datos \[step] [#4-localizar-los-datos-step]
-
-    Termina con [Almacenamiento](./almacenamiento) para saber qué directorios son temporales y cuáles deben preservarse.
-  </div>
-</div>
-
-
-# Modelo de datos (/docs/nvh/v1/fundamentos/modelo-de-datos)
-
-
-
-# Modelo de datos [#modelo-de-datos]
-
-Nvh distingue tres conceptos que no deben confundirse: la definición disponible en el catálogo, el estado instalado en un proyecto y la copia local del repositorio que contiene el contenido.
-
-## Las tres piezas principales [#las-tres-piezas-principales]
-
-<Cards>
-  <Card title="Definición · Paquete" href="#definicion-del-producto">
-    Metadatos, versión, método, rutas y dependencias que describen un producto distribuible.
-  </Card>
-
-  <Card title="Instalación · Manifiesto" href="#instalacion-en-un-proyecto">
-    Estado y versión incorporados a un proyecto concreto, además de las rutas realmente registradas.
-  </Card>
-
-  <Card title="Fuente · Repositorio" href="/docs/nvh/v1/fundamentos/almacenamiento">
-    Ubicación remota y copia local utilizada para obtener o publicar contenido.
-  </Card>
-</Cards>
-
-## Tipos principales [#tipos-principales]
-
-| Tipo                 | Responsabilidad                                                         |
-| -------------------- | ----------------------------------------------------------------------- |
-| `CatalogoPaquetes`   | ScriptableObject que contiene productos disponibles.                    |
-| `Paquete`            | Identidad, metadatos, versión, categoría, dependencias, método y rutas. |
-| `VersionPaquete`     | Componentes numéricos, fase y revisión.                                 |
-| `DependenciaPaquete` | Identificador de producto y versión mínima requerida.                   |
-| `FuenteRepositorio`  | Nombre local, URL, rama y directorio dentro del repositorio.            |
-| `ManifiestoProyecto` | Registro de productos instalados.                                       |
-| `InstalacionPaquete` | Versión, estado, método, rutas instaladas y dependencias registradas.   |
-| `ManifiestoFuentes`  | Fuentes registradas en JSON.                                            |
-| `RepositorioLocal`   | Representación de una copia local de Git.                               |
-
-## Definición del producto [#definición-del-producto]
-
-`Paquete` contiene la información que utiliza el catálogo para describir y distribuir un producto. Incluye identificador, nombre, descripción, versión, categoría, método de instalación, dependencias, metadatos de autor, rutas lógicas y fuente.
-
-La definición puede cambiar con el tiempo: por ejemplo, puede publicarse una versión nueva o corregirse una ruta.
-
-## Instalación en un proyecto [#instalación-en-un-proyecto]
-
-`InstalacionPaquete` conserva el registro de la instalación concreta: identificador, versión instalada, estado, método, rutas incorporadas y dependencias registradas.
-
-<Callout title="No reconstruyas la instalación desde el catálogo actual" type="warn">
-  El catálogo puede cambiar después de instalar un producto. Para actualizar o desinstalar, Nvh necesita respetar la versión y las rutas que el manifiesto registra para esa instalación.
-</Callout>
-
-## Persistencia [#persistencia]
-
-<Tabs items="['Catálogo', 'Manifiestos', 'Repositorios']">
-  <Tab value="Catálogo">
-    `CatalogoPaquetes` se almacena como asset de Unity, dentro de `Assets`. Describe los productos disponibles.
-  </Tab>
-
-  <Tab value="Manifiestos">
-    `ManifiestoProyecto` y `ManifiestoFuentes` se serializan como JSON mediante `JsonUtility`. Guardan el estado del proyecto y las fuentes registradas.
-  </Tab>
-
-  <Tab value="Repositorios">
-    Las copias Git viven fuera de `Assets`. Se separan por tipo: Caché temporal y Desarrollo persistente.
-  </Tab>
-</Tabs>
-
-## Relaciones [#relaciones]
-
-```text
-CatalogoPaquetes
-   └── Paquete
-       ├── VersionPaquete
-       ├── DependenciaPaquete (0..n)
-       ├── FuenteRepositorio
-       └── rutasLogica (0..n)
-
-ManifiestoProyecto
-   └── InstalacionPaquete (0..n)
-       ├── versión instalada
-       ├── estado
-       ├── método
-       ├── rutasInstaladas
-       └── dependencias registradas
-```
-
-Consulta [Almacenamiento](./almacenamiento) para conocer las ubicaciones y [Versiones y dependencias](./versionado-y-dependencias) para las reglas de validación.
-
-
-# Versiones y dependencias (/docs/nvh/v1/fundamentos/versionado-y-dependencias)
-
-
-
-# Versiones y dependencias [#versiones-y-dependencias]
-
-El versionado de Nvh permite comparar versiones preliminares y estables. Las dependencias declaran una versión mínima y exigen que el producto requerido esté instalado y activo.
-
-## Formato de versión [#formato-de-versión]
-
-Una versión se compone de mayor, menor, micro, fase y revisión. Una versión estable utiliza revisión cero y no muestra sufijo.
-
-| Fase      | Representación |
-| --------- | -------------- |
-| Alfa      | `-α.n`         |
-| Beta      | `-β.n`         |
-| Candidata | `-ω.n`         |
-| Estable   | Sin sufijo     |
-
-Ejemplos:
-
-```text
-1.4.0-α.1
-1.4.0-β.2
-1.4.0-ω.1
-1.4.0
-```
-
-<Callout title="Regla de versión estable" type="info">
-  Las versiones estables utilizan revisión cero. Las fases preliminares requieren una revisión mayor que cero.
-</Callout>
-
-## Cómo se comparan [#cómo-se-comparan]
-
-`VersionPaquete.Comparar` compara los componentes en este orden:
-
-<div className="fd-steps">
-  <div className="fd-step">
-    ### Mayor \[step] [#1-mayor-step]
-
-    Compara el componente de versión mayor. Si difiere, determina el orden.
-  </div>
-
-  <div className="fd-step">
-    ### Menor \[step] [#2-menor-step]
-
-    Si el componente mayor coincide, compara el componente menor.
-  </div>
-
-  <div className="fd-step">
-    ### Micro \[step] [#3-micro-step]
-
-    Si mayor y menor coinciden, compara el componente micro.
-  </div>
-
-  <div className="fd-step">
-    ### Fase \[step] [#4-fase-step]
-
-    Si los componentes numéricos coinciden, compara la fase: Alfa, Beta, Candidata y Estable.
-  </div>
-
-  <div className="fd-step">
-    ### Revisión \[step] [#5-revisión-step]
-
-    Por último, compara el número de revisión de la fase.
-
-    El resultado de la comparación es -1, 0 o 1 según la versión comparada sea inferior, igual o superior.
-  </div>
-</div>
-
-## Dependencias [#dependencias]
-
-Una `DependenciaPaquete` declara el `paqueteID` requerido y su versión mínima.
-
-<Cards>
-  <Card title="Instalado">
-    El producto requerido debe existir en el manifiesto del proyecto.
-  </Card>
-
-  <Card title="Activo">
-    Su estado registrado debe ser `Activo`.
-  </Card>
-
-  <Card title="Versión suficiente">
-    La versión instalada debe ser igual o superior a la mínima declarada.
-  </Card>
-</Cards>
-
-## Validaciones [#validaciones]
-
-Nvh comprueba que las dependencias no estén vacías, duplicadas, autorreferenciadas ni tengan versiones inválidas. Una dependencia sólo se considera satisfecha cuando cumple simultáneamente las tres condiciones anteriores.
-
-```text
-Producto A requiere Producto B
-              │
-              ▼
-     ¿B está instalado?
-              │ sí
-              ▼
-       ¿B está activo?
-              │ sí
-              ▼
-   ¿Versión de B ≥ mínima?
-        │             │
-       sí             no
-        ▼              ▼
- Dependencia        Bloquear
- satisfecha         operación
-```
-
-<Callout title="Las dependencias no se instalan automáticamente" type="warn">
-  Instala y activa primero los productos requeridos. Nvh valida las relaciones, pero no descarga ni instala dependencias de forma recursiva.
-</Callout>
-
-## Dependientes [#dependientes]
-
-La relación también limita las operaciones inversas: Nvh impide desactivar o desinstalar un producto mientras haya otras instalaciones que dependan de él.
-
-## Publicación [#publicación]
-
-Después de un push correcto, la operación de publicación incrementa el componente micro de la versión del catálogo y conserva los demás componentes.
+La ventaja es que cambiar de vista no obliga a reemplazar el componente `Camara`; se cambia el proveedor de posición, dirección y propiedades.
 
 
 # APIs de bajo nivel (/docs/red/v1/referencia/api/bajo-nivel)

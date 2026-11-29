@@ -19,7 +19,15 @@ Las utilidades se compilan bajo `UNITY_EDITOR` y utilizan el namespace `Nvl.Inte
 | `GUIIcono` | `Dibujar(...)`, `CambiarColorIcono(...)`                                            | Dibujo y tintado de iconos.                    |
 | `Colores`  | `Colores.I`, colores configurables                                                  | Paleta de colores de las herramientas.         |
 
-Los recursos gráficos no están todos dentro de `Nvs/IMGUI`. Las clases utilizan rutas bajo `Assets/Pandora/Recursos/` y el asset de color bajo `Assets/Pandora/Datos/Motor/Resources/Colores/Colores.asset`. La ausencia de esos assets limita la presentación visual.
+Los recursos gráficos no están todos dentro de `Nvs/IMGUI`. Hay tres grupos diferentes:
+
+| Recurso                                | Ruta utilizada                                               |
+| -------------------------------------- | ------------------------------------------------------------ |
+| Iconos de mensajes de `Interfaz`       | `Assets/Plugins/Nervelink/Pandora/Datos/Motor/Interfaz/`     |
+| Estilos e iconos de `Estilo` / `Icono` | `Assets/Pandora/Recursos/`                                   |
+| Paleta serializada de `Colores`        | `Assets/Pandora/Datos/Motor/Resources/Colores/Colores.asset` |
+
+La ausencia de cualquiera de estos recursos limita la presentación visual o impide cargar el asset correspondiente. La ruta debe conservarse exactamente, incluida su capitalización.
 
 ## Catálogo de Iconos [#catálogo-de-iconos]
 

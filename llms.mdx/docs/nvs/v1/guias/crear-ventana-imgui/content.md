@@ -47,10 +47,10 @@ Por ejemplo, `GUILista.Mostrar` recibe un `SerializedProperty`. El objeto serial
 ## Dependencias de recursos [#dependencias-de-recursos]
 
 <Callout title="No es un módulo autónomo" type="warn">
-  Varios controles cargan texturas desde rutas fijas bajo `Assets/Pandora/Recursos/` y `Colores` utiliza un asset ubicado bajo `Assets/Pandora/Datos/`. Si esos recursos no existen en el proyecto anfitrión, parte de la interfaz puede aparecer sin iconos o colores personalizados.
+  Los controles consultan recursos de Pandora en varias rutas: `Interfaz` carga iconos de mensaje desde `Assets/Plugins/Nervelink/Pandora/Datos/Motor/Interfaz/`; `Estilo` y `Icono` utilizan `Assets/Pandora/Recursos/`; y `Colores` carga `Assets/Pandora/Datos/Motor/Resources/Colores/Colores.asset`. Si faltan los assets correspondientes en el proyecto anfitrión, los iconos, estilos o colores personalizados pueden no mostrarse.
 </Callout>
 
-Antes de distribuir una ventana que utilice estos controles, comprueba los assets que carga la clase concreta. No presupongas que importar sólo los archivos C# de NVS incorpora las texturas de Pandora.
+Antes de distribuir una ventana que utilice estos controles, comprueba los assets que carga cada clase concreta. Importar únicamente los scripts C# de NVS no incorpora los recursos de Pandora.
 
 ## Relacionado [#relacionado]
 
