@@ -128,14 +128,31 @@
   - nvh
 
     - **Introducción**
-    - [Inicio Rápido](/docs/nvh/v1): Punto de entrada de la documentación de nvh.
-    - [Requisitos](/docs/nvh/v1/requisitos): Requisitos, dependencias y limitaciones de nvh.
-    - [Preguntas frecuentes](/docs/nvh/v1/preguntas-frecuentes): Preguntas frecuentes sobre nvh.
+    - [Inicio Rápido](/docs/nvh/v1): Punto de entrada de la documentación de Nerve Hub.
+    - [Requisitos y limitaciones](/docs/nvh/v1/requisitos): Entorno actual, dependencias externas y limitaciones conocidas.
+    - [Preguntas frecuentes](/docs/nvh/v1/preguntas-frecuentes): Respuestas a dudas habituales sobre productos, instalaciones y repositorios.
 
     - **Contenido**
-    - [Fundamentos](/docs/nvh/v1/fundamentos): Conceptos fundamentales de nvh.
-    - [Guías](/docs/nvh/v1/guias): Flujos de trabajo de nvh.
-    - [Referencia](/docs/nvh/v1/referencia): Referencia técnica y API de nvh.
+    - Fundamentos
+      - [Fundamentos](/docs/nvh/v1/fundamentos): Arquitectura y conceptos de Nerve Hub.
+      - [Arquitectura](/docs/nvh/v1/fundamentos/arquitectura): Componentes y responsabilidades de Nerve Hub.
+      - [Modelo de datos](/docs/nvh/v1/fundamentos/modelo-de-datos): Modelos de productos, instalaciones, versiones y fuentes.
+      - [Versiones y dependencias](/docs/nvh/v1/fundamentos/versionado-y-dependencias): Formato de versión y reglas de validación de dependencias.
+      - [Almacenamiento](/docs/nvh/v1/fundamentos/almacenamiento): Catálogo, manifiestos, caché y repositorios persistentes.
+    - Guías
+      - [Guías](/docs/nvh/v1/guias): Procedimientos prácticos del ciclo de vida de productos.
+      - [Instalar un producto](/docs/nvh/v1/guias/instalar-producto): Descargar una fuente e incorporar el producto al proyecto Unity.
+      - [Actualizar un producto](/docs/nvh/v1/guias/actualizar-producto): Preparar y aplicar una versión superior con respaldo de la instalación anterior.
+      - [Activar y desactivar](/docs/nvh/v1/guias/activar-desactivar): Cambiar el estado de una instalación sin retirar sus archivos.
+      - [Desinstalar un producto](/docs/nvh/v1/guias/desinstalar-producto): Retirar rutas instaladas y eliminar el registro del producto.
+      - [Repositorio de desarrollo](/docs/nvh/v1/guias/repositorio-desarrollo): Copias persistentes, caché y Sparse Checkout.
+      - [Publicar un producto](/docs/nvh/v1/guias/publicar-producto): Sincronizar contenido, crear un commit y publicar la rama de distribución.
+    - Referencia
+      - [Referencia](/docs/nvh/v1/referencia): Tipos y operaciones principales de Nerve Hub.
+      - [Modelos](/docs/nvh/v1/referencia/modelos): Tipos principales de Nerve Hub.
+      - [Operaciones](/docs/nvh/v1/referencia/operaciones): Métodos de coordinación expuestos por el inicializador.
+      - [Enumeraciones](/docs/nvh/v1/referencia/enumeraciones): Categorías, métodos, estados, tipos de repositorio y fases.
+      - [Rutas y persistencia](/docs/nvh/v1/referencia/rutas-y-persistencia): Rutas centralizadas y formatos de almacenamiento.
 - Nvs
   - nvs
 
