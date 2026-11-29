@@ -75,14 +75,23 @@ public static class ComandosGenerales
 }
 ```
 
-Entrada: saludar "Ada Lovelace"
+Entrada:
+
+```text
+saludar "Ada Lovelace"
+```
 
 ## Cómo se procesa una entrada [#cómo-se-procesa-una-entrada]
 
 ```text
-Texto escrito → Terminal.Enviar → RegistroComando → AnalisisComando
-→ Tokenizador y analizadores → EjecutorComando → Inyector/objetivos
-→ Invocación C# → Historial y actualización de la vista
+Texto escrito
+  → Terminal.Enviar
+  → eventos de envío, resaltado y registro de la entrada
+  → EjecutorComando.Ejecutar
+  → AnalisisComando (consulta RegistroComando y Tokenizador)
+  → conversión de argumentos
+  → resolución de objetivos e inyección
+  → invocación del método C#
 ```
 
 | Componente    | Responsabilidad                                                                     |
@@ -91,7 +100,7 @@ Texto escrito → Terminal.Enviar → RegistroComando → AnalisisComando
 | Terminal      | Motor lógico: registra, analiza y ejecuta comandos y mantiene el historial.         |
 | VistaTerminal | Compone los controles visuales y conecta la vista con el motor lógico.              |
 
-Nix utiliza infraestructura compartida de Nvs, especialmente Log y CanalLog. Nvs no forma parte del módulo propio de Nix. Nvh es otro sistema independiente.
+Nix utiliza infraestructura compartida de Nvs, especialmente `Log` y `CanalLog`. Nvs no forma parte del módulo propio de Nix. Nvh es otro sistema independiente.
 
 <Callout title="Fuente de verdad" type="info">
   La implementación de [Nervelink/nix](https://github.com/Nervelink/nix) define el comportamiento real. Cuando un ejemplo, test o comentario no coincida con el código, registra la discrepancia y no presentes la conducta como contrato estable hasta resolverla.

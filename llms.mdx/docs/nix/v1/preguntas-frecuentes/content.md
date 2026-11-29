@@ -22,11 +22,15 @@
   </Accordion>
 
   <Accordion title="¿Puedo inyectar dependencias?">
-    Sí. Marca el parámetro con [Injectar] y registra una fábrica para su tipo en Terminal.Inyector. La instancia de Terminal se registra automáticamente. No se resuelven todos los tipos del proyecto por convención.
+    Sí. Marca el parámetro con [Injectar] y registra una fábrica para su tipo exacto en Terminal.Inyector. La instancia de Terminal se registra automáticamente. No se resuelven todos los tipos del proyecto por convención.
   </Accordion>
 
   <Accordion title="¿Puedo añadir tipos de argumento propios?">
-    Sí. Implementa ITokenAnalisis y registra su fábrica en RegistroAnalisis. Para sugerencias contextuales puedes implementar ISugerencia y asociarla con [SugeridorPara].
+    Sí. Implementa ITokenAnalisis. El registro crea automáticamente las implementaciones concretas con constructor público sin parámetros; utiliza RegistroAnalisis.Registrar<T> cuando necesites proporcionar una fábrica o configuración. Registra la fábrica antes de construir Terminal.
+  </Accordion>
+
+  <Accordion title="¿Cómo se registran sugerencias propias?">
+    Implementa ISugerencia y asocia la clase a un tipo de token con [SugeridorPara]. La clase necesita un constructor público sin parámetros, salvo los proveedores internos que se crean mediante constructores específicos.
   </Accordion>
 
   <Accordion title="¿La activación de comandos es un mecanismo de seguridad?">
@@ -40,4 +44,4 @@
 
 ## Discrepancias conocidas [#discrepancias-conocidas]
 
-La implementación actual del conversor booleano acepta si/no, mientras algunos tests esperan true/false. También hay una discrepancia en los delimitadores de comandos compuestos (\<comando> frente a >comando\< en tests antiguos). Consulta [Análisis y tokenización](/docs/nix/v1/fundamentos/analisis-y-tokenizacion) antes de utilizar esos formatos.
+La implementación actual del conversor booleano acepta `si/no`, mientras algunos tests esperan `true/false`. También hay una discrepancia en los delimitadores de comandos compuestos: el conversor implementa `<comando>`, mientras que `BoundCommandParserTests.cs` espera `>comando<`. Consulta [Análisis y tokenización](/docs/nix/v1/fundamentos/analisis-y-tokenizacion) antes de utilizar esos formatos.

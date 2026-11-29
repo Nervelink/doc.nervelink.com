@@ -4,7 +4,7 @@
 
 # Crear un comando [#crear-un-comando]
 
-Un comando es un método C# que el registro descubre mediante el atributo \[Nix].
+Un comando es un método C# que el registro descubre mediante el atributo `[Nix]`. Los atributos de Nix se encuentran en el espacio de nombres `Nvl`.
 
 ## Método estático [#método-estático]
 
@@ -23,11 +23,11 @@ public static class ComandosGenerales
 }
 ```
 
-Escribe saludar "Ada Lovelace". El parser obtiene el tipo del argumento desde la firma del método.
+Escribe `saludar "Ada Lovelace"`. El parser obtiene el tipo del argumento desde la firma del método. La cadena entre comillas se interpreta como un único argumento.
 
 ## Método de instancia [#método-de-instancia]
 
-Los métodos de instancia deben pertenecer a un MonoBehaviour concreto.
+Los métodos de instancia deben pertenecer a un `MonoBehaviour` concreto.
 
 ```csharp title="ControlEnemigo.cs"
 using Nvl;
@@ -45,7 +45,7 @@ public sealed class ControlEnemigo : MonoBehaviour
 }
 ```
 
-Sin \[NixObjetivo], el método se ejecuta en todas las instancias encontradas del tipo. Con el atributo, se debe proporcionar primero un objetivo.
+Sin `[NixObjetivo]`, el método se ejecuta en todas las instancias encontradas de ese tipo. Con el atributo, el comando exige un objetivo como primer argumento, antes de los parámetros del método. Por ejemplo: `curar @EnemigoOrco 25`.
 
 ## Nombre y sobrecargas [#nombre-y-sobrecargas]
 
@@ -53,15 +53,23 @@ Puedes declarar varias firmas con el mismo nombre para ofrecer sobrecargas. El p
 
 ## Descripción y etiquetas [#descripción-y-etiquetas]
 
-Usa \[NixDescripcion] para describir el comando y \[NixEtiqueta] para agrupar nombres en la interfaz.
+Usa `[NixDescripcion]` para describir el comando y `[NixEtiqueta]` para agrupar nombres mediante etiquetas.
 
 ```csharp
+using Nvl;
+
 [Nix("recargar")]
 [NixDescripcion("Recarga el contenido del sistema.")]
 [NixEtiqueta("sistema", "desarrollo")]
-private static void Recargar() { }
+private static void Recargar()
+{
+}
 ```
 
-<Callout title="Registro inicial" type="info">
-  El registro escanea los ensamblados cargados al construir Terminal. Si incorporas comandos después, utiliza RegistrarTipo(Type) para registrar explícitamente un tipo; no presupongas que el escaneo se repite automáticamente.
+## Registro inicial y registro manual [#registro-inicial-y-registro-manual]
+
+El constructor de `Terminal` escanea los ensamblados que ya están cargados. Si incorporas comandos después de ese escaneo, utiliza `Terminal.Registro.RegistrarTipo(typeof(TipoConComandos))` para registrar explícitamente el tipo.
+
+<Callout title="NixObjetivo en métodos estáticos" type="warn">
+  `[NixObjetivo]` solo tiene efecto en métodos de instancia. Si se aplica a un método estático, el registro emite una advertencia e ignora el atributo.
 </Callout>
