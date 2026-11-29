@@ -4,7 +4,7 @@
 
 # Instanciar y destruir objetos [#instanciar-y-destruir-objetos]
 
-Los objetos dinámicos aparecen durante la ejecución y deben registrarse en el servidor y en los clientes del canal correspondiente. Eco proporciona métodos de conveniencia en `Componente` y en la fachada estática `Eco`.
+Los objetos dinámicos aparecen durante la ejecución y deben registrarse en el servidor y en los clientes del canal correspondiente. Eco proporciona métodos de conveniencia públicos en `Componente`. El helper estático `Eco.Instanciar` es interno y lo utiliza el componente para coordinar el protocolo.
 
 <Callout title="Instanciar en Unity no registra en la red" type="info">
   Un `Instantiate(prefab)` de Unity crea una instancia local. Para que la entidad tenga identidad de red y exista en los participantes del canal, utiliza el flujo de creación de Eco.
@@ -21,7 +21,7 @@ El rango está definido en los comentarios y la lógica de `Objeto.cs`. Los lím
 
 ## Requisito: prefab registrable [#requisito-prefab-registrable]
 
-El prefab debe estar disponible para el sistema de creación de Eco, mediante un recurso en `Resources` o la lista `Eco.objetos`. La entidad necesita un `Objeto` y los componentes que implementan su comportamiento de red.
+El prefab debe estar disponible para el sistema de creación de Eco, mediante un recurso en `Resources` o la lista `Eco.I.objetos`. La entidad necesita un `Objeto` y los componentes que implementan su comportamiento de red.
 
 ```text
 Prefab
@@ -48,21 +48,11 @@ Ambas utilizan el canal del `Objeto` asociado al componente y delegan en `Eco.In
 
 La ruta del prefab debe corresponder al recurso que Eco puede localizar. El parámetro `persistent` determina si la creación se conserva en el estado del canal para futuros participantes.
 
-## Instanciar desde la fachada [#instanciar-desde-la-fachada]
+## Helper interno de Eco [#helper-interno-de-eco]
 
-Eco también ofrece sobrecargas estáticas:
+`Eco.Instanciar` es un método interno que coordina la resolución del prefab, la RCR y la distribución de red. `Componente.Instantiate` delega en él, añadiendo automáticamente el canal del `Objeto` asociado.
 
-```csharp
-Eco.Instanciar(idCanal, "CrearGuerrero", "Unidades/Guerrero", false, datos);
-```
-
-O mediante un identificador de RCR:
-
-```csharp
-Eco.Instanciar(idCanal, idRCR, "Unidades/Guerrero", false, datos);
-```
-
-No confundas el nombre de la función de creación con el nombre del prefab: son argumentos diferentes.
+No diseñes una integración nueva dependiendo directamente del helper interno. Utiliza el wrapper de `Componente` para mantenerte sobre la API de gameplay.
 
 ## Registro y disponibilidad [#registro-y-disponibilidad]
 

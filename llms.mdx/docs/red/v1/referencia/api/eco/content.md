@@ -93,18 +93,19 @@ Los datos globales del servidor se consultan mediante `ObtenerDatosServidor`; mo
 
 ## Objetos [#objetos]
 
+La fachada mantiene el array `Eco.I.objetos`, utilizado para resolver prefabs de creación remota. La API pública de gameplay para crear entidades está en `Componente.Instantiate`, porque necesita el canal del `Objeto` asociado.
+
 ```csharp
-Eco.Instanciar(
-    10,
-    "CrearGuerrero",
-    "Unidades/Guerrero",
-    false,
-    posicion,
-    rotacion
-);
+public sealed class Generador : Componente
+{
+    public void Crear(Vector3 posicion)
+    {
+        Instantiate("CrearUnidad", "Unidades/Guerrero", false, posicion);
+    }
+}
 ```
 
-El prefab debe estar disponible en `Resources` o en `Eco.objetos`. Para operaciones persistentes, consulta también exportación e importación de objetos.
+El helper `Eco.Instanciar` es interno y lo utiliza el wrapper de `Componente`; no lo presentes como método público de la fachada. Consulta [RCR](/docs/red/v1/comunicacion/rcr) para registrar el método creador.
 
 ## Coordinación de red [#coordinación-de-red]
 

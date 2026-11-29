@@ -4,70 +4,85 @@
 
 # AutoCrear [#autocrear]
 
-`AutoCrear` es un helper que espera a que el cliente termine de entrar en un canal y crea después un prefab de red en la posición del `GameObject` que contiene el componente.
+`AutoCrear` es un `MonoBehaviour` de conveniencia incluido en Eco. Espera a que el cliente esté dentro del canal indicado y crea después un prefab de red en la posición y rotación de su GameObject.
+
+No es una API general para todos los proyectos: es un componente concreto que puedes añadir al objeto que debe disparar la creación.
 
 ## Configuración [#configuración]
 
-```csharp
-channelID = 0;
-prefabPath = "Player/Avatar";
-persistent = false;
+| Campo         | Función                                                                                                 |
+| ------------- | ------------------------------------------------------------------------------------------------------- |
+| `idCanal`     | Canal de destino. El valor 0 usa el último canal registrado y no se recomienda en proyectos multicanal. |
+| `prefab`      | Ruta del prefab que Eco debe resolver.                                                                  |
+| `persistente` | Indica si el objeto debe conservarse cuando quien lo creó abandona la sesión.                           |
+
+El prefab debe estar disponible en `Resources` o en `Eco.I.objetos`.
+
+## Ciclo de vida real [#ciclo-de-vida-real]
+
+```text
+Start()
+  ↓
+Resolver idCanal si vale 0
+  ↓
+Esperar mientras exista unión pendiente
+  ↓
+Comprobar que el cliente esté en el canal
+  ↓
+Eco.Instanciar (helper interno)
+  ↓
+Destroy(gameObject)
 ```
 
-Cuando `channelID` es menor que `1`, utiliza el último canal registrado por Eco. En proyectos multicanal es preferible establecer el canal explícitamente.
+El componente incluido invoca el helper interno `Eco.Instanciar` desde el mismo ensamblado. Para código de gameplay propio, utiliza el wrapper público `Componente.Instantiate`, que obtiene automáticamente el canal desde su `Objeto` asociado.
 
-## Flujo [#flujo]
+## Crear una RCR personalizada [#crear-una-rcr-personalizada]
 
-<Steps>
-  <Step>
-    ### Resolver canal [#resolver-canal]
-
-    Si no se ha indicado un canal, toma el último canal registrado por Eco.
-  </Step>
-
-  <Step>
-    ### Esperar disponibilidad [#esperar-disponibilidad]
-
-    Espera mientras Eco se está uniendo a canales o mientras el canal indicado todavía no está activo.
-  </Step>
-
-  <Step>
-    ### Crear [#crear]
-
-    Llama a `Eco.Instanciar(...)` con la posición y rotación del objeto.
-  </Step>
-
-  <Step>
-    ### Eliminar helper [#eliminar-helper]
-
-    El `AutoCrear` original se destruye porque su trabajo ha terminado.
-  </Step>
-</Steps>
-
-## Persistencia [#persistencia]
-
-`persistent = false` es apropiado para avatares o entidades ligadas al jugador. Usa `true` cuando la entidad deba permanecer en el canal aunque abandone su creador.
-
-## RCR local [#rcr-local]
-
-El ejemplo registra una RCR mediante `[RCR]` para crear el prefab en la posición y rotación recibidas.
+El método de creación incluido es:
 
 ```csharp
+using UnityEngine;
+using Nvl;
+using Nvl.Interno;
+
 [RCR]
-static GameObject CreateAtPosition(GameObject prefab, Vector3 pos, Quaternion rot)
+private static GameObject CrearEnPosicion(
+    GameObject prefab,
+    Vector3 posicion,
+    Quaternion rotacion)
 {
-    return prefab.Instantiate(pos, rot);
+    return prefab.Instantiate(posicion, rotacion);
 }
 ```
 
-Esto ilustra el patrón de creación remota de Eco: la operación se describe con datos serializables y cada cliente reconstruye la entidad localmente.
+El prefab se recibe como primer parámetro. La extensión `Instantiate` pertenece a las utilidades de Unity integradas en Eco y crea la instancia local que Eco registra en cada participante.
 
-## Fuente [#fuente]
+## Uso en gameplay propio [#uso-en-gameplay-propio]
 
-<Card title="AutoCrear.cs" href="https://github.com/Nervelink/eco/blob/main/src/Assets/Pandora/Logica/Nucleo/Core/Red/Cliente/AutoCrear.cs">
-  Implementación actual del ejemplo.
-</Card>
+Si estás implementando un generador, crea un componente derivado de `Componente` y llama a su método `Instantiate`:
 
-<Card title="Instanciar y destruir" href="/docs/red/v1/guias/instanciar-destruir">
-  Workflow completo de ciclo de vida de objetos.
-</Card>
+```csharp
+public sealed class Generador : Componente
+{
+    public void Crear(Vector3 posicion)
+    {
+        Instantiate("CrearUnidad", "Unidades/Guerrero", false, posicion);
+    }
+
+    [RCR]
+    private static GameObject CrearUnidad(GameObject prefab, Vector3 posicion)
+    {
+        return prefab.Instantiate(posicion, Quaternion.identity);
+    }
+}
+```
+
+## Limitación multicanal [#limitación-multicanal]
+
+No uses el valor predeterminado `idCanal = 0` cuando el jugador pueda estar en varios canales. Establece un ID de canal explícito para evitar que la creación se dirija al último canal utilizado.
+
+## Código fuente [#código-fuente]
+
+* [AutoCrear.cs](https://github.com/Nervelink/eco/blob/main/src/Assets/NerveLink/Red/Cliente/AutoCrear.cs)
+* [Componente.cs](https://github.com/Nervelink/eco/blob/main/src/Assets/NerveLink/Red/Cliente/Componente.cs)
+* [RCR](/docs/red/v1/comunicacion/rcr)

@@ -20,24 +20,34 @@ Servidor
     ├── Datos del canal
     ├── Objetos creados
     │   └── Datos de cada objeto
-    ├── RFC guardadas
+    ├── RMR persistentes
     └── Objetos destruidos
 ```
 
-El canal mantiene estructuras separadas para objetos creados, objetos destruidos y RFC persistentes. Esto permite reconstruir el estado de una sesión cuando vuelve a cargarse.
+El canal mantiene estructuras separadas para objetos creados y destruidos. También conserva operaciones remotas persistentes en una estructura interna cuyo nombre histórico es `rfcs`. Esto permite reconstruir el estado de una sesión cuando vuelve a cargarse.
 
 ## Objetos persistentes [#objetos-persistentes]
 
 Al crear un objeto dinámico puede indicarse que debe conservarse:
 
 ```csharp
-Eco.Instanciar(
-    canalID,
-    rccID,
-    "Jugador",
-    true,
-    datos
-);
+using UnityEngine;
+using Nvl;
+using Nvl.Red;
+
+public sealed class GeneradorPersistente : Componente
+{
+    public void CrearJugador(Vector3 posicion)
+    {
+        Instantiate("CrearJugador", "Jugadores/Avatar", true, posicion);
+    }
+
+    [RCR]
+    private static GameObject CrearJugador(GameObject prefab, Vector3 posicion)
+    {
+        return UnityEngine.Object.Instantiate(prefab, posicion, Quaternion.identity);
+    }
+}
 ```
 
 El parámetro `persistent` indica que el objeto forma parte del estado que el servidor debe conservar.
@@ -70,11 +80,11 @@ Persistencia del servidor
 
 Un dato puede necesitar sincronizarse en tiempo real pero no conservarse después de destruir el objeto. Del mismo modo, un estado persistente puede necesitar cargarse para un nuevo jugador aunque no haya cambiado en ese momento.
 
-## RFC persistentes [#rfc-persistentes]
+## RMR persistentes [#rmr-persistentes]
 
-Eco también mantiene RFC guardadas asociadas al canal. Son útiles cuando un comportamiento o configuración de red debe estar disponible para participantes que entren posteriormente.
+Eco también mantiene RMR persistentes asociadas al canal. Son útiles cuando un comportamiento o configuración de red debe estar disponible para participantes que entren posteriormente.
 
-No deben utilizarse como sustituto genérico de un sistema de eventos. Una RFC persistente representa una condición o información que debe formar parte del estado recuperable del canal.
+No deben utilizarse como sustituto genérico de un sistema de eventos. Una RMR persistente representa una condición o información que debe formar parte del estado recuperable del canal.
 
 ## Guardado del servidor [#guardado-del-servidor]
 
@@ -112,7 +122,7 @@ La restauración debe producirse antes de asumir que un canal representa un mund
 
 ## Dormir y despertar canales [#dormir-y-despertar-canales]
 
-Eco también contempla el ciclo `Sleep` / `Wake` para canales inactivos. El objetivo es reducir el uso de memoria de canales que no tienen jugadores activos sin perder su estado persistente.
+Eco también contempla el ciclo de reposo de los canales inactivos. La API de servidor es `ServidorJuego.Sleep(bool)`: `true` duerme los canales y `false` los despierta. El objetivo es reducir el uso de memoria de canales que no tienen jugadores activos sin perder su estado persistente.
 
 ```text
 Canal activo
@@ -188,7 +198,7 @@ Esta decisión evita llenar el almacenamiento con objetos cuya vida real dura un
 
 ## Relación con TNet [#relación-con-tnet]
 
-La persistencia de canales, objetos creados, RFC guardadas y estado del servidor procede del modelo de TNet que Eco conserva y renombra.
+La persistencia de canales, objetos creados, RMR persistentes y estado del servidor procede del modelo de TNet que Eco conserva y renombra.
 
 Para conocer los nombres equivalentes y los cambios realizados por Eco, consulta la sección de [Referencia](/docs/red/v1/referencia).
 

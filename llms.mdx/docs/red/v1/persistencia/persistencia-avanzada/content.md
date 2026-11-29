@@ -17,18 +17,25 @@ Estado persistente
 
 ## Objetos persistentes [#objetos-persistentes]
 
-Al crear un objeto puedes marcarlo como persistente:
+Al crear un objeto desde un componente puedes marcarlo como persistente. El wrapper `Componente.Instantiate` recibe un parámetro `persistent`:
 
 ```csharp
-Eco.Instanciar(
-    canalId,
-    1,
-    "MiPrefab",
-    true,
-    parametros);
+public sealed class GeneradorPersistente : Componente
+{
+    public void CrearObjeto(Vector3 posicion)
+    {
+        Instantiate("CrearObjeto", "Objetos/MiPrefab", true, posicion);
+    }
+
+    [RCR]
+    private static GameObject CrearObjeto(GameObject prefab, Vector3 posicion)
+    {
+        return UnityEngine.Object.Instantiate(prefab, posicion, Quaternion.identity);
+    }
+}
 ```
 
-La persistencia significa que el servidor conservará la información necesaria para reconstruir ese objeto cuando corresponda.
+El valor `true` indica que el servidor conservará la información necesaria para reconstruir ese objeto cuando corresponda. Para una explicación completa de la firma RCR, consulta [RCR](/docs/red/v1/comunicacion/rcr).
 
 <Callout title="Persistencia no es sincronización continua" type="info">
   Un objeto persistente puede desaparecer visualmente de un cliente y reaparecer después. La persistencia describe cómo se reconstruye su existencia; la sincronización describe cómo se mantiene su estado durante la sesión.

@@ -31,25 +31,32 @@ El jugador puede permanecer en `Mundo` mientras entra y sale de `Partida` y `Eve
 
 ## Entrar en varios canales [#entrar-en-varios-canales]
 
-El cliente puede solicitar sucesivas entradas sin abandonar el canal anterior:
+La fachada pública de Eco permite solicitar sucesivas entradas sin abandonar el canal anterior:
 
 ```csharp
-cliente.JoinChannel(10, "Mundo", true, 100, "");
-cliente.JoinChannel(20, "Partida", false, 4, "");
-cliente.JoinChannel(30, "Evento", false, 32, "");
+using Nvl;
+
+Eco.UnirseACanal(10, "Mundo", persistente: true, salirDeActual: false);
+Eco.UnirseACanal(20, "Partida", persistente: false, salirDeActual: false);
+Eco.UnirseACanal(30, "Evento", persistente: false, salirDeActual: false);
 ```
+
+Las sobrecargas de `Eco.UnirseACanal` tienen valores predeterminados diferentes. Especifica `salirDeActual: false` cuando debas mantener los canales anteriores. La API de bajo nivel `ClienteJuego.JoinChannel` requiere también límite de jugadores y contraseña.
 
 Las solicitudes de entrada quedan registradas como pendientes hasta que Eco recibe la confirmación correspondiente. Esto permite que el estado local diferencie entre un canal ya activo y uno que todavía está completando su incorporación.
 
 ## Consultar la pertenencia [#consultar-la-pertenencia]
 
 ```csharp
-bool enMundo = cliente.IsInChannel(10);
-bool enPartida = cliente.IsInChannel(20);
-bool enEvento = cliente.IsInChannel(30);
+using Nvl;
+using Nvl.Red;
 
-Canal mundo = cliente.GetChannel(10);
-Canal partida = cliente.GetChannel(20);
+bool enMundo = Eco.EstaEnCanal(10);
+bool enPartida = Eco.EstaEnCanal(20);
+bool enEvento = Eco.EstaEnCanal(30);
+
+Canal mundo = Eco.ObtenerCanal(10);
+Canal partida = Eco.ObtenerCanal(20);
 ```
 
 También puede comprobarse si una entrada concreta sigue pendiente:
@@ -95,7 +102,7 @@ Para operaciones de red, el canal forma parte del contexto necesario para locali
 Abandonar un canal no desconecta al cliente del servidor ni afecta automáticamente a los demás canales:
 
 ```csharp
-cliente.LeaveChannel(20);
+Eco.SalirDeCanal(20);
 ```
 
 Después de la salida:
@@ -108,19 +115,19 @@ Conexión
 └── Canal 30 ✅
 ```
 
-También existe `LeaveAllChannels()` para solicitar la salida de todos los canales activos.
+También existe `Eco.SalirDeTodosLosCanales()` para solicitar la salida de todos los canales activos.
 
 ## Cambiar el nivel de un canal [#cambiar-el-nivel-de-un-canal]
 
 El nivel asociado a un canal es parte de su estado. Eco permite solicitar el cambio de nivel para un canal concreto:
 
 ```csharp
-cliente.LoadLevel(20, "Arena");
+Eco.CargarEscena(20, "Arena");
 ```
 
 Esto debe entenderse como una operación coordinada del canal y no simplemente como una llamada local a `SceneManager.LoadScene`.
 
-El cambio de nivel forma parte además del motivo por el que Eco mantiene protecciones durante la entrada a canales: mientras la transición está en curso, evita que determinadas operaciones de la escena anterior se ejecuten fuera de contexto.
+La fachada `Eco.CargarEscena` coordina la carga con el estado del canal. El cambio de nivel forma parte además del motivo por el que Eco mantiene protecciones durante la entrada a canales: mientras la transición está en curso, evita que determinadas operaciones de la escena anterior se ejecuten fuera de contexto.
 
 ## Ejemplo: mundo + partida [#ejemplo-mundo--partida]
 
@@ -128,21 +135,21 @@ Un patrón habitual es mantener un canal persistente para el mundo y otro tempor
 
 ```csharp
 // El jugador permanece en el mundo.
-cliente.JoinChannel(10, "Mundo", true, 100, "");
+Eco.UnirseACanal(10, "Mundo", true, salirDeActual: false);
 
 // Se crea una sesión temporal de partida.
-cliente.JoinChannel(20, "Partida", false, 4, "");
+Eco.UnirseACanal(20, "Partida", false, salirDeActual: false);
 ```
 
 La lógica puede tratar cada canal de forma independiente:
 
 ```csharp
-if (cliente.IsInChannel(20))
+if (Eco.EstaEnCanal(20))
 {
     // Estado de la partida.
 }
 
-if (cliente.IsInChannel(10))
+if (Eco.EstaEnCanal(10))
 {
     // Estado persistente del mundo.
 }

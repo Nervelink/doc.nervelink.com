@@ -12,54 +12,96 @@ TNet                       Eco
 RCC  Remote Creation Call  →  RCR  Red Creación Remota
 ```
 
-RCR se utiliza para resolver la creación de objetos que deben existir y ser conocidos por los participantes de una sesión.
+RCR se utiliza para crear objetos que deben registrarse y existir en los participantes de un canal. Una RCR se asocia a un método marcado con `[RCR]`, que recibe el prefab y los parámetros necesarios para crear la instancia.
 
-<Callout title="No confundir con RCL" type="info">
-  `RCR` describe la creación remota de un objeto. `RCL` describe una solicitud de creación local dentro del modelo de red de Eco.
-</Callout>
+## Requisito: método RCR [#requisito-método-rcr]
 
-## Ciclo conceptual [#ciclo-conceptual]
+El método de creación debe devolver un `GameObject`. El primer argumento es el prefab que Eco resuelve a partir de la ruta indicada; los argumentos siguientes son los datos que hayas enviado desde el componente.
 
-```text
-Solicitud / condición de creación
-        ↓
-      RCR
-        ↓
-Servidor / autoridad
-        ↓
-Creación del Objeto
-        ↓
-Registro
-        ↓
-Distribución a participantes
+```csharp
+using UnityEngine;
+using Nvl;
+using Nvl.Red;
+
+public sealed class GeneradorUnidades : Componente
+{
+    public void Crear(Vector3 posicion, Color color)
+    {
+        Instantiate("CrearUnidad", "Unidades/Guerrero", true, posicion, color);
+    }
+
+    [RCR]
+    private static GameObject CrearUnidad(GameObject prefab, Vector3 posicion, Color color)
+    {
+        GameObject unidad = UnityEngine.Object.Instantiate(prefab, posicion, Quaternion.identity);
+        Renderer renderer = unidad.GetComponentInChildren<Renderer>();
+        if (renderer != null) renderer.material.color = color;
+        return unidad;
+    }
+}
 ```
 
-## Cuándo aparece [#cuándo-aparece]
+El método `Crear` llama a la sobrecarga pública `Componente.Instantiate(string funcName, string path, bool persistent, params object[] objs)`. El componente necesita un `Objeto` asociado para aportar el canal de destino.
 
-RCR es relevante para:
+## Sobrecarga por ID [#sobrecarga-por-id]
 
-* aparición de unidades;
-* creación de torres;
-* generación de objetos persistentes;
-* creación de objetos durante la restauración de una partida;
-* sistemas que reciben una orden de creación desde la red.
+También puedes registrar una RCR con ID y utilizar la sobrecarga correspondiente:
 
-La creación no debe reducirse a instanciar un `GameObject`: Eco también debe establecer la identidad, el canal, el registro y el estado necesario del objeto.
+```csharp
+Instantiate(idRCR, "Unidades/Guerrero", true, posicion);
+```
 
-## Relación con Eco [#relación-con-eco]
+El ID debe coincidir con el atributo `[RCR(id)]` del método registrado. No reutilices el mismo ID para diferentes métodos dentro del contexto de un objeto.
 
-RCR pertenece a la capa de creación de objetos de red. El gameplay debería expresar qué entidad necesita existir y dejar que la infraestructura de Eco resuelva el registro y la distribución.
+## Qué hace Eco [#qué-hace-eco]
 
-<Cards>
-  <Card title="RMR" href="/docs/red/v1/comunicacion/rmr">
-    Ejecutar un método remoto sobre una entidad existente.
-  </Card>
+```text
+Componente.Instantiate(...)
+        ↓
+Eco.Instanciar (helper interno)
+        ↓
+Resolver canal, prefab y RCR
+        ↓
+Enviar solicitud o ejecutar localmente
+        ↓
+Crear el GameObject
+        ↓
+Asignar identidad y registrar Objeto
+        ↓
+Distribuir la entidad a los participantes
+```
 
-  <Card title="RCL" href="/docs/red/v1/comunicacion/rcl">
-    Solicitud de creación local.
-  </Card>
+El método interno `Eco.Instanciar` coordina el protocolo. No es la API pública recomendada para gameplay: utiliza las sobrecargas de `Componente.Instantiate`, que obtienen el canal del `Objeto` asociado.
 
-  <Card title="Objetos" href="/docs/red/v1/modelo/objetos">
-    Identidad, ownership y ciclo de vida de los objetos de Eco.
-  </Card>
-</Cards>
+## Prefabs [#prefabs]
+
+El prefab debe estar disponible en `Resources` o en el array `Eco.I.objetos` configurado antes de solicitar la creación. La ruta pasada al componente es relativa al recurso que Eco debe localizar.
+
+## Persistencia [#persistencia]
+
+El argumento `persistent` determina si la creación se conserva en el estado del canal para futuros participantes. Persistencia no significa sincronización continua: define si la instancia puede reconstruirse más tarde.
+
+## Relación con otros mecanismos [#relación-con-otros-mecanismos]
+
+| Mecanismo    | Función                                                                                            |
+| ------------ | -------------------------------------------------------------------------------------------------- |
+| RCR          | Crear un objeto de red.                                                                            |
+| RMR          | Ejecutar un método remoto en un objeto existente.                                                  |
+| `Objeto.Set` | Sincronizar datos de un objeto.                                                                    |
+| RCL          | Término de la nomenclatura de Eco para el concepto de creación local; no es una API independiente. |
+
+## Errores habituales [#errores-habituales]
+
+* Omitir el atributo `[RCR]` en el método de creación.
+* No devolver el `GameObject` creado.
+* No incluir el parámetro `GameObject prefab` al inicio de la firma.
+* Usar una ruta que no existe en `Resources` ni en `Eco.I.objetos`.
+* Invocar el helper interno de Eco en lugar del wrapper `Componente.Instantiate`.
+* Crear objetos de gameplay mediante `UnityEngine.Object.Instantiate` sin pasar por el registro de Eco.
+
+## Referencias [#referencias]
+
+* [Instanciar y destruir objetos](/docs/red/v1/guias/instanciar-destruir)
+* [Objetos](/docs/red/v1/modelo/objetos)
+* [Componente](/docs/red/v1/referencia/api/componente)
+* [Eco.cs — implementación interna](https://github.com/Nervelink/eco/blob/main/src/Assets/NerveLink/Red/Sistemas/Eco.cs)

@@ -72,7 +72,29 @@ Estado sincronizado
   <div className="fd-step">
     ## Crear el estado de la partida [#4-crear-el-estado-de-la-partida]
 
-    Una vez dentro del canal, crea los objetos dinámicos mediante las operaciones de creación remota (RCR) o los métodos de conveniencia de Eco. Cada entidad debe tener un `Objeto` válido y los componentes que implementan su comportamiento.
+    Una vez dentro del canal, crea los objetos dinámicos desde un componente que tenga un `Objeto` asociado. La API pública es `Componente.Instantiate`; su canal de destino se obtiene del objeto del componente.
+
+    ```csharp
+    using Nvl;
+    using Nvl.Red;
+    using UnityEngine;
+
+    public sealed class GeneradorPartida : Componente
+    {
+        public void CrearGuerrero(Vector3 posicion)
+        {
+            Instantiate("CrearGuerrero", "Unidades/Guerrero", false, posicion);
+        }
+
+        [RCR]
+        private static GameObject CrearGuerrero(GameObject prefab, Vector3 posicion)
+        {
+            return UnityEngine.Object.Instantiate(prefab, posicion, Quaternion.identity);
+        }
+    }
+    ```
+
+    El método marcado con `[RCR]` devuelve el objeto que Eco debe registrar. Consulta [RCR](/docs/red/v1/comunicacion/rcr) para la firma, los IDs y la persistencia.
   </div>
 
   <div className="fd-step">

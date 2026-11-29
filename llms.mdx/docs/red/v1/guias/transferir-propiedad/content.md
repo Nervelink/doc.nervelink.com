@@ -20,7 +20,7 @@ objeto.ownerID
 objeto.isMine
 ```
 
-`owner` devuelve el `Jugador`, `ownerID` su identificador y `isMine` indica si el objeto pertenece al jugador local. fileciteturn212file0
+`owner` devuelve el `Jugador`, `ownerID` su identificador y `isMine` indica si el objeto pertenece al jugador local.
 
 ## Transferir a otro jugador [#transferir-a-otro-jugador]
 
@@ -36,12 +36,12 @@ También puede utilizarse el identificador:
 objeto.ownerID = jugador.id;
 ```
 
-Eco valida que el objeto sea dinámico y que el jugador destino pertenezca al canal del objeto. Si la comprobación es válida, actualiza primero el propietario local y envía una solicitud `RequestSetOwner` al servidor. fileciteturn212file0 fileciteturn213file0
+Eco valida que el objeto sea dinámico y que el jugador destino pertenezca al canal del objeto. Si la comprobación es válida, actualiza primero el propietario local y envía una solicitud `solicitud de cambio de propietario` al servidor.
 
 ```text
 Cliente
   │
-  │ RequestSetOwner
+  │ solicitud de cambio de propietario
   ▼
 Servidor
   │
@@ -65,7 +65,7 @@ Canal 20
 └── Jugador C   ← destino inválido
 ```
 
-La implementación comprueba `Eco.EstaJugadorEnCanal(value, channelID)` antes de enviar la solicitud. fileciteturn213file0
+La implementación comprueba internamente que el jugador destino pertenezca al mismo canal del objeto antes de aceptar la solicitud.
 
 ## Transferencia a nadie [#transferencia-a-nadie]
 
@@ -75,7 +75,7 @@ Asignar `ownerID = 0` elimina el propietario explícito:
 objeto.ownerID = 0;
 ```
 
-El protocolo permite este valor y Eco lo envía mediante `RequestSetOwner`. fileciteturn213file0
+El setter acepta este valor y elimina el propietario explícito.
 
 El significado exacto de un objeto sin propietario debe decidirse dentro de la arquitectura del juego; no debe confundirse automáticamente con "propiedad del servidor".
 
@@ -113,7 +113,7 @@ Sincronizar estado
         └── distribuye los datos del objeto
 ```
 
-Después de una transferencia, la lógica del nuevo propietario debe utilizar el sistema de sincronización y RFC apropiado para continuar actualizando el objeto.
+Después de una transferencia, la lógica del nuevo propietario debe utilizar el sistema de sincronización y RMR apropiado para continuar actualizando el objeto.
 
 ## Relación con canales [#relación-con-canales]
 
@@ -127,21 +127,26 @@ Cambio de canal
 Objeto ───────────→ nuevo canal
 ```
 
-La implementación de `Objeto` también expone `onTransfer` para notificar cuando un objeto está siendo transferido a otro canal. fileciteturn212file0
+La implementación de `Objeto` también expone `onTransfer`, que notifica el nuevo canal y el nuevo ID cuando se completa una transferencia entre canales. Es una operación distinta de cambiar el propietario.
 
 ## Errores frecuentes [#errores-frecuentes]
 
 ### Intentar cambiar el propietario de un objeto estático [#intentar-cambiar-el-propietario-de-un-objeto-estático]
 
-Eco rechaza esta operación porque los IDs estáticos no permiten cambiar de propietario. fileciteturn212file0
+Eco rechaza esta operación porque los IDs estáticos no permiten cambiar de propietario.
 
 ### Asignar un jugador de otro canal [#asignar-un-jugador-de-otro-canal]
 
-El destino debe estar en el mismo canal que el objeto. La implementación comprueba esta condición antes de enviar la petición. fileciteturn213file0
+El destino debe estar en el mismo canal que el objeto. La implementación comprueba esta condición antes de enviar la petición.
 
 ### Suponer que `isMine` concede autoridad automáticamente [#suponer-que-ismine-concede-autoridad-automáticamente]
 
 `isMine` describe la propiedad local; la lógica de autoridad del juego sigue siendo responsabilidad de la integración.
+
+## Código fuente [#código-fuente]
+
+* [Objeto.cs](https://github.com/Nervelink/eco/blob/main/src/Assets/NerveLink/Red/Cliente/Objeto.cs)
+* [Jugador.cs](https://github.com/Nervelink/eco/blob/main/src/Assets/NerveLink/Red/Comun/Jugador.cs)
 
 ## Referencias [#referencias]
 

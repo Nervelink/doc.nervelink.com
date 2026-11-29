@@ -1,186 +1,3 @@
-# Fundamentos (/docs/camara/v1/fundamentos)
-
-
-
-Esta página será el punto de partida para explicar la arquitectura y los conceptos principales de `Cámara`.
-
-
-# Guías (/docs/camara/v1/guias)
-
-
-
-Esta página reunirá los workflows y procedimientos recomendados para trabajar con `Cámara`.
-
-
-# Inicio Rápido (/docs/camara/v1)
-
-
-
-<Callout title="Qué es Cámara" type="info">
-  `Cámara` es un módulo de Pandora Crystal orientado a controlar la posición, rotación, proyección y transición de cámaras, además de proporcionar herramientas para difuminado de obstáculos, depuración y distintos estilos de vista.
-</Callout>
-
-El núcleo del módulo gira alrededor de `Camara`: recibe una `VistaCamara`, calcula su posición y dirección, aplica transiciones y suavizado y actualiza las propiedades de la `Camera` de Unity. La implementación también integra un algoritmo de difuminado para generar una `RenderTexture` auxiliar. fileciteturn411file0
-
-## Arquitectura [#arquitectura]
-
-```text
-Camara
-├── VistaCamara
-│   └── Tipo de vista
-│       ├── Posición
-│       ├── Dirección
-│       ├── Proyección
-│       └── Dimensiones / FOV
-│
-├── Movimiento
-│   ├── Transición
-│   ├── Suavizado de posición
-│   └── Suavizado de rotación
-│
-├── Difuminado
-│   ├── Configuración
-│   ├── Algoritmo
-│   └── RenderTexture auxiliar
-│
-└── Herramientas
-    ├── Debug
-    ├── Extensiones
-    └── Editor
-```
-
-## Capacidades principales [#capacidades-principales]
-
-<Cards>
-  <Card title="Vistas" href="/docs/camara/v1/fundamentos/vistas">
-    Define dónde mira la cámara, cómo se mueve y qué propiedades de proyección utiliza.
-  </Card>
-
-  <Card title="Transiciones y suavizado" href="/docs/camara/v1/fundamentos/transiciones">
-    Cambia entre vistas de forma inmediata o interpolada.
-  </Card>
-
-  <Card title="Difuminado" href="/docs/camara/v1/fundamentos/difuminado">
-    Oculta obstáculos entre la cámara y la escena mediante una textura auxiliar y un algoritmo de difuminado.
-  </Card>
-
-  <Card title="Referencia API" href="/docs/camara/v1/referencia">
-    Consulta 
-
-    `Camara`
-
-    , algoritmos, configuraciones, estructuras y tipos auxiliares.
-  </Card>
-</Cards>
-
-## Primer recorrido [#primer-recorrido]
-
-<Steps>
-  <Step>
-    Configura la cámara de Unity y añade 
-
-    `Camara`
-
-     al mismo GameObject.
-  </Step>
-
-  <Step>
-    Asigna una 
-
-    `VistaCamara`
-
-     para definir la posición y dirección objetivo.
-  </Step>
-
-  <Step>
-    Selecciona 
-
-    `Update`
-
-     o 
-
-    `LateUpdate`
-
-     según el orden de actualización que necesite la cámara.
-  </Step>
-
-  <Step>
-    Elige el tipo de suavizado y ajusta sus parámetros de posición y rotación.
-  </Step>
-
-  <Step>
-    Activa el difuminado únicamente cuando el juego necesite resolver obstáculos entre cámara y objetivo.
-  </Step>
-</Steps>
-
-## Versión y dependencias [#versión-y-dependencias]
-
-La versión declarada actualmente por el paquete es **1.1.2.11**. Depende de `Motor 1.2.7.5` y `Núcleo 1.3.7.4`. fileciteturn411file0
-
-## Qué leer después [#qué-leer-después]
-
-[Requisitos](/docs/camara/v1/requisitos) → [Fundamentos](/docs/camara/v1/fundamentos) → [Guías](/docs/camara/v1/guias) → [Referencia](/docs/camara/v1/referencia)
-
-
-# Preguntas frecuentes (/docs/camara/v1/preguntas-frecuentes)
-
-
-
-### ¿Puedo cambiar de cámara sin reemplazar el componente? [#puedo-cambiar-de-cámara-sin-reemplazar-el-componente]
-
-Sí. La arquitectura está pensada alrededor de una `VistaCamara` activa. `CambiarVista` permite sustituirla manteniendo el mismo controlador.
-
-### ¿Qué diferencia hay entre transición y suavizado? [#qué-diferencia-hay-entre-transición-y-suavizado]
-
-La transición describe el cambio entre dos vistas durante un intervalo. El suavizado controla cómo la cámara sigue o alcanza su objetivo una vez resuelta la vista.
-
-### ¿Qué hace `LateUpdate`? [#qué-hace-lateupdate]
-
-Permite actualizar la cámara después del `Update`, útil cuando otros sistemas modifican objetivos o transforms durante `Update`.
-
-### ¿El difuminado es gratuito? [#el-difuminado-es-gratuito]
-
-No. Usa una `RenderTexture` auxiliar y procesamiento adicional. La resolución, región y frecuencia de actualización deben ajustarse al presupuesto gráfico. fileciteturn419file0
-
-### ¿Puedo usar Cámara para un minimapa o combate? [#puedo-usar-cámara-para-un-minimapa-o-combate]
-
-Sí. El manifiesto del módulo contempla distintos estilos de cámara, incluyendo cámara normal, minimapa y combate. fileciteturn411file0
-
-
-# Referencia (/docs/camara/v1/referencia)
-
-
-
-Esta página será la entrada de la referencia técnica de `Cámara`: tipos, API, propiedades y detalles de implementación.
-
-
-# Requisitos (/docs/camara/v1/requisitos)
-
-
-
-## Dependencias [#dependencias]
-
-El paquete `com.pandora.modulo.camara` declara actualmente:
-
-| Módulo | Versión mínima declarada |
-| ------ | ------------------------ |
-| Motor  | 1.2.7.5                  |
-| Núcleo | 1.3.7.4                  |
-| Cámara | 1.1.2.11                 |
-
-fileciteturn411file0
-
-## Requisitos de integración [#requisitos-de-integración]
-
-* El componente `Camara` trabaja junto a una `Camera` de Unity en el mismo `GameObject`.
-* El módulo contiene código de editor y ejecución continua (`[ExecuteAlways]`).
-* El sistema de difuminado requiere recursos de render adicionales y debe configurarse según el presupuesto gráfico.
-
-## Limitaciones a tener en cuenta [#limitaciones-a-tener-en-cuenta]
-
-El difuminado puede aumentar coste de render y memoria. `Resolucion`, `RegionDifuminada` y `actualizacionMax` existen precisamente para limitar ese coste. fileciteturn419file0
-
-
 # Fundamentos (/docs/cid/v1/fundamentos)
 
 
@@ -2213,195 +2030,102 @@ Esta página establecerá los requisitos, dependencias, versiones compatibles y 
 Texto aquí.
 
 
-# Arquitectura (/docs/camara/v1/fundamentos/arquitectura)
+# Fundamentos (/docs/camara/v1/fundamentos)
 
 
 
-`Camara` actúa como orquestador. Mantiene una `VistaCamara` activa, calcula posición y dirección, aplica transiciones, suavizado y cambios de proyección, y coordina el render auxiliar utilizado por el difuminado. fileciteturn412file0
+Esta página será el punto de partida para explicar la arquitectura y los conceptos principales de `Cámara`.
+
+
+# Guías (/docs/camara/v1/guias)
+
+
+
+Esta página reunirá los workflows y procedimientos recomendados para trabajar con `Cámara`.
+
+
+# Inicio Rápido (/docs/camara/v1)
+
+
+
+<Callout title="Qué es Cámara" type="info">
+  `Cámara` es un módulo de Pandora Crystal orientado a controlar la posición, rotación, proyección y transición de cámaras, además de proporcionar herramientas para difuminado de obstáculos, depuración y distintos estilos de vista.
+</Callout>
+
+El núcleo del módulo gira alrededor de `Camara`: recibe una `VistaCamara`, calcula su posición y dirección, aplica transiciones y suavizado y actualiza las propiedades de la `Camera` de Unity. La implementación también integra un algoritmo de difuminado para generar una `RenderTexture` auxiliar. fileciteturn411file0
+
+## Arquitectura [#arquitectura]
 
 ```text
-VistaCamara
-    ↓
 Camara
-├── posición
-├── rotación
-├── proyección
-├── transición
-├── suavizado
-└── difuminado
+├── VistaCamara
+│   └── Tipo de vista
+│       ├── Posición
+│       ├── Dirección
+│       ├── Proyección
+│       └── Dimensiones / FOV
+│
+├── Movimiento
+│   ├── Transición
+│   ├── Suavizado de posición
+│   └── Suavizado de rotación
+│
+├── Difuminado
+│   ├── Configuración
+│   ├── Algoritmo
+│   └── RenderTexture auxiliar
+│
+└── Herramientas
+    ├── Debug
+    ├── Extensiones
+    └── Editor
 ```
 
-La arquitectura separa las decisiones de la vista de la ejecución física de la cámara. Esto permite reutilizar una misma implementación para cámara normal, minimapa, combate u otros estilos declarados por el módulo. fileciteturn411file0
-
-
-# Difuminado (/docs/camara/v1/fundamentos/difuminado)
-
-
-
-El módulo genera una `RenderTexture` auxiliar y ejecuta un algoritmo de difuminado para ocultar o suavizar elementos de la escena cuando interfieren con la vista. `Camara` expone la textura mediante `VentanaDifuminada` y controla cuándo necesita actualizarse. fileciteturn414file0
-
-El flujo es:
-
-```text
-Camera
-  ↓
-RenderTexture
-  ↓
-IAlgoritmoDifuminado
-  ↓
-VentanaDifuminada
-```
-
-La implementación actual utiliza `AlgoritmoDifuminado.DifuminadoEscalable`, respaldado por `AlgoritmoEscalable`, y dispone de configuración específica para el algoritmo. fileciteturn418file0
-
-## Coste [#coste]
-
-El difuminado implica renderizado adicional. `Resolucion`, `RegionDifuminada` y `actualizacionMax` permiten limitar coste de memoria y frecuencia de actualización. No conviene ejecutarlo a máxima resolución y máxima frecuencia cuando la escena no lo necesita.
-
-
-# Fundamentos (/docs/camara/v1/fundamentos/index)
-
-
-
-En esta sección se explica cómo `Camara` combina vistas, transiciones, suavizado, proyección y difuminado.
+## Capacidades principales [#capacidades-principales]
 
 <Cards>
-  <Card title="Arquitectura" href="/docs/camara/v1/fundamentos/arquitectura">
-    Modelo general del módulo.
-  </Card>
-
   <Card title="Vistas" href="/docs/camara/v1/fundamentos/vistas">
-    Contextos reutilizables de cámara.
+    Define dónde mira la cámara, cómo se mueve y qué propiedades de proyección utiliza.
   </Card>
 
-  <Card title="Transiciones" href="/docs/camara/v1/fundamentos/transiciones">
-    Cambios inmediatos e interpolados.
+  <Card title="Transiciones y suavizado" href="/docs/camara/v1/fundamentos/transiciones">
+    Cambia entre vistas de forma inmediata o interpolada.
   </Card>
 
   <Card title="Difuminado" href="/docs/camara/v1/fundamentos/difuminado">
-    Render auxiliar para obstáculos.
+    Oculta obstáculos entre la cámara y la escena mediante una textura auxiliar y un algoritmo de difuminado.
+  </Card>
+
+  <Card title="Referencia API" href="/docs/camara/v1/referencia">
+    Consulta 
+
+    `Camara`
+
+    , algoritmos, configuraciones, estructuras y tipos auxiliares.
   </Card>
 </Cards>
 
-
-# Proyección y propiedades (/docs/camara/v1/fundamentos/proyeccion-y-propiedades)
-
-
-
-La vista activa determina si la cámara trabaja en proyección ortográfica o perspectiva. `Camara` aplica este dato sobre la `Camera` de Unity y actualiza `orthographicSize` o `fieldOfView` según corresponda. fileciteturn414file0
-
-```text
-Vista
- ├── Ortográfica → dimension → orthographicSize
- └── Perspectiva  → FOV       → fieldOfView
-```
-
-Durante una transición, las propiedades pueden interpolarse hasta alcanzar el valor de la vista destino. Esto evita que cambiar de perspectiva a ortográfica implique necesariamente un salto visual.
-
-
-# Suavizado (/docs/camara/v1/fundamentos/suavizado)
-
-
-
-`Camara` admite dos estrategias de suavizado para la posición: `Lineal` y `Progresivo`. La rotación utiliza interpolación esférica. fileciteturn414file0
-
-| Tipo         | Uso                                  |
-| ------------ | ------------------------------------ |
-| `Lineal`     | Interpolación basada en velocidad    |
-| `Progresivo` | `SmoothDamp` con tiempo de respuesta |
-
-Además, la cámara puede extrapolar posición y rotación cuando la configuración lo requiere. Estas opciones deben utilizarse con criterio: la extrapolación puede hacer que la cámara anticipe un objetivo que todavía no se ha confirmado.
-
-`velLineal`, `tiempoProgresivo` y `velSuavizado` controlan respectivamente la respuesta de posición lineal, posición progresiva y rotación.
-
-
-# Transiciones (/docs/camara/v1/fundamentos/transiciones)
-
-
-
-`CambiarVista(VistaCamara vista, float duracion)` permite cambiar la vista de forma instantánea o mediante una transición temporal. La clase guarda la posición y dirección iniciales y calcula la interpolación hasta el objetivo. fileciteturn414file0
-
-```text
-Vista A
-  ↓
-posición / dirección inicial
-  ↓
-transición
-  ↓
-Vista B
-```
-
-Una duración de `0` aplica el cambio directamente. Una duración positiva utiliza interpolación de posición y rotación.
-
-La transición es independiente del suavizado posterior: primero se resuelve el cambio de vista y después la cámara puede seguir suavizando posición o rotación según la configuración.
-
-
-# Vistas (/docs/camara/v1/fundamentos/vistas)
-
-
-
-Una `VistaCamara` representa una configuración lógica de cámara. `Camara` la activa y consulta para obtener posición, dirección y propiedades de proyección.
-
-El flujo conceptual es:
-
-```text
-VistaCamara
-   ↓
-ActivarVista()
-   ↓
-ObtenerPosicion()
-ObtenerDireccion()
-   ↓
-Camara
-```
-
-Una vista puede representar diferentes contextos del juego: cámara normal, minimapa, combate u otros estilos. El módulo se diseñó precisamente alrededor de esta separación de estilos. fileciteturn411file0
-
-La ventaja es que cambiar de vista no obliga a reemplazar el componente `Camara`; se cambia el proveedor de posición, dirección y propiedades.
-
-
-# Cambiar de vista (/docs/camara/v1/guias/cambiar-vista)
-
-
-
-La API central es `CambiarVista`.
-
-```csharp
-camara.CambiarVista(vistaCombate, 0.35f);
-```
-
-Una duración de `0` hace el cambio inmediatamente. Una duración positiva conserva la posición y dirección de la vista anterior y realiza una transición hacia la nueva. fileciteturn414file0
-
-Para una transición de juego, la decisión recomendable es separar el evento que cambia el contexto de la cámara de la propia lógica de interpolación.
-
-```text
-Entrar en combate
-       ↓
-Seleccionar vista combate
-       ↓
-CambiarVista(..., duración)
-       ↓
-Camara resuelve transición
-```
-
-
-# Configurar una cámara (/docs/camara/v1/guias/configurar-camara)
-
-
-
-Añade `Camara` al mismo `GameObject` que la `Camera` de Unity.
+## Primer recorrido [#primer-recorrido]
 
 <Steps>
+  <Step>
+    Configura la cámara de Unity y añade 
+
+    `Camara`
+
+     al mismo GameObject.
+  </Step>
+
   <Step>
     Asigna una 
 
     `VistaCamara`
 
-     inicial si quieres que la cámara arranque vinculada a una vista.
+     para definir la posición y dirección objetivo.
   </Step>
 
   <Step>
-    Elige 
+    Selecciona 
 
     `Update`
 
@@ -2409,260 +2133,84 @@ Añade `Camara` al mismo `GameObject` que la `Camera` de Unity.
 
     `LateUpdate`
 
-     en 
-
-    `tipoActualizador`
-
-     según el orden que necesite el resto del juego.
+     según el orden de actualización que necesite la cámara.
   </Step>
 
   <Step>
-    Selecciona el tipo de suavizado y ajusta velocidad de posición y rotación.
+    Elige el tipo de suavizado y ajusta sus parámetros de posición y rotación.
   </Step>
 
   <Step>
-    Configura proyección y propiedades desde la vista activa.
-  </Step>
-
-  <Step>
-    Activa 
-
-    `previsualizar`
-
-     sólo mientras estés ajustando la cámara en el editor.
+    Activa el difuminado únicamente cuando el juego necesite resolver obstáculos entre cámara y objetivo.
   </Step>
 </Steps>
 
-`Camara` está marcado con `[ExecuteAlways]`, por lo que parte de su comportamiento también puede ejecutarse fuera del modo Play. fileciteturn414file0
+## Versión y dependencias [#versión-y-dependencias]
 
+La versión declarada actualmente por el paquete es **1.1.2.11**. Depende de `Motor 1.2.7.5` y `Núcleo 1.3.7.4`. fileciteturn411file0
 
-# Configurar el difuminado (/docs/camara/v1/guias/configurar-difuminado)
+## Qué leer después [#qué-leer-después]
 
+[Requisitos](/docs/camara/v1/requisitos) → [Fundamentos](/docs/camara/v1/fundamentos) → [Guías](/docs/camara/v1/guias) → [Referencia](/docs/camara/v1/referencia)
 
 
-El difuminado utiliza una `RenderTexture` auxiliar y el algoritmo escalable disponible actualmente. fileciteturn414file0
+# Preguntas frecuentes (/docs/camara/v1/preguntas-frecuentes)
 
-Los controles principales son:
 
-| Propiedad                 | Objetivo                                |
-| ------------------------- | --------------------------------------- |
-| `Algoritmo`               | Selecciona la estrategia de difuminado  |
-| `ConfiguracionDifuminado` | Define los parámetros del algoritmo     |
-| `Resolucion`              | Reduce el tamaño de la textura auxiliar |
-| `RegionDifuminada`        | Limita la zona procesada                |
-| `actualizacionMax`        | Limita la frecuencia de actualización   |
 
-Para una cámara de gameplay, empieza con la región estrictamente necesaria y una resolución reducida. Aumenta el coste sólo cuando el resultado visual lo justifique.
+### ¿Puedo cambiar de cámara sin reemplazar el componente? [#puedo-cambiar-de-cámara-sin-reemplazar-el-componente]
 
-<Callout title="Rendimiento" type="warn">
-  El difuminado añade trabajo de renderizado. No debe tratarse como una propiedad gratuita de la cámara.
-</Callout>
+Sí. La arquitectura está pensada alrededor de una `VistaCamara` activa. `CambiarVista` permite sustituirla manteniendo el mismo controlador.
 
+### ¿Qué diferencia hay entre transición y suavizado? [#qué-diferencia-hay-entre-transición-y-suavizado]
 
-# Crear una vista (/docs/camara/v1/guias/crear-vista)
+La transición describe el cambio entre dos vistas durante un intervalo. El suavizado controla cómo la cámara sigue o alcanza su objetivo una vez resuelta la vista.
 
+### ¿Qué hace `LateUpdate`? [#qué-hace-lateupdate]
 
+Permite actualizar la cámara después del `Update`, útil cuando otros sistemas modifican objetivos o transforms durante `Update`.
 
-Una vista debe encapsular la decisión de cámara y no la lógica general del componente `Camara`.
+### ¿El difuminado es gratuito? [#el-difuminado-es-gratuito]
 
-```text
-Contexto del juego
-      ↓
-VistaCamara
-      ├── posición
-      ├── dirección
-      ├── proyección
-      └── propiedades
-            ↓
-          Camara
-```
+No. Usa una `RenderTexture` auxiliar y procesamiento adicional. La resolución, región y frecuencia de actualización deben ajustarse al presupuesto gráfico. fileciteturn419file0
 
-Esto permite tener varias vistas para un mismo `Camara`, por ejemplo gameplay, combate, minimapa o una vista especial para una habilidad.
+### ¿Puedo usar Cámara para un minimapa o combate? [#puedo-usar-cámara-para-un-minimapa-o-combate]
 
-La implementación de `Camara` activa y desactiva la vista anterior cuando se cambia de una a otra. fileciteturn414file0
+Sí. El manifiesto del módulo contempla distintos estilos de cámara, incluyendo cámara normal, minimapa y combate. fileciteturn411file0
 
 
-# Depurar una cámara (/docs/camara/v1/guias/depurar-camara)
+# Referencia (/docs/camara/v1/referencia)
 
 
 
-Cuando una cámara no responde como esperas, comprueba primero la vista activa y después el ciclo de actualización.
+Esta página será la entrada de la referencia técnica de `Cámara`: tipos, API, propiedades y detalles de implementación.
 
-```text
-¿Hay VistaCamara?
-   ↓ sí
-¿Está activa?
-   ↓ sí
-¿Update o LateUpdate?
-   ↓
-¿La posición cambia?
-   ↓
-¿El suavizado está alterando el resultado?
-   ↓
-¿El problema aparece sólo con difuminado?
-```
 
-`previsualizar` permite visualizar la región del difuminado y modificarla desde el editor. `DebugCamaraExtension` y las utilidades del módulo están diseñadas para facilitar inspección y diagnóstico. fileciteturn413file0
+# Requisitos (/docs/camara/v1/requisitos)
 
 
-# Guías (/docs/camara/v1/guias/index)
 
+## Dependencias [#dependencias]
 
+El paquete `com.pandora.modulo.camara` declara actualmente:
 
-<Cards>
-  <Card title="Configurar una cámara" href="/docs/camara/v1/guias/configurar-camara">
-    Configuración inicial.
-  </Card>
+| Módulo | Versión mínima declarada |
+| ------ | ------------------------ |
+| Motor  | 1.2.7.5                  |
+| Núcleo | 1.3.7.4                  |
+| Cámara | 1.1.2.11                 |
 
-  <Card title="Crear una vista" href="/docs/camara/v1/guias/crear-vista">
-    Vistas reutilizables.
-  </Card>
+fileciteturn411file0
 
-  <Card title="Cambiar de vista" href="/docs/camara/v1/guias/cambiar-vista">
-    Transiciones entre contextos.
-  </Card>
+## Requisitos de integración [#requisitos-de-integración]
 
-  <Card title="Configurar el difuminado" href="/docs/camara/v1/guias/configurar-difuminado">
-    Ajuste de coste y calidad.
-  </Card>
+* El componente `Camara` trabaja junto a una `Camera` de Unity en el mismo `GameObject`.
+* El módulo contiene código de editor y ejecución continua (`[ExecuteAlways]`).
+* El sistema de difuminado requiere recursos de render adicionales y debe configurarse según el presupuesto gráfico.
 
-  <Card title="Depurar una cámara" href="/docs/camara/v1/guias/depurar-camara">
-    Diagnóstico.
-  </Card>
-</Cards>
+## Limitaciones a tener en cuenta [#limitaciones-a-tener-en-cuenta]
 
-
-# AlgoritmoEscalable (/docs/camara/v1/referencia/algoritmo-escalable)
-
-
-
-`AlgoritmoEscalable` implementa la estrategia `DifuminadoEscalable` utilizada por `Camara`. El árbol de clases incluye también los tipos de comparación y configuración que necesita el algoritmo. fileciteturn418file0
-
-Su responsabilidad es producir la textura auxiliar que representa la región de escena procesada para el difuminado. La selección del algoritmo se realiza mediante `Camara.Algoritmo` y la configuración se inyecta mediante `Camara.ConfiguracionDifuminado`.
-
-
-# Camara (/docs/camara/v1/referencia/camara)
-
-
-
-`Pandora.Camara.Camara` es el componente central del módulo. Está marcado con `[ExecuteAlways]` y mantiene la vista activa, la actualización, el suavizado y el sistema de difuminado. fileciteturn419file0
-
-## Propiedades principales [#propiedades-principales]
-
-| Propiedad          | Función                                     |
-| ------------------ | ------------------------------------------- |
-| `vista`            | Vista activa                                |
-| `tipoActualizador` | `Update` o `LateUpdate`                     |
-| `tipoSuavizado`    | `Lineal` o `Progresivo`                     |
-| `velLineal`        | Velocidad de suavizado lineal               |
-| `tiempoProgresivo` | Tiempo de `SmoothDamp`                      |
-| `velSuavizado`     | Velocidad de rotación                       |
-| `extrapolarPos`    | Extrapolación de posición                   |
-| `extrapolarRot`    | Extrapolación de rotación                   |
-| `actualizacionMax` | Límite de actualización del difuminado      |
-| `previsualizar`    | Previsualización de la región de difuminado |
-
-## API [#api]
-
-```csharp
-void CambiarVista(VistaCamara vista, float duracion = 0f)
-void CambiarVista(GameObject go)
-void ResetearPosActual()
-void ResetearRotActual()
-bool ActualizacionDifuminadoNecesario()
-```
-
-`VentanaDifuminada`, `Resolucion`, `RegionDifuminada` y `RegionNormalizada` exponen el estado de render auxiliar y su región de procesamiento. fileciteturn419file0
-
-
-# ConfiguracionDifuminado (/docs/camara/v1/referencia/configuracion-difuminado)
-
-
-
-`ConfiguracionDifuminado` representa la configuración que recibe el algoritmo seleccionado por `Camara`.
-
-La arquitectura permite que el componente de cámara no dependa de parámetros concretos de cada algoritmo: `Camara` selecciona una estrategia y entrega la configuración a `IAlgoritmoDifuminado`. fileciteturn419file0
-
-Para la implementación actual, la estrategia disponible es `DifuminadoEscalable`.
-
-
-# ConfiguracionDifuminadoAlgoritmoEscalable (/docs/camara/v1/referencia/configuracion-escalable)
-
-
-
-La configuración específica permite ajustar el algoritmo sin introducir esos parámetros directamente en `Camara`. El árbol del módulo mantiene separadas `ConfiguracionDifuminado` y `ConfiguracionDifuminadoAlgoritmoEscalable`, siguiendo esa separación de responsabilidades. fileciteturn418file0
-
-La recomendación es mantener estos valores asociados al perfil de cámara o al contexto visual, no modificarlos continuamente desde gameplay salvo que exista una razón concreta.
-
-
-# Enums y tipos (/docs/camara/v1/referencia/enum-y-tipos)
-
-
-
-El módulo mantiene sus enums separados de las clases de comportamiento. Entre los tipos presentes están:
-
-| Tipo                  | Propósito                                             |
-| --------------------- | ----------------------------------------------------- |
-| `AlgoritmoDifuminado` | Estrategia de difuminado                              |
-| `DatosAuxiliares`     | Datos auxiliares de cálculo                           |
-| `EjesCamara`          | Ejes utilizados por la cámara                         |
-| `EstadoBtn`           | Estado de controles asociados                         |
-| `EstadoCamara`        | Estado lógico de la cámara                            |
-| `TipoAlgoritmoCamara` | Clasificación del algoritmo de cámara                 |
-| `TipoEntrada`         | Tipo de entrada utilizado por herramientas del módulo |
-
-Estos tipos permiten separar configuración y estado de la lógica ejecutora y aparecen agrupados bajo `Mono/Enums`. fileciteturn415file0
-
-
-# Referencia (/docs/camara/v1/referencia/index)
-
-
-
-La referencia describe la superficie pública y las piezas internas que determinan el comportamiento del módulo.
-
-<Cards>
-  <Card title="Camara" href="/docs/camara/v1/referencia/camara">
-    Controlador principal.
-  </Card>
-
-  <Card title="VistaCamara" href="/docs/camara/v1/referencia/vista-camara">
-    Contrato de vista.
-  </Card>
-
-  <Card title="Difuminado" href="/docs/camara/v1/referencia/algoritmo-escalable">
-    Algoritmo y configuración.
-  </Card>
-
-  <Card title="Tipos" href="/docs/camara/v1/referencia/enum-y-tipos">
-    Enums y estructuras.
-  </Card>
-</Cards>
-
-
-# PosicionCamara (/docs/camara/v1/referencia/posicion-camara)
-
-
-
-`PosicionCamara` forma parte de las estructuras auxiliares del módulo. Se utiliza para transportar información de posición de forma separada de la lógica de render y del controlador principal. El proyecto mantiene estas estructuras bajo `Mono/Estructuras`, junto a `CajaDebugCamara`. fileciteturn415file0
-
-Separar los datos de posición de la implementación permite reutilizar configuraciones y herramientas de editor sin acoplarlas al componente `Camara`.
-
-
-# VistaCamara (/docs/camara/v1/referencia/vista-camara)
-
-
-
-`VistaCamara` representa el contexto lógico que `Camara` utiliza para determinar posición, dirección y propiedades. La implementación central activa y desactiva la vista y consulta su tipo durante cada actualización. fileciteturn414file0
-
-En términos de arquitectura, la vista debe responder a:
-
-* posición objetivo;
-* dirección objetivo;
-* tipo de proyección;
-* dimensiones o FOV;
-* si posición, rotación y propiedades deben suavizarse.
-
-Esto permite que el componente `Camara` permanezca estable mientras el contexto cambia.
+El difuminado puede aumentar coste de render y memoria. `Resolucion`, `RegionDifuminada` y `actualizacionMax` existen precisamente para limitar ese coste. fileciteturn419file0
 
 
 # Arquitectura (/docs/misiones/v1/fundamentos/arquitectura)
@@ -4285,501 +3833,6 @@ Define metadata del sistema.
 ```csharp
 [Sistema(int prioridad, string nombre)]
 ```
-
-
-# Almacenamiento (/docs/nvh/v1/fundamentos/almacenamiento)
-
-
-
-# Almacenamiento [#almacenamiento]
-
-Nvh combina un asset de Unity con un directorio compartido fuera de `Assets`. Las ubicaciones se centralizan en `RutasNervhub`.
-
-## Mapa de almacenamiento [#mapa-de-almacenamiento]
-
-```text
-Nervelink/
-├── Nvh/
-│   ├── ManifiestoProyecto.json
-│   ├── Temporal/
-│   └── Repositorios/
-│       ├── ManifiestoFuentes.json
-│       ├── Cache/
-│       └── Desarrollo/
-└── Pandora/
-    └── Repositorios/
-```
-
-## Qué se guarda en cada ubicación [#qué-se-guarda-en-cada-ubicación]
-
-<Cards>
-  <Card title="Catálogo" href="#catalogo">
-    Asset ScriptableObject dentro de `Assets`.
-  </Card>
-
-  <Card title="Manifiestos" href="#manifiestos">
-    Registros JSON del proyecto y de las fuentes.
-  </Card>
-
-  <Card title="Caché" href="#repositorios">
-    Copias temporales que se pueden reconstruir.
-  </Card>
-
-  <Card title="Desarrollo" href="#repositorios">
-    Copias persistentes que pueden contener cambios locales.
-  </Card>
-</Cards>
-
-## Catálogo [#catálogo]
-
-El catálogo se almacena como ScriptableObject en:
-
-```text
-Assets/NerveLink/Nvh/Datos/CatalogoPaquetes.asset
-```
-
-## Manifiestos [#manifiestos]
-
-| Archivo                   | Contenido                                                                  |
-| ------------------------- | -------------------------------------------------------------------------- |
-| `ManifiestoProyecto.json` | Instalaciones del proyecto: versión, estado, método, rutas y dependencias. |
-| `ManifiestoFuentes.json`  | Fuentes de distribución registradas localmente.                            |
-
-Ambos se serializan como JSON mediante `JsonUtility`.
-
-## Repositorios [#repositorios]
-
-| Directorio              | Finalidad                                           | Tratamiento                             |
-| ----------------------- | --------------------------------------------------- | --------------------------------------- |
-| `Cache/`                | Descargas para instalación y actualización.         | Temporal y recreable.                   |
-| `Desarrollo/`           | Trabajo y publicación de productos.                 | Persistente; conservar cambios locales. |
-| `Temporal/`             | Preparación, reemplazos y respaldos de operaciones. | Revisar antes de eliminar.              |
-| `Pandora/Repositorios/` | Repositorios del gestor independiente de Pandora.   | Separado del almacén de Nvh.            |
-
-<Tabs items="['Caché', 'Desarrollo']">
-  <Tab value="Caché">
-    La caché se utiliza para obtener una fuente durante una instalación o actualización. Sus copias son temporales y pueden descargarse otra vez cuando sea necesario.
-  </Tab>
-
-  <Tab value="Desarrollo">
-    Desarrollo conserva repositorios persistentes para preparar y publicar productos. Puede contener cambios y archivos locales del usuario; no debe borrarse ni reiniciarse automáticamente.
-  </Tab>
-</Tabs>
-
-## Raíz compartida [#raíz-compartida]
-
-La raíz compartida se calcula subiendo dos niveles desde `Application.dataPath` y combinando el resultado con `nervelink/Nervelink`. Las rutas resultantes se exponen mediante `RutasNervhub`.
-
-| Propiedad             | Ubicación relativa                        |
-| --------------------- | ----------------------------------------- |
-| `Raiz`                | `Nvh/`                                    |
-| `Repositorios`        | `Nvh/Repositorios/`                       |
-| `Cache`               | `Nvh/Repositorios/Cache/`                 |
-| `Desarrollo`          | `Nvh/Repositorios/Desarrollo/`            |
-| `ManifiestoProyecto`  | `Nvh/ManifiestoProyecto.json`             |
-| `ManifiestoFuentes`   | `Nvh/Repositorios/ManifiestoFuentes.json` |
-| `RepositoriosPandora` | `Pandora/Repositorios/`                   |
-
-<Callout title="No confundas las dos raíces" type="warn">
-  El catálogo y los archivos del producto viven dentro del proyecto Unity. Los manifiestos, temporales y repositorios se guardan en la raíz compartida fuera de `Assets`.
-</Callout>
-
-## Diferencia de capitalización [#diferencia-de-capitalización]
-
-En el árbol Git, el asset aparece bajo `Assets/NerveLink/Nvh/Datos`, mientras que la constante `RutasNervhub.RUTA_CATALOGO` utiliza `Assets/Nervelink/Nvh/Datos`. Windows normalmente no distingue ambas escrituras, pero un sistema de archivos sensible a mayúsculas sí. Esta diferencia debe corregirse en el código antes de considerar validada esa compatibilidad.
-
-
-# Arquitectura (/docs/nvh/v1/fundamentos/arquitectura)
-
-
-
-# Arquitectura [#arquitectura]
-
-Nvh es una herramienta del Editor de Unity. Separa la interfaz, la coordinación de operaciones, los gestores técnicos y los modelos persistentes. La ventana presenta acciones, pero las reglas del ciclo de vida residen en las clases de operaciones.
-
-## Mapa de componentes [#mapa-de-componentes]
-
-```text
-Unity Editor
-└── Nervhub (EditorWindow / IMGUI)
-    └── NervhubInicializador
-        ├── AlmacenNervhub
-        ├── GestorRepositorios
-        ├── GestorTareas
-        ├── ClienteGit / EjecutorProceso
-        ├── ImportadorUnityPackage
-        ├── ExportadorUnityPackage
-        └── Operaciones
-            ├── Paquetes y dependencias
-            ├── Repositorios
-            ├── Instalación y actualización
-            ├── Activación y desinstalación
-            └── Publicación
-```
-
-## Capas y responsabilidades [#capas-y-responsabilidades]
-
-<Cards>
-  <Card title="Interfaz · Nervhub" href="#interfaz">
-    Presenta el catálogo, la ficha del producto, las tareas y las acciones disponibles.
-  </Card>
-
-  <Card title="Coordinación · Operaciones" href="#operaciones">
-    Valida reglas y coordina los pasos de cada caso de uso.
-  </Card>
-
-  <Card title="Infraestructura · Gestores" href="#infraestructura">
-    Accede a almacenamiento, repositorios, procesos Git e importadores.
-  </Card>
-
-  <Card title="Persistencia · Modelos" href="/docs/nvh/v1/fundamentos/modelo-de-datos">
-    Describe los productos, versiones, fuentes y registros instalados.
-  </Card>
-</Cards>
-
-## Interfaz [#interfaz]
-
-La clase `Nervhub` hereda de `EditorWindow` y utiliza IMGUI. Se abre desde **Nerve Link → Nervhub**. Presenta categorías, productos, metadatos, dependencias, fuente y acciones disponibles.
-
-La interfaz solicita operaciones y presenta resultados. Las reglas de instalación, actualización, dependencias y publicación pertenecen a las clases de operaciones, no a la ventana.
-
-## Inicialización [#inicialización]
-
-`NervhubInicializador` utiliza `InitializeOnLoad` y expone las instancias de almacenamiento, Git, gestores y operaciones mediante propiedades estáticas. `Inicializar` crea primero las dependencias técnicas y después las operaciones que las utilizan.
-
-```text
-Inicialización
-   ↓
-Almacenamiento y modelos
-   ↓
-Cliente Git y gestores
-   ↓
-Operaciones de dominio
-   ↓
-Ventana del Editor
-```
-
-## Operaciones [#operaciones]
-
-Cada operación coordina un caso de uso completo. Por ejemplo, instalar un producto requiere validar la definición y sus dependencias, obtener la fuente, incorporar los archivos y registrar el resultado. La ventana no debería duplicar esas reglas.
-
-## Infraestructura [#infraestructura]
-
-| Componente              | Responsabilidad                        |
-| ----------------------- | -------------------------------------- |
-| `AlmacenNervhub`        | Catálogo y manifiestos.                |
-| `GestorRepositorios`    | Copias locales de Git.                 |
-| `GestorTareas`          | Progreso y cancelación de operaciones. |
-| `ClienteGit`            | Comandos Git.                          |
-| `EjecutorProceso`       | Ejecución de procesos externos.        |
-| Importador / Exportador | Intercambio de UnityPackage.           |
-
-## Cómo se recorre una solicitud [#cómo-se-recorre-una-solicitud]
-
-<Tabs items="['Desde la interfaz', 'Desde el código']">
-  <Tab value="Desde la interfaz">
-    1. El usuario selecciona un producto y una acción en `Nervhub`.
-    2. La ventana invoca la operación correspondiente.
-    3. La operación valida el estado y coordina los gestores.
-    4. El resultado se comunica a la interfaz mediante el sistema de tareas.
-  </Tab>
-
-  <Tab value="Desde el código">
-    Utiliza las propiedades de `NervhubInicializador` para acceder a las operaciones públicas. No reimplementes en una ventana o integración externa la validación que ya realiza la operación.
-  </Tab>
-</Tabs>
-
-## Ecosistema [#ecosistema]
-
-Nvh gestiona productos incorporados a un proyecto Unity. Nvs proporciona bibliotecas compartidas. Pandora es un gestor independiente de sus módulos e integraciones. Nvh puede distribuir Pandora como producto, pero no administra sus paquetes internos ni comparte su almacén de repositorios.
-
-## Código fuente [#código-fuente]
-
-<Cards>
-  <Card title="Ventana" href="https://github.com/Nervelink/nvh/blob/master/src/Assets/NerveLink/Nvh/Editor/UI/Nervhub.cs">
-    Entrada IMGUI del administrador.
-  </Card>
-
-  <Card title="Inicializador" href="https://github.com/Nervelink/nvh/blob/master/src/Assets/NerveLink/Nvh/Editor/NervhubInicializador.cs">
-    Registro y exposición de las dependencias.
-  </Card>
-
-  <Card title="Operaciones" href="https://github.com/Nervelink/nvh/tree/master/src/Assets/NerveLink/Nvh/Editor/Comunes">
-    Coordinación de casos de uso.
-  </Card>
-
-  <Card title="Git" href="https://github.com/Nervelink/nvh/tree/master/src/Assets/NerveLink/Nvh/Editor/Git">
-    Cliente Git y ejecución de procesos.
-  </Card>
-</Cards>
-
-
-# Fundamentos (/docs/nvh/v1/fundamentos)
-
-
-
-# Fundamentos [#fundamentos]
-
-Antes de utilizar las operaciones conviene distinguir qué datos describe Nvh, dónde se guardan y qué componente es responsable de cada tarea.
-
-<Cards>
-  <Card title="Arquitectura" href="/docs/nvh/v1/fundamentos/arquitectura">
-    Cómo se conectan la ventana IMGUI, el inicializador, las operaciones y la infraestructura.
-  </Card>
-
-  <Card title="Modelo de datos" href="/docs/nvh/v1/fundamentos/modelo-de-datos">
-    Qué representa cada tipo y cómo se separan definición e instalación.
-  </Card>
-
-  <Card title="Versiones y dependencias" href="/docs/nvh/v1/fundamentos/versionado-y-dependencias">
-    Cómo se comparan las versiones y cuándo una dependencia se considera satisfecha.
-  </Card>
-
-  <Card title="Almacenamiento" href="/docs/nvh/v1/fundamentos/almacenamiento">
-    Catálogo, manifiestos, Caché, Desarrollo y rutas compartidas.
-  </Card>
-</Cards>
-
-## Orden recomendado [#orden-recomendado]
-
-<div className="fd-steps">
-  <div className="fd-step">
-    ### Entender las responsabilidades \[step] [#1-entender-las-responsabilidades-step]
-
-    Empieza por [Arquitectura](./arquitectura) para saber dónde reside cada operación.
-  </div>
-
-  <div className="fd-step">
-    ### Entender los datos \[step] [#2-entender-los-datos-step]
-
-    Continúa con [Modelo de datos](./modelo-de-datos) y separa el catálogo de las instalaciones reales.
-  </div>
-
-  <div className="fd-step">
-    ### Comprender las reglas \[step] [#3-comprender-las-reglas-step]
-
-    Revisa [Versiones y dependencias](./versionado-y-dependencias) antes de crear productos relacionados.
-  </div>
-
-  <div className="fd-step">
-    ### Localizar los datos \[step] [#4-localizar-los-datos-step]
-
-    Termina con [Almacenamiento](./almacenamiento) para saber qué directorios son temporales y cuáles deben preservarse.
-  </div>
-</div>
-
-
-# Modelo de datos (/docs/nvh/v1/fundamentos/modelo-de-datos)
-
-
-
-# Modelo de datos [#modelo-de-datos]
-
-Nvh distingue tres conceptos que no deben confundirse: la definición disponible en el catálogo, el estado instalado en un proyecto y la copia local del repositorio que contiene el contenido.
-
-## Las tres piezas principales [#las-tres-piezas-principales]
-
-<Cards>
-  <Card title="Definición · Paquete" href="#definicion-del-producto">
-    Metadatos, versión, método, rutas y dependencias que describen un producto distribuible.
-  </Card>
-
-  <Card title="Instalación · Manifiesto" href="#instalacion-en-un-proyecto">
-    Estado y versión incorporados a un proyecto concreto, además de las rutas realmente registradas.
-  </Card>
-
-  <Card title="Fuente · Repositorio" href="/docs/nvh/v1/fundamentos/almacenamiento">
-    Ubicación remota y copia local utilizada para obtener o publicar contenido.
-  </Card>
-</Cards>
-
-## Tipos principales [#tipos-principales]
-
-| Tipo                 | Responsabilidad                                                         |
-| -------------------- | ----------------------------------------------------------------------- |
-| `CatalogoPaquetes`   | ScriptableObject que contiene productos disponibles.                    |
-| `Paquete`            | Identidad, metadatos, versión, categoría, dependencias, método y rutas. |
-| `VersionPaquete`     | Componentes numéricos, fase y revisión.                                 |
-| `DependenciaPaquete` | Identificador de producto y versión mínima requerida.                   |
-| `FuenteRepositorio`  | Nombre local, URL, rama y directorio dentro del repositorio.            |
-| `ManifiestoProyecto` | Registro de productos instalados.                                       |
-| `InstalacionPaquete` | Versión, estado, método, rutas instaladas y dependencias registradas.   |
-| `ManifiestoFuentes`  | Fuentes registradas en JSON.                                            |
-| `RepositorioLocal`   | Representación de una copia local de Git.                               |
-
-## Definición del producto [#definición-del-producto]
-
-`Paquete` contiene la información que utiliza el catálogo para describir y distribuir un producto. Incluye identificador, nombre, descripción, versión, categoría, método de instalación, dependencias, metadatos de autor, rutas lógicas y fuente.
-
-La definición puede cambiar con el tiempo: por ejemplo, puede publicarse una versión nueva o corregirse una ruta.
-
-## Instalación en un proyecto [#instalación-en-un-proyecto]
-
-`InstalacionPaquete` conserva el registro de la instalación concreta: identificador, versión instalada, estado, método, rutas incorporadas y dependencias registradas.
-
-<Callout title="No reconstruyas la instalación desde el catálogo actual" type="warn">
-  El catálogo puede cambiar después de instalar un producto. Para actualizar o desinstalar, Nvh necesita respetar la versión y las rutas que el manifiesto registra para esa instalación.
-</Callout>
-
-## Persistencia [#persistencia]
-
-<Tabs items="['Catálogo', 'Manifiestos', 'Repositorios']">
-  <Tab value="Catálogo">
-    `CatalogoPaquetes` se almacena como asset de Unity, dentro de `Assets`. Describe los productos disponibles.
-  </Tab>
-
-  <Tab value="Manifiestos">
-    `ManifiestoProyecto` y `ManifiestoFuentes` se serializan como JSON mediante `JsonUtility`. Guardan el estado del proyecto y las fuentes registradas.
-  </Tab>
-
-  <Tab value="Repositorios">
-    Las copias Git viven fuera de `Assets`. Se separan por tipo: Caché temporal y Desarrollo persistente.
-  </Tab>
-</Tabs>
-
-## Relaciones [#relaciones]
-
-```text
-CatalogoPaquetes
-   └── Paquete
-       ├── VersionPaquete
-       ├── DependenciaPaquete (0..n)
-       ├── FuenteRepositorio
-       └── rutasLogica (0..n)
-
-ManifiestoProyecto
-   └── InstalacionPaquete (0..n)
-       ├── versión instalada
-       ├── estado
-       ├── método
-       ├── rutasInstaladas
-       └── dependencias registradas
-```
-
-Consulta [Almacenamiento](./almacenamiento) para conocer las ubicaciones y [Versiones y dependencias](./versionado-y-dependencias) para las reglas de validación.
-
-
-# Versiones y dependencias (/docs/nvh/v1/fundamentos/versionado-y-dependencias)
-
-
-
-# Versiones y dependencias [#versiones-y-dependencias]
-
-El versionado de Nvh permite comparar versiones preliminares y estables. Las dependencias declaran una versión mínima y exigen que el producto requerido esté instalado y activo.
-
-## Formato de versión [#formato-de-versión]
-
-Una versión se compone de mayor, menor, micro, fase y revisión. Una versión estable utiliza revisión cero y no muestra sufijo.
-
-| Fase      | Representación |
-| --------- | -------------- |
-| Alfa      | `-α.n`         |
-| Beta      | `-β.n`         |
-| Candidata | `-ω.n`         |
-| Estable   | Sin sufijo     |
-
-Ejemplos:
-
-```text
-1.4.0-α.1
-1.4.0-β.2
-1.4.0-ω.1
-1.4.0
-```
-
-<Callout title="Regla de versión estable" type="info">
-  Las versiones estables utilizan revisión cero. Las fases preliminares requieren una revisión mayor que cero.
-</Callout>
-
-## Cómo se comparan [#cómo-se-comparan]
-
-`VersionPaquete.Comparar` compara los componentes en este orden:
-
-<div className="fd-steps">
-  <div className="fd-step">
-    ### Mayor \[step] [#1-mayor-step]
-
-    Compara el componente de versión mayor. Si difiere, determina el orden.
-  </div>
-
-  <div className="fd-step">
-    ### Menor \[step] [#2-menor-step]
-
-    Si el componente mayor coincide, compara el componente menor.
-  </div>
-
-  <div className="fd-step">
-    ### Micro \[step] [#3-micro-step]
-
-    Si mayor y menor coinciden, compara el componente micro.
-  </div>
-
-  <div className="fd-step">
-    ### Fase \[step] [#4-fase-step]
-
-    Si los componentes numéricos coinciden, compara la fase: Alfa, Beta, Candidata y Estable.
-  </div>
-
-  <div className="fd-step">
-    ### Revisión \[step] [#5-revisión-step]
-
-    Por último, compara el número de revisión de la fase.
-
-    El resultado de la comparación es -1, 0 o 1 según la versión comparada sea inferior, igual o superior.
-  </div>
-</div>
-
-## Dependencias [#dependencias]
-
-Una `DependenciaPaquete` declara el `paqueteID` requerido y su versión mínima.
-
-<Cards>
-  <Card title="Instalado">
-    El producto requerido debe existir en el manifiesto del proyecto.
-  </Card>
-
-  <Card title="Activo">
-    Su estado registrado debe ser `Activo`.
-  </Card>
-
-  <Card title="Versión suficiente">
-    La versión instalada debe ser igual o superior a la mínima declarada.
-  </Card>
-</Cards>
-
-## Validaciones [#validaciones]
-
-Nvh comprueba que las dependencias no estén vacías, duplicadas, autorreferenciadas ni tengan versiones inválidas. Una dependencia sólo se considera satisfecha cuando cumple simultáneamente las tres condiciones anteriores.
-
-```text
-Producto A requiere Producto B
-              │
-              ▼
-     ¿B está instalado?
-              │ sí
-              ▼
-       ¿B está activo?
-              │ sí
-              ▼
-   ¿Versión de B ≥ mínima?
-        │             │
-       sí             no
-        ▼              ▼
- Dependencia        Bloquear
- satisfecha         operación
-```
-
-<Callout title="Las dependencias no se instalan automáticamente" type="warn">
-  Instala y activa primero los productos requeridos. Nvh valida las relaciones, pero no descarga ni instala dependencias de forma recursiva.
-</Callout>
-
-## Dependientes [#dependientes]
-
-La relación también limita las operaciones inversas: Nvh impide desactivar o desinstalar un producto mientras haya otras instalaciones que dependan de él.
-
-## Publicación [#publicación]
-
-Después de un push correcto, la operación de publicación incrementa el componente micro de la versión del catálogo y conserva los demás componentes.
 
 
 # Abrir el administrador (/docs/nvh/v1/guias/abrir-administrador)
@@ -9046,57 +8099,99 @@ TNet                       Eco
 RCC  Remote Creation Call  →  RCR  Red Creación Remota
 ```
 
-RCR se utiliza para resolver la creación de objetos que deben existir y ser conocidos por los participantes de una sesión.
+RCR se utiliza para crear objetos que deben registrarse y existir en los participantes de un canal. Una RCR se asocia a un método marcado con `[RCR]`, que recibe el prefab y los parámetros necesarios para crear la instancia.
 
-<Callout title="No confundir con RCL" type="info">
-  `RCR` describe la creación remota de un objeto. `RCL` describe una solicitud de creación local dentro del modelo de red de Eco.
-</Callout>
+## Requisito: método RCR [#requisito-método-rcr]
 
-## Ciclo conceptual [#ciclo-conceptual]
+El método de creación debe devolver un `GameObject`. El primer argumento es el prefab que Eco resuelve a partir de la ruta indicada; los argumentos siguientes son los datos que hayas enviado desde el componente.
 
-```text
-Solicitud / condición de creación
-        ↓
-      RCR
-        ↓
-Servidor / autoridad
-        ↓
-Creación del Objeto
-        ↓
-Registro
-        ↓
-Distribución a participantes
+```csharp
+using UnityEngine;
+using Nvl;
+using Nvl.Red;
+
+public sealed class GeneradorUnidades : Componente
+{
+    public void Crear(Vector3 posicion, Color color)
+    {
+        Instantiate("CrearUnidad", "Unidades/Guerrero", true, posicion, color);
+    }
+
+    [RCR]
+    private static GameObject CrearUnidad(GameObject prefab, Vector3 posicion, Color color)
+    {
+        GameObject unidad = UnityEngine.Object.Instantiate(prefab, posicion, Quaternion.identity);
+        Renderer renderer = unidad.GetComponentInChildren<Renderer>();
+        if (renderer != null) renderer.material.color = color;
+        return unidad;
+    }
+}
 ```
 
-## Cuándo aparece [#cuándo-aparece]
+El método `Crear` llama a la sobrecarga pública `Componente.Instantiate(string funcName, string path, bool persistent, params object[] objs)`. El componente necesita un `Objeto` asociado para aportar el canal de destino.
 
-RCR es relevante para:
+## Sobrecarga por ID [#sobrecarga-por-id]
 
-* aparición de unidades;
-* creación de torres;
-* generación de objetos persistentes;
-* creación de objetos durante la restauración de una partida;
-* sistemas que reciben una orden de creación desde la red.
+También puedes registrar una RCR con ID y utilizar la sobrecarga correspondiente:
 
-La creación no debe reducirse a instanciar un `GameObject`: Eco también debe establecer la identidad, el canal, el registro y el estado necesario del objeto.
+```csharp
+Instantiate(idRCR, "Unidades/Guerrero", true, posicion);
+```
 
-## Relación con Eco [#relación-con-eco]
+El ID debe coincidir con el atributo `[RCR(id)]` del método registrado. No reutilices el mismo ID para diferentes métodos dentro del contexto de un objeto.
 
-RCR pertenece a la capa de creación de objetos de red. El gameplay debería expresar qué entidad necesita existir y dejar que la infraestructura de Eco resuelva el registro y la distribución.
+## Qué hace Eco [#qué-hace-eco]
 
-<Cards>
-  <Card title="RMR" href="/docs/red/v1/comunicacion/rmr">
-    Ejecutar un método remoto sobre una entidad existente.
-  </Card>
+```text
+Componente.Instantiate(...)
+        ↓
+Eco.Instanciar (helper interno)
+        ↓
+Resolver canal, prefab y RCR
+        ↓
+Enviar solicitud o ejecutar localmente
+        ↓
+Crear el GameObject
+        ↓
+Asignar identidad y registrar Objeto
+        ↓
+Distribuir la entidad a los participantes
+```
 
-  <Card title="RCL" href="/docs/red/v1/comunicacion/rcl">
-    Solicitud de creación local.
-  </Card>
+El método interno `Eco.Instanciar` coordina el protocolo. No es la API pública recomendada para gameplay: utiliza las sobrecargas de `Componente.Instantiate`, que obtienen el canal del `Objeto` asociado.
 
-  <Card title="Objetos" href="/docs/red/v1/modelo/objetos">
-    Identidad, ownership y ciclo de vida de los objetos de Eco.
-  </Card>
-</Cards>
+## Prefabs [#prefabs]
+
+El prefab debe estar disponible en `Resources` o en el array `Eco.I.objetos` configurado antes de solicitar la creación. La ruta pasada al componente es relativa al recurso que Eco debe localizar.
+
+## Persistencia [#persistencia]
+
+El argumento `persistent` determina si la creación se conserva en el estado del canal para futuros participantes. Persistencia no significa sincronización continua: define si la instancia puede reconstruirse más tarde.
+
+## Relación con otros mecanismos [#relación-con-otros-mecanismos]
+
+| Mecanismo    | Función                                                                                            |
+| ------------ | -------------------------------------------------------------------------------------------------- |
+| RCR          | Crear un objeto de red.                                                                            |
+| RMR          | Ejecutar un método remoto en un objeto existente.                                                  |
+| `Objeto.Set` | Sincronizar datos de un objeto.                                                                    |
+| RCL          | Término de la nomenclatura de Eco para el concepto de creación local; no es una API independiente. |
+
+## Errores habituales [#errores-habituales]
+
+* Omitir el atributo `[RCR]` en el método de creación.
+* No devolver el `GameObject` creado.
+* No incluir el parámetro `GameObject prefab` al inicio de la firma.
+* Usar una ruta que no existe en `Resources` ni en `Eco.I.objetos`.
+* Invocar el helper interno de Eco en lugar del wrapper `Componente.Instantiate`.
+* Crear objetos de gameplay mediante `UnityEngine.Object.Instantiate` sin pasar por el registro de Eco.
+
+## Referencias [#referencias]
+
+* [Instanciar y destruir objetos](/docs/red/v1/guias/instanciar-destruir)
+* [Objetos](/docs/red/v1/modelo/objetos)
+* [Componente](/docs/red/v1/referencia/api/componente)
+* [Eco.cs — implementación interna](https://github.com/Nervelink/eco/blob/main/src/Assets/NerveLink/Red/Sistemas/Eco.cs)
 
 
 # RMR avanzadas (/docs/red/v1/comunicacion/rfc-avanzadas)
@@ -9149,11 +8244,11 @@ No conviene guardar indiscriminadamente todas las operaciones: el historial pers
 
 ## RMR sin eco al cliente [#rmr-sin-eco-al-cliente]
 
-Eco conserva el concepto heredado `NoneSaved`: una operación puede quedar almacenada para futuras reconstrucciones sin reenviarse como evento inmediato a los clientes actuales.
+Eco conserva el concepto heredado \`\`: una operación puede quedar almacenada para futuras reconstrucciones sin reenviarse como evento inmediato a los clientes actuales.
 
 ## Esperar confirmación [#esperar-confirmación]
 
-Una operación dependiente puede necesitar esperar a que una operación previa haya sido procesada. El material upstream denomina `WaitForBounceBack` a uno de estos patrones. En Eco debe entenderse como coordinación de red y no como un bloqueo del hilo principal.
+Una operación dependiente puede necesitar esperar a que una operación previa haya sido procesada. El material upstream denomina \`\` a uno de estos patrones. En Eco debe entenderse como coordinación de red y no como un bloqueo del hilo principal.
 
 ## RMR frente a sincronización [#rmr-frente-a-sincronización]
 
@@ -9173,7 +8268,7 @@ No uses una RMR para enviar la posición de una unidad cada frame si lo que real
 
 | Eco   | TNet  |
 | ----- | ----- |
-| `RMR` | `RFC` |
+| `RMR` | `RMR` |
 | `RCR` | `RCC` |
 | `RCL` | `LCR` |
 
@@ -9658,73 +8753,88 @@ El modelo procede conceptualmente de `TNObject.Set/Get` y `TNAutoSync`, pero los
 
 # AutoCrear [#autocrear]
 
-`AutoCrear` es un helper que espera a que el cliente termine de entrar en un canal y crea después un prefab de red en la posición del `GameObject` que contiene el componente.
+`AutoCrear` es un `MonoBehaviour` de conveniencia incluido en Eco. Espera a que el cliente esté dentro del canal indicado y crea después un prefab de red en la posición y rotación de su GameObject.
+
+No es una API general para todos los proyectos: es un componente concreto que puedes añadir al objeto que debe disparar la creación.
 
 ## Configuración [#configuración]
 
-```csharp
-channelID = 0;
-prefabPath = "Player/Avatar";
-persistent = false;
+| Campo         | Función                                                                                                 |
+| ------------- | ------------------------------------------------------------------------------------------------------- |
+| `idCanal`     | Canal de destino. El valor 0 usa el último canal registrado y no se recomienda en proyectos multicanal. |
+| `prefab`      | Ruta del prefab que Eco debe resolver.                                                                  |
+| `persistente` | Indica si el objeto debe conservarse cuando quien lo creó abandona la sesión.                           |
+
+El prefab debe estar disponible en `Resources` o en `Eco.I.objetos`.
+
+## Ciclo de vida real [#ciclo-de-vida-real]
+
+```text
+Start()
+  ↓
+Resolver idCanal si vale 0
+  ↓
+Esperar mientras exista unión pendiente
+  ↓
+Comprobar que el cliente esté en el canal
+  ↓
+Eco.Instanciar (helper interno)
+  ↓
+Destroy(gameObject)
 ```
 
-Cuando `channelID` es menor que `1`, utiliza el último canal registrado por Eco. En proyectos multicanal es preferible establecer el canal explícitamente.
+El componente incluido invoca el helper interno `Eco.Instanciar` desde el mismo ensamblado. Para código de gameplay propio, utiliza el wrapper público `Componente.Instantiate`, que obtiene automáticamente el canal desde su `Objeto` asociado.
 
-## Flujo [#flujo]
+## Crear una RCR personalizada [#crear-una-rcr-personalizada]
 
-<Steps>
-  <Step>
-    ### Resolver canal [#resolver-canal]
-
-    Si no se ha indicado un canal, toma el último canal registrado por Eco.
-  </Step>
-
-  <Step>
-    ### Esperar disponibilidad [#esperar-disponibilidad]
-
-    Espera mientras Eco se está uniendo a canales o mientras el canal indicado todavía no está activo.
-  </Step>
-
-  <Step>
-    ### Crear [#crear]
-
-    Llama a `Eco.Instanciar(...)` con la posición y rotación del objeto.
-  </Step>
-
-  <Step>
-    ### Eliminar helper [#eliminar-helper]
-
-    El `AutoCrear` original se destruye porque su trabajo ha terminado.
-  </Step>
-</Steps>
-
-## Persistencia [#persistencia]
-
-`persistent = false` es apropiado para avatares o entidades ligadas al jugador. Usa `true` cuando la entidad deba permanecer en el canal aunque abandone su creador.
-
-## RCR local [#rcr-local]
-
-El ejemplo registra una RCR mediante `[RCR]` para crear el prefab en la posición y rotación recibidas.
+El método de creación incluido es:
 
 ```csharp
+using UnityEngine;
+using Nvl;
+using Nvl.Interno;
+
 [RCR]
-static GameObject CreateAtPosition(GameObject prefab, Vector3 pos, Quaternion rot)
+private static GameObject CrearEnPosicion(
+    GameObject prefab,
+    Vector3 posicion,
+    Quaternion rotacion)
 {
-    return prefab.Instantiate(pos, rot);
+    return prefab.Instantiate(posicion, rotacion);
 }
 ```
 
-Esto ilustra el patrón de creación remota de Eco: la operación se describe con datos serializables y cada cliente reconstruye la entidad localmente.
+El prefab se recibe como primer parámetro. La extensión `Instantiate` pertenece a las utilidades de Unity integradas en Eco y crea la instancia local que Eco registra en cada participante.
 
-## Fuente [#fuente]
+## Uso en gameplay propio [#uso-en-gameplay-propio]
 
-<Card title="AutoCrear.cs" href="https://github.com/Nervelink/eco/blob/main/src/Assets/Pandora/Logica/Nucleo/Core/Red/Cliente/AutoCrear.cs">
-  Implementación actual del ejemplo.
-</Card>
+Si estás implementando un generador, crea un componente derivado de `Componente` y llama a su método `Instantiate`:
 
-<Card title="Instanciar y destruir" href="/docs/red/v1/guias/instanciar-destruir">
-  Workflow completo de ciclo de vida de objetos.
-</Card>
+```csharp
+public sealed class Generador : Componente
+{
+    public void Crear(Vector3 posicion)
+    {
+        Instantiate("CrearUnidad", "Unidades/Guerrero", false, posicion);
+    }
+
+    [RCR]
+    private static GameObject CrearUnidad(GameObject prefab, Vector3 posicion)
+    {
+        return prefab.Instantiate(posicion, Quaternion.identity);
+    }
+}
+```
+
+## Limitación multicanal [#limitación-multicanal]
+
+No uses el valor predeterminado `idCanal = 0` cuando el jugador pueda estar en varios canales. Establece un ID de canal explícito para evitar que la creación se dirija al último canal utilizado.
+
+## Código fuente [#código-fuente]
+
+* [AutoCrear.cs](https://github.com/Nervelink/eco/blob/main/src/Assets/NerveLink/Red/Cliente/AutoCrear.cs)
+* [Componente.cs](https://github.com/Nervelink/eco/blob/main/src/Assets/NerveLink/Red/Cliente/Componente.cs)
+* [RCR](/docs/red/v1/comunicacion/rcr)
 
 
 # AutoSincronizar (/docs/red/v1/ejemplos/auto-sincronizar)
@@ -9733,20 +8843,18 @@ Esto ilustra el patrón de creación remota de Eco: la operación se describe co
 
 # AutoSincronizar [#autosincronizar]
 
-`AutoSincronizar` sincroniza automáticamente una lista de campos o propiedades de un componente asociado a un `Objeto`.
-
-Es una herramienta de conveniencia y prototipado, no un sustituto universal de una arquitectura de sincronización específica.
+`AutoSincronizar` sincroniza automáticamente una lista de campos o propiedades de componentes asociados al mismo `Objeto`. Está pensada como herramienta de conveniencia y prototipado; para entidades de alta frecuencia o estado crítico, una sincronización específica suele ser más eficiente.
 
 ## Configuración [#configuración]
 
-Cada entrada contiene:
+Cada entrada contiene un componente objetivo y el nombre de un campo o propiedad pública:
 
 ```text
 Component target
 string propertyName
 ```
 
-El componente localiza el campo o propiedad mediante reflexión al iniciar.
+El componente localiza esos miembros mediante reflexión durante su inicialización.
 
 ```csharp
 updatesPerSecond = 10f;
@@ -9758,61 +8866,60 @@ onlyOwnerCanSync = true;
 ## Modelo de actualización [#modelo-de-actualización]
 
 ```text
-Campo/propiedad Unity
+Campo / propiedad Unity
         ↓
-comparar con último valor
+Leer valor actual
         ↓
-¿cambió?
-   ├── no → no enviar
-   └── sí → sincronizar
+Comparar con el valor anterior
+        ↓
+¿Cambió?
+   ├── No → no enviar
+   └── Sí → sincronizar
 ```
 
-El sistema no envía actualizaciones cuando los valores no han cambiado.
+El sistema compara los valores y no envía actualizaciones si no han cambiado.
 
 ## Frecuencia [#frecuencia]
 
-`updatesPerSecond` limita la frecuencia de comprobación.
-
-Con `0`, el bucle periódico no envía actualizaciones; los valores se pueden entregar a jugadores nuevos mediante el mecanismo específico de entrada.
+`updatesPerSecond` define la frecuencia máxima del ciclo de comprobación. Con un valor de cero se detiene el ciclo periódico; en ese caso el estado se envía al jugador nuevo cuando el componente recibe el evento de entrada, si la configuración lo requiere.
 
 ## Fiabilidad [#fiabilidad]
 
-`isImportant` determina el camino de transporte utilizado:
+`isImportant` selecciona la ruta de envío utilizada por el componente:
 
-```text
-Importante     → Send
-No importante  → SendQuickly
+```csharp
+if (isImportant)
+    ero.Enviar(255, Objetivo.Otros, datos);
+else
+    ero.EnviarRapido(255, Objetivo.Otros, datos);
 ```
 
-Usa el segundo caso para datos frecuentes donde perder valores intermedios sea aceptable.
+`Enviar` utiliza la ruta fiable. `EnviarRapido` intenta utilizar la ruta UDP/no fiable cuando está disponible. Este segundo camino es apropiado para datos frecuentes donde perder valores intermedios sea aceptable.
 
 ## Autoridad [#autoridad]
 
-`onlyOwnerCanSync` limita el envío al propietario del objeto.
+`onlyOwnerCanSync` limita el envío al propietario del objeto:
 
 ```csharp
 onlyOwnerCanSync = true;
 ```
 
-Es una buena configuración por defecto para evitar que varios clientes intenten publicar el mismo estado.
+Es una configuración razonable para evitar que varios clientes publiquen el mismo estado.
 
 ## Persistencia [#persistencia]
 
-`isSavedOnServer` determina si la actualización se guarda como estado del servidor. Si está desactivado, el componente registra un callback de entrada y envía el estado al jugador nuevo directamente.
+`isSavedOnServer` determina si las actualizaciones se conservan en el servidor como estado persistente. Si está desactivado, el componente se suscribe al evento de entrada de jugador y envía la instantánea al participante que acaba de entrar.
 
-<Callout title="Rendimiento" type="warn">
-  `AutoSincronizar` usa reflexión para leer y escribir las propiedades. Para unidades con actualización frecuente, define una sincronización especializada en lugar de aumentar indiscriminadamente `updatesPerSecond`.
+## Rendimiento [#rendimiento]
+
+<Callout title="Herramienta de prototipado" type="warn">
+  `AutoSincronizar` utiliza reflexión para leer y escribir campos y propiedades. Para objetos numerosos o actualizaciones frecuentes, implementa sincronización específica y mide el coste de lectura, comparación, serialización y tráfico.
 </Callout>
 
-## Fuente [#fuente]
+## Código fuente [#código-fuente]
 
-<Card title="AutoSincronizar.cs" href="https://github.com/Nervelink/eco/blob/main/src/Assets/Pandora/Logica/Nucleo/Core/Red/Cliente/AutoSincronizar.cs">
-  Implementación actual.
-</Card>
-
-<Card title="Sincronización" href="/docs/red/v1/comunicacion/sincronizacion">
-  Modelo de sincronización de estado de Eco.
-</Card>
+* [AutoSincronizar.cs](https://github.com/Nervelink/eco/blob/main/src/Assets/NerveLink/Red/Cliente/AutoSincronizar.cs)
+* [Sincronización](/docs/red/v1/comunicacion/sincronizacion)
 
 
 # AutoUnirse (/docs/red/v1/ejemplos/auto-unirse)
@@ -10029,69 +9136,86 @@ Estos ejemplos no deben desaparecer sólo porque procedan de TNet. Son una fuent
 Cuando un ejemplo te explique cómo funciona una característica, usa después la página conceptual correspondiente de `Fundamentos`, `Comunicación`, `Transporte` o `Runtime`.
 
 
-# RFC (/docs/red/v1/ejemplos/rfc)
+# RMR (/docs/red/v1/ejemplos/rfc)
 
 
 
-# RFC [#rfc]
+# RMR — Red Método Remoto [#rmr--red-método-remoto]
 
-Una RFC permite ejecutar un método de un `Componente` asociado a un `Objeto` de red desde otra instancia de la sesión.
+Esta página conserva su ruta histórica `rfc` por compatibilidad con enlaces existentes. La API de Eco utiliza el término **RMR**, no RFC.
 
-## Declarar la función [#declarar-la-función]
+## Declarar el receptor [#declarar-el-receptor]
+
+Un método remoto pertenece a un componente asociado a un `Objeto` y se marca con `[RMR]`:
 
 ```csharp
-public class Puerta : Componente
+using UnityEngine;
+using Nvl;
+using Nvl.Red;
+
+public sealed class Puerta : Componente
 {
+    [SerializeField] private Animator animator;
+
+    public void SolicitarApertura()
+    {
+        if (ero == null || !Eco.EstaConectado || !ero.PuedeEnviar) return;
+        ero.Enviar(nameof(Abrir), Objetivo.Otros);
+    }
+
     [RMR]
-    void Abrir()
+    private void Abrir()
     {
         animator.SetBool("Abierta", true);
     }
 }
 ```
 
-El atributo registra el método para que Eco pueda identificarlo y ejecutarlo cuando llegue el mensaje.
+El método receptor puede ser privado. Eco lo registra porque está marcado con el atributo RMR.
 
-## Enviar [#enviar]
-
-El método se invoca sobre el `Objeto` o mediante las ayudas disponibles desde `Componente`.
+## Enviar parámetros [#enviar-parámetros]
 
 ```csharp
-ero.Send("Abrir", Objetivo.Otros);
+ero.Enviar(nameof(RecibirDaño), Objetivo.Otros, 25);
 ```
 
-Para incluir datos:
+El método receptor debe declarar los mismos parámetros y tipos en el mismo orden:
 
 ```csharp
-ero.Send("RecibirDaño", Objetivo.Otros, 25);
+[RMR]
+private void RecibirDaño(int cantidad)
+{
+    // Validar la operación antes de alterar el estado.
+}
 ```
 
 ## Elegir destinatarios [#elegir-destinatarios]
 
 ```csharp
-// Todos, incluido el emisor
-ero.Send("MostrarEfecto", Objetivo.Todos);
+// Todos los jugadores, incluido el emisor.
+ero.Enviar(nameof(MostrarEfecto), Objetivo.Todos);
 
-// Todos excepto el emisor
-ero.Send("MostrarEfecto", Objetivo.Otros);
+// Todos excepto el emisor.
+ero.Enviar(nameof(MostrarEfecto), Objetivo.Otros);
 
-// Todos excepto el emisor, guardado para jugadores posteriores
-ero.Send("EstadoActualizado", Objetivo.OtrosPersistente);
+// Otros participantes y jugadores futuros.
+ero.Enviar(nameof(EstadoActualizado), Objetivo.OtrosPersistente);
 ```
 
-Consulta [Objetivo](/docs/red/v1/referencia/api/objetivo) para la tabla completa.
+Para enviar a un jugador concreto, utiliza la sobrecarga con `Jugador` o `playerID`. Para enviar al propietario actual, utiliza `ero.ownerID`; no existe `Objetivo.Propietario`.
 
-## RFC frente a estado [#rfc-frente-a-estado]
+## RMR frente a estado [#rmr-frente-a-estado]
 
-Una RFC debe representar una acción o evento:
+Una RMR representa una acción o evento:
 
 ```text
-"Atacar"
-"Abrir"
-"MostrarExplosión"
+Atacar
+Abrir
+Mostrar efecto
+Solicitar habilidad
 ```
 
-El estado debe representarse como datos:
+El estado actual debe representarse como datos sincronizados:
 
 ```text
 vida = 75
@@ -10100,36 +9224,18 @@ munición = 12
 ```
 
 <Callout title="Diseña alrededor del resultado" type="info">
-  Una buena prueba es preguntar qué debe conocer un jugador que entre cinco segundos después. Si la respuesta es “el resultado actual”, necesitas estado persistente; si es “la acción que acaba de ocurrir”, normalmente necesitas una RFC.
+  Pregunta qué necesita conocer un jugador que entre cinco segundos después. Si necesita el resultado actual, utiliza estado persistente. Si sólo necesita saber qué acción acaba de ocurrir, normalmente utiliza una RMR.
 </Callout>
 
-## Persistencia [#persistencia]
+## Autoridad [#autoridad]
 
-El modelo de Eco permite RFC guardadas en el servidor. Una RFC persistente no es simplemente un mensaje con `true`: pasa a formar parte del estado que puede reconstruirse posteriormente.
+El atributo RMR registra un método invocable a distancia; no valida por sí mismo la acción. Comprueba propietario, canal y reglas de juego dentro del flujo autoritativo.
 
-## Errores habituales [#errores-habituales]
+## Fuentes [#fuentes]
 
-### Método no encontrado [#método-no-encontrado]
-
-Comprueba que el método está en un componente asociado al `Objeto` y que el atributo RMR/RFC utilizado pertenece a la API actual de Eco.
-
-### Parámetros incompatibles [#parámetros-incompatibles]
-
-Los parámetros deben ser serializables y coincidir con lo que espera la función receptora.
-
-### Ejecutar lógica de servidor en el cliente [#ejecutar-lógica-de-servidor-en-el-cliente]
-
-Una RFC ejecuta código en la instancia receptora. No la confundas con una validación server-authoritative.
-
-## Fuente [#fuente]
-
-<Card title="Ejemplo RFC" href="https://github.com/Nervelink/eco/tree/main/src/Assets/Pandora/Logica/Nucleo/Core/Red/Examples">
-  El repositorio contiene los ejemplos heredados de RFC y sus escenas.
-</Card>
-
-<Card title="RFC avanzadas" href="/docs/red/v1/comunicacion/rfc-avanzadas">
-  Persistencia, callbacks y patrones avanzados.
-</Card>
+* [RMR](/docs/red/v1/comunicacion/rmr)
+* [Destinatarios](/docs/red/v1/comunicacion/destinatarios)
+* [RMR.cs / atributos](https://github.com/Nervelink/eco/tree/main/src/Assets/NerveLink/Red)
 
 
 # Código en tiempo de ejecución (/docs/red/v1/ejemplos/runtime-code)
@@ -12163,7 +11269,29 @@ Estado sincronizado
   <div className="fd-step">
     ## Crear el estado de la partida [#4-crear-el-estado-de-la-partida]
 
-    Una vez dentro del canal, crea los objetos dinámicos mediante las operaciones de creación remota (RCR) o los métodos de conveniencia de Eco. Cada entidad debe tener un `Objeto` válido y los componentes que implementan su comportamiento.
+    Una vez dentro del canal, crea los objetos dinámicos desde un componente que tenga un `Objeto` asociado. La API pública es `Componente.Instantiate`; su canal de destino se obtiene del objeto del componente.
+
+    ```csharp
+    using Nvl;
+    using Nvl.Red;
+    using UnityEngine;
+
+    public sealed class GeneradorPartida : Componente
+    {
+        public void CrearGuerrero(Vector3 posicion)
+        {
+            Instantiate("CrearGuerrero", "Unidades/Guerrero", false, posicion);
+        }
+
+        [RCR]
+        private static GameObject CrearGuerrero(GameObject prefab, Vector3 posicion)
+        {
+            return UnityEngine.Object.Instantiate(prefab, posicion, Quaternion.identity);
+        }
+    }
+    ```
+
+    El método marcado con `[RCR]` devuelve el objeto que Eco debe registrar. Consulta [RCR](/docs/red/v1/comunicacion/rcr) para la firma, los IDs y la persistencia.
   </div>
 
   <div className="fd-step">
@@ -12675,7 +11803,7 @@ Las guías parten de una tarea concreta y terminan en una integración funcional
 
 # Instanciar y destruir objetos [#instanciar-y-destruir-objetos]
 
-Los objetos dinámicos aparecen durante la ejecución y deben registrarse en el servidor y en los clientes del canal correspondiente. Eco proporciona métodos de conveniencia en `Componente` y en la fachada estática `Eco`.
+Los objetos dinámicos aparecen durante la ejecución y deben registrarse en el servidor y en los clientes del canal correspondiente. Eco proporciona métodos de conveniencia públicos en `Componente`. El helper estático `Eco.Instanciar` es interno y lo utiliza el componente para coordinar el protocolo.
 
 <Callout title="Instanciar en Unity no registra en la red" type="info">
   Un `Instantiate(prefab)` de Unity crea una instancia local. Para que la entidad tenga identidad de red y exista en los participantes del canal, utiliza el flujo de creación de Eco.
@@ -12692,7 +11820,7 @@ El rango está definido en los comentarios y la lógica de `Objeto.cs`. Los lím
 
 ## Requisito: prefab registrable [#requisito-prefab-registrable]
 
-El prefab debe estar disponible para el sistema de creación de Eco, mediante un recurso en `Resources` o la lista `Eco.objetos`. La entidad necesita un `Objeto` y los componentes que implementan su comportamiento de red.
+El prefab debe estar disponible para el sistema de creación de Eco, mediante un recurso en `Resources` o la lista `Eco.I.objetos`. La entidad necesita un `Objeto` y los componentes que implementan su comportamiento de red.
 
 ```text
 Prefab
@@ -12719,21 +11847,11 @@ Ambas utilizan el canal del `Objeto` asociado al componente y delegan en `Eco.In
 
 La ruta del prefab debe corresponder al recurso que Eco puede localizar. El parámetro `persistent` determina si la creación se conserva en el estado del canal para futuros participantes.
 
-## Instanciar desde la fachada [#instanciar-desde-la-fachada]
+## Helper interno de Eco [#helper-interno-de-eco]
 
-Eco también ofrece sobrecargas estáticas:
+`Eco.Instanciar` es un método interno que coordina la resolución del prefab, la RCR y la distribución de red. `Componente.Instantiate` delega en él, añadiendo automáticamente el canal del `Objeto` asociado.
 
-```csharp
-Eco.Instanciar(idCanal, "CrearGuerrero", "Unidades/Guerrero", false, datos);
-```
-
-O mediante un identificador de RCR:
-
-```csharp
-Eco.Instanciar(idCanal, idRCR, "Unidades/Guerrero", false, datos);
-```
-
-No confundas el nombre de la función de creación con el nombre del prefab: son argumentos diferentes.
+No diseñes una integración nueva dependiendo directamente del helper interno. Utiliza el wrapper de `Componente` para mantenerte sobre la API de gameplay.
 
 ## Registro y disponibilidad [#registro-y-disponibilidad]
 
@@ -12851,25 +11969,32 @@ El jugador puede permanecer en `Mundo` mientras entra y sale de `Partida` y `Eve
 
 ## Entrar en varios canales [#entrar-en-varios-canales]
 
-El cliente puede solicitar sucesivas entradas sin abandonar el canal anterior:
+La fachada pública de Eco permite solicitar sucesivas entradas sin abandonar el canal anterior:
 
 ```csharp
-cliente.JoinChannel(10, "Mundo", true, 100, "");
-cliente.JoinChannel(20, "Partida", false, 4, "");
-cliente.JoinChannel(30, "Evento", false, 32, "");
+using Nvl;
+
+Eco.UnirseACanal(10, "Mundo", persistente: true, salirDeActual: false);
+Eco.UnirseACanal(20, "Partida", persistente: false, salirDeActual: false);
+Eco.UnirseACanal(30, "Evento", persistente: false, salirDeActual: false);
 ```
+
+Las sobrecargas de `Eco.UnirseACanal` tienen valores predeterminados diferentes. Especifica `salirDeActual: false` cuando debas mantener los canales anteriores. La API de bajo nivel `ClienteJuego.JoinChannel` requiere también límite de jugadores y contraseña.
 
 Las solicitudes de entrada quedan registradas como pendientes hasta que Eco recibe la confirmación correspondiente. Esto permite que el estado local diferencie entre un canal ya activo y uno que todavía está completando su incorporación.
 
 ## Consultar la pertenencia [#consultar-la-pertenencia]
 
 ```csharp
-bool enMundo = cliente.IsInChannel(10);
-bool enPartida = cliente.IsInChannel(20);
-bool enEvento = cliente.IsInChannel(30);
+using Nvl;
+using Nvl.Red;
 
-Canal mundo = cliente.GetChannel(10);
-Canal partida = cliente.GetChannel(20);
+bool enMundo = Eco.EstaEnCanal(10);
+bool enPartida = Eco.EstaEnCanal(20);
+bool enEvento = Eco.EstaEnCanal(30);
+
+Canal mundo = Eco.ObtenerCanal(10);
+Canal partida = Eco.ObtenerCanal(20);
 ```
 
 También puede comprobarse si una entrada concreta sigue pendiente:
@@ -12915,7 +12040,7 @@ Para operaciones de red, el canal forma parte del contexto necesario para locali
 Abandonar un canal no desconecta al cliente del servidor ni afecta automáticamente a los demás canales:
 
 ```csharp
-cliente.LeaveChannel(20);
+Eco.SalirDeCanal(20);
 ```
 
 Después de la salida:
@@ -12928,19 +12053,19 @@ Conexión
 └── Canal 30 ✅
 ```
 
-También existe `LeaveAllChannels()` para solicitar la salida de todos los canales activos.
+También existe `Eco.SalirDeTodosLosCanales()` para solicitar la salida de todos los canales activos.
 
 ## Cambiar el nivel de un canal [#cambiar-el-nivel-de-un-canal]
 
 El nivel asociado a un canal es parte de su estado. Eco permite solicitar el cambio de nivel para un canal concreto:
 
 ```csharp
-cliente.LoadLevel(20, "Arena");
+Eco.CargarEscena(20, "Arena");
 ```
 
 Esto debe entenderse como una operación coordinada del canal y no simplemente como una llamada local a `SceneManager.LoadScene`.
 
-El cambio de nivel forma parte además del motivo por el que Eco mantiene protecciones durante la entrada a canales: mientras la transición está en curso, evita que determinadas operaciones de la escena anterior se ejecuten fuera de contexto.
+La fachada `Eco.CargarEscena` coordina la carga con el estado del canal. El cambio de nivel forma parte además del motivo por el que Eco mantiene protecciones durante la entrada a canales: mientras la transición está en curso, evita que determinadas operaciones de la escena anterior se ejecuten fuera de contexto.
 
 ## Ejemplo: mundo + partida [#ejemplo-mundo--partida]
 
@@ -12948,21 +12073,21 @@ Un patrón habitual es mantener un canal persistente para el mundo y otro tempor
 
 ```csharp
 // El jugador permanece en el mundo.
-cliente.JoinChannel(10, "Mundo", true, 100, "");
+Eco.UnirseACanal(10, "Mundo", true, salirDeActual: false);
 
 // Se crea una sesión temporal de partida.
-cliente.JoinChannel(20, "Partida", false, 4, "");
+Eco.UnirseACanal(20, "Partida", false, salirDeActual: false);
 ```
 
 La lógica puede tratar cada canal de forma independiente:
 
 ```csharp
-if (cliente.IsInChannel(20))
+if (Eco.EstaEnCanal(20))
 {
     // Estado de la partida.
 }
 
-if (cliente.IsInChannel(10))
+if (Eco.EstaEnCanal(10))
 {
     // Estado persistente del mundo.
 }
@@ -13030,24 +12155,34 @@ Servidor
     ├── Datos del canal
     ├── Objetos creados
     │   └── Datos de cada objeto
-    ├── RFC guardadas
+    ├── RMR persistentes
     └── Objetos destruidos
 ```
 
-El canal mantiene estructuras separadas para objetos creados, objetos destruidos y RFC persistentes. Esto permite reconstruir el estado de una sesión cuando vuelve a cargarse.
+El canal mantiene estructuras separadas para objetos creados y destruidos. También conserva operaciones remotas persistentes en una estructura interna cuyo nombre histórico es `rfcs`. Esto permite reconstruir el estado de una sesión cuando vuelve a cargarse.
 
 ## Objetos persistentes [#objetos-persistentes]
 
 Al crear un objeto dinámico puede indicarse que debe conservarse:
 
 ```csharp
-Eco.Instanciar(
-    canalID,
-    rccID,
-    "Jugador",
-    true,
-    datos
-);
+using UnityEngine;
+using Nvl;
+using Nvl.Red;
+
+public sealed class GeneradorPersistente : Componente
+{
+    public void CrearJugador(Vector3 posicion)
+    {
+        Instantiate("CrearJugador", "Jugadores/Avatar", true, posicion);
+    }
+
+    [RCR]
+    private static GameObject CrearJugador(GameObject prefab, Vector3 posicion)
+    {
+        return UnityEngine.Object.Instantiate(prefab, posicion, Quaternion.identity);
+    }
+}
 ```
 
 El parámetro `persistent` indica que el objeto forma parte del estado que el servidor debe conservar.
@@ -13080,11 +12215,11 @@ Persistencia del servidor
 
 Un dato puede necesitar sincronizarse en tiempo real pero no conservarse después de destruir el objeto. Del mismo modo, un estado persistente puede necesitar cargarse para un nuevo jugador aunque no haya cambiado en ese momento.
 
-## RFC persistentes [#rfc-persistentes]
+## RMR persistentes [#rmr-persistentes]
 
-Eco también mantiene RFC guardadas asociadas al canal. Son útiles cuando un comportamiento o configuración de red debe estar disponible para participantes que entren posteriormente.
+Eco también mantiene RMR persistentes asociadas al canal. Son útiles cuando un comportamiento o configuración de red debe estar disponible para participantes que entren posteriormente.
 
-No deben utilizarse como sustituto genérico de un sistema de eventos. Una RFC persistente representa una condición o información que debe formar parte del estado recuperable del canal.
+No deben utilizarse como sustituto genérico de un sistema de eventos. Una RMR persistente representa una condición o información que debe formar parte del estado recuperable del canal.
 
 ## Guardado del servidor [#guardado-del-servidor]
 
@@ -13122,7 +12257,7 @@ La restauración debe producirse antes de asumir que un canal representa un mund
 
 ## Dormir y despertar canales [#dormir-y-despertar-canales]
 
-Eco también contempla el ciclo `Sleep` / `Wake` para canales inactivos. El objetivo es reducir el uso de memoria de canales que no tienen jugadores activos sin perder su estado persistente.
+Eco también contempla el ciclo de reposo de los canales inactivos. La API de servidor es `ServidorJuego.Sleep(bool)`: `true` duerme los canales y `false` los despierta. El objetivo es reducir el uso de memoria de canales que no tienen jugadores activos sin perder su estado persistente.
 
 ```text
 Canal activo
@@ -13198,7 +12333,7 @@ Esta decisión evita llenar el almacenamiento con objetos cuya vida real dura un
 
 ## Relación con TNet [#relación-con-tnet]
 
-La persistencia de canales, objetos creados, RFC guardadas y estado del servidor procede del modelo de TNet que Eco conserva y renombra.
+La persistencia de canales, objetos creados, RMR persistentes y estado del servidor procede del modelo de TNet que Eco conserva y renombra.
 
 Para conocer los nombres equivalentes y los cambios realizados por Eco, consulta la sección de [Referencia](/docs/red/v1/referencia).
 
@@ -14063,7 +13198,7 @@ objeto.ownerID
 objeto.isMine
 ```
 
-`owner` devuelve el `Jugador`, `ownerID` su identificador y `isMine` indica si el objeto pertenece al jugador local. fileciteturn212file0
+`owner` devuelve el `Jugador`, `ownerID` su identificador y `isMine` indica si el objeto pertenece al jugador local.
 
 ## Transferir a otro jugador [#transferir-a-otro-jugador]
 
@@ -14079,12 +13214,12 @@ También puede utilizarse el identificador:
 objeto.ownerID = jugador.id;
 ```
 
-Eco valida que el objeto sea dinámico y que el jugador destino pertenezca al canal del objeto. Si la comprobación es válida, actualiza primero el propietario local y envía una solicitud `RequestSetOwner` al servidor. fileciteturn212file0 fileciteturn213file0
+Eco valida que el objeto sea dinámico y que el jugador destino pertenezca al canal del objeto. Si la comprobación es válida, actualiza primero el propietario local y envía una solicitud `solicitud de cambio de propietario` al servidor.
 
 ```text
 Cliente
   │
-  │ RequestSetOwner
+  │ solicitud de cambio de propietario
   ▼
 Servidor
   │
@@ -14108,7 +13243,7 @@ Canal 20
 └── Jugador C   ← destino inválido
 ```
 
-La implementación comprueba `Eco.EstaJugadorEnCanal(value, channelID)` antes de enviar la solicitud. fileciteturn213file0
+La implementación comprueba internamente que el jugador destino pertenezca al mismo canal del objeto antes de aceptar la solicitud.
 
 ## Transferencia a nadie [#transferencia-a-nadie]
 
@@ -14118,7 +13253,7 @@ Asignar `ownerID = 0` elimina el propietario explícito:
 objeto.ownerID = 0;
 ```
 
-El protocolo permite este valor y Eco lo envía mediante `RequestSetOwner`. fileciteturn213file0
+El setter acepta este valor y elimina el propietario explícito.
 
 El significado exacto de un objeto sin propietario debe decidirse dentro de la arquitectura del juego; no debe confundirse automáticamente con "propiedad del servidor".
 
@@ -14156,7 +13291,7 @@ Sincronizar estado
         └── distribuye los datos del objeto
 ```
 
-Después de una transferencia, la lógica del nuevo propietario debe utilizar el sistema de sincronización y RFC apropiado para continuar actualizando el objeto.
+Después de una transferencia, la lógica del nuevo propietario debe utilizar el sistema de sincronización y RMR apropiado para continuar actualizando el objeto.
 
 ## Relación con canales [#relación-con-canales]
 
@@ -14170,21 +13305,26 @@ Cambio de canal
 Objeto ───────────→ nuevo canal
 ```
 
-La implementación de `Objeto` también expone `onTransfer` para notificar cuando un objeto está siendo transferido a otro canal. fileciteturn212file0
+La implementación de `Objeto` también expone `onTransfer`, que notifica el nuevo canal y el nuevo ID cuando se completa una transferencia entre canales. Es una operación distinta de cambiar el propietario.
 
 ## Errores frecuentes [#errores-frecuentes]
 
 ### Intentar cambiar el propietario de un objeto estático [#intentar-cambiar-el-propietario-de-un-objeto-estático]
 
-Eco rechaza esta operación porque los IDs estáticos no permiten cambiar de propietario. fileciteturn212file0
+Eco rechaza esta operación porque los IDs estáticos no permiten cambiar de propietario.
 
 ### Asignar un jugador de otro canal [#asignar-un-jugador-de-otro-canal]
 
-El destino debe estar en el mismo canal que el objeto. La implementación comprueba esta condición antes de enviar la petición. fileciteturn213file0
+El destino debe estar en el mismo canal que el objeto. La implementación comprueba esta condición antes de enviar la petición.
 
 ### Suponer que `isMine` concede autoridad automáticamente [#suponer-que-ismine-concede-autoridad-automáticamente]
 
 `isMine` describe la propiedad local; la lógica de autoridad del juego sigue siendo responsabilidad de la integración.
+
+## Código fuente [#código-fuente]
+
+* [Objeto.cs](https://github.com/Nervelink/eco/blob/main/src/Assets/NerveLink/Red/Cliente/Objeto.cs)
+* [Jugador.cs](https://github.com/Nervelink/eco/blob/main/src/Assets/NerveLink/Red/Comun/Jugador.cs)
 
 ## Referencias [#referencias]
 
@@ -15652,18 +14792,25 @@ Estado persistente
 
 ## Objetos persistentes [#objetos-persistentes]
 
-Al crear un objeto puedes marcarlo como persistente:
+Al crear un objeto desde un componente puedes marcarlo como persistente. El wrapper `Componente.Instantiate` recibe un parámetro `persistent`:
 
 ```csharp
-Eco.Instanciar(
-    canalId,
-    1,
-    "MiPrefab",
-    true,
-    parametros);
+public sealed class GeneradorPersistente : Componente
+{
+    public void CrearObjeto(Vector3 posicion)
+    {
+        Instantiate("CrearObjeto", "Objetos/MiPrefab", true, posicion);
+    }
+
+    [RCR]
+    private static GameObject CrearObjeto(GameObject prefab, Vector3 posicion)
+    {
+        return UnityEngine.Object.Instantiate(prefab, posicion, Quaternion.identity);
+    }
+}
 ```
 
-La persistencia significa que el servidor conservará la información necesaria para reconstruir ese objeto cuando corresponda.
+El valor `true` indica que el servidor conservará la información necesaria para reconstruir ese objeto cuando corresponda. Para una explicación completa de la firma RCR, consulta [RCR](/docs/red/v1/comunicacion/rcr).
 
 <Callout title="Persistencia no es sincronización continua" type="info">
   Un objeto persistente puede desaparecer visualmente de un cliente y reaparecer después. La persistencia describe cómo se reconstruye su existencia; la sincronización describe cómo se mantiene su estado durante la sesión.
@@ -18260,6 +17407,953 @@ El modelo corresponde al de los protocolos TCP y UDP de TNet, pero Eco utiliza `
 </Card>
 
 
+# Arquitectura (/docs/camara/v1/fundamentos/arquitectura)
+
+
+
+`Camara` actúa como orquestador. Mantiene una `VistaCamara` activa, calcula posición y dirección, aplica transiciones, suavizado y cambios de proyección, y coordina el render auxiliar utilizado por el difuminado. fileciteturn412file0
+
+```text
+VistaCamara
+    ↓
+Camara
+├── posición
+├── rotación
+├── proyección
+├── transición
+├── suavizado
+└── difuminado
+```
+
+La arquitectura separa las decisiones de la vista de la ejecución física de la cámara. Esto permite reutilizar una misma implementación para cámara normal, minimapa, combate u otros estilos declarados por el módulo. fileciteturn411file0
+
+
+# Difuminado (/docs/camara/v1/fundamentos/difuminado)
+
+
+
+El módulo genera una `RenderTexture` auxiliar y ejecuta un algoritmo de difuminado para ocultar o suavizar elementos de la escena cuando interfieren con la vista. `Camara` expone la textura mediante `VentanaDifuminada` y controla cuándo necesita actualizarse. fileciteturn414file0
+
+El flujo es:
+
+```text
+Camera
+  ↓
+RenderTexture
+  ↓
+IAlgoritmoDifuminado
+  ↓
+VentanaDifuminada
+```
+
+La implementación actual utiliza `AlgoritmoDifuminado.DifuminadoEscalable`, respaldado por `AlgoritmoEscalable`, y dispone de configuración específica para el algoritmo. fileciteturn418file0
+
+## Coste [#coste]
+
+El difuminado implica renderizado adicional. `Resolucion`, `RegionDifuminada` y `actualizacionMax` permiten limitar coste de memoria y frecuencia de actualización. No conviene ejecutarlo a máxima resolución y máxima frecuencia cuando la escena no lo necesita.
+
+
+# Fundamentos (/docs/camara/v1/fundamentos/index)
+
+
+
+En esta sección se explica cómo `Camara` combina vistas, transiciones, suavizado, proyección y difuminado.
+
+<Cards>
+  <Card title="Arquitectura" href="/docs/camara/v1/fundamentos/arquitectura">
+    Modelo general del módulo.
+  </Card>
+
+  <Card title="Vistas" href="/docs/camara/v1/fundamentos/vistas">
+    Contextos reutilizables de cámara.
+  </Card>
+
+  <Card title="Transiciones" href="/docs/camara/v1/fundamentos/transiciones">
+    Cambios inmediatos e interpolados.
+  </Card>
+
+  <Card title="Difuminado" href="/docs/camara/v1/fundamentos/difuminado">
+    Render auxiliar para obstáculos.
+  </Card>
+</Cards>
+
+
+# Proyección y propiedades (/docs/camara/v1/fundamentos/proyeccion-y-propiedades)
+
+
+
+La vista activa determina si la cámara trabaja en proyección ortográfica o perspectiva. `Camara` aplica este dato sobre la `Camera` de Unity y actualiza `orthographicSize` o `fieldOfView` según corresponda. fileciteturn414file0
+
+```text
+Vista
+ ├── Ortográfica → dimension → orthographicSize
+ └── Perspectiva  → FOV       → fieldOfView
+```
+
+Durante una transición, las propiedades pueden interpolarse hasta alcanzar el valor de la vista destino. Esto evita que cambiar de perspectiva a ortográfica implique necesariamente un salto visual.
+
+
+# Suavizado (/docs/camara/v1/fundamentos/suavizado)
+
+
+
+`Camara` admite dos estrategias de suavizado para la posición: `Lineal` y `Progresivo`. La rotación utiliza interpolación esférica. fileciteturn414file0
+
+| Tipo         | Uso                                  |
+| ------------ | ------------------------------------ |
+| `Lineal`     | Interpolación basada en velocidad    |
+| `Progresivo` | `SmoothDamp` con tiempo de respuesta |
+
+Además, la cámara puede extrapolar posición y rotación cuando la configuración lo requiere. Estas opciones deben utilizarse con criterio: la extrapolación puede hacer que la cámara anticipe un objetivo que todavía no se ha confirmado.
+
+`velLineal`, `tiempoProgresivo` y `velSuavizado` controlan respectivamente la respuesta de posición lineal, posición progresiva y rotación.
+
+
+# Transiciones (/docs/camara/v1/fundamentos/transiciones)
+
+
+
+`CambiarVista(VistaCamara vista, float duracion)` permite cambiar la vista de forma instantánea o mediante una transición temporal. La clase guarda la posición y dirección iniciales y calcula la interpolación hasta el objetivo. fileciteturn414file0
+
+```text
+Vista A
+  ↓
+posición / dirección inicial
+  ↓
+transición
+  ↓
+Vista B
+```
+
+Una duración de `0` aplica el cambio directamente. Una duración positiva utiliza interpolación de posición y rotación.
+
+La transición es independiente del suavizado posterior: primero se resuelve el cambio de vista y después la cámara puede seguir suavizando posición o rotación según la configuración.
+
+
+# Vistas (/docs/camara/v1/fundamentos/vistas)
+
+
+
+Una `VistaCamara` representa una configuración lógica de cámara. `Camara` la activa y consulta para obtener posición, dirección y propiedades de proyección.
+
+El flujo conceptual es:
+
+```text
+VistaCamara
+   ↓
+ActivarVista()
+   ↓
+ObtenerPosicion()
+ObtenerDireccion()
+   ↓
+Camara
+```
+
+Una vista puede representar diferentes contextos del juego: cámara normal, minimapa, combate u otros estilos. El módulo se diseñó precisamente alrededor de esta separación de estilos. fileciteturn411file0
+
+La ventaja es que cambiar de vista no obliga a reemplazar el componente `Camara`; se cambia el proveedor de posición, dirección y propiedades.
+
+
+# Cambiar de vista (/docs/camara/v1/guias/cambiar-vista)
+
+
+
+La API central es `CambiarVista`.
+
+```csharp
+camara.CambiarVista(vistaCombate, 0.35f);
+```
+
+Una duración de `0` hace el cambio inmediatamente. Una duración positiva conserva la posición y dirección de la vista anterior y realiza una transición hacia la nueva. fileciteturn414file0
+
+Para una transición de juego, la decisión recomendable es separar el evento que cambia el contexto de la cámara de la propia lógica de interpolación.
+
+```text
+Entrar en combate
+       ↓
+Seleccionar vista combate
+       ↓
+CambiarVista(..., duración)
+       ↓
+Camara resuelve transición
+```
+
+
+# Configurar una cámara (/docs/camara/v1/guias/configurar-camara)
+
+
+
+Añade `Camara` al mismo `GameObject` que la `Camera` de Unity.
+
+<Steps>
+  <Step>
+    Asigna una 
+
+    `VistaCamara`
+
+     inicial si quieres que la cámara arranque vinculada a una vista.
+  </Step>
+
+  <Step>
+    Elige 
+
+    `Update`
+
+     o 
+
+    `LateUpdate`
+
+     en 
+
+    `tipoActualizador`
+
+     según el orden que necesite el resto del juego.
+  </Step>
+
+  <Step>
+    Selecciona el tipo de suavizado y ajusta velocidad de posición y rotación.
+  </Step>
+
+  <Step>
+    Configura proyección y propiedades desde la vista activa.
+  </Step>
+
+  <Step>
+    Activa 
+
+    `previsualizar`
+
+     sólo mientras estés ajustando la cámara en el editor.
+  </Step>
+</Steps>
+
+`Camara` está marcado con `[ExecuteAlways]`, por lo que parte de su comportamiento también puede ejecutarse fuera del modo Play. fileciteturn414file0
+
+
+# Configurar el difuminado (/docs/camara/v1/guias/configurar-difuminado)
+
+
+
+El difuminado utiliza una `RenderTexture` auxiliar y el algoritmo escalable disponible actualmente. fileciteturn414file0
+
+Los controles principales son:
+
+| Propiedad                 | Objetivo                                |
+| ------------------------- | --------------------------------------- |
+| `Algoritmo`               | Selecciona la estrategia de difuminado  |
+| `ConfiguracionDifuminado` | Define los parámetros del algoritmo     |
+| `Resolucion`              | Reduce el tamaño de la textura auxiliar |
+| `RegionDifuminada`        | Limita la zona procesada                |
+| `actualizacionMax`        | Limita la frecuencia de actualización   |
+
+Para una cámara de gameplay, empieza con la región estrictamente necesaria y una resolución reducida. Aumenta el coste sólo cuando el resultado visual lo justifique.
+
+<Callout title="Rendimiento" type="warn">
+  El difuminado añade trabajo de renderizado. No debe tratarse como una propiedad gratuita de la cámara.
+</Callout>
+
+
+# Crear una vista (/docs/camara/v1/guias/crear-vista)
+
+
+
+Una vista debe encapsular la decisión de cámara y no la lógica general del componente `Camara`.
+
+```text
+Contexto del juego
+      ↓
+VistaCamara
+      ├── posición
+      ├── dirección
+      ├── proyección
+      └── propiedades
+            ↓
+          Camara
+```
+
+Esto permite tener varias vistas para un mismo `Camara`, por ejemplo gameplay, combate, minimapa o una vista especial para una habilidad.
+
+La implementación de `Camara` activa y desactiva la vista anterior cuando se cambia de una a otra. fileciteturn414file0
+
+
+# Depurar una cámara (/docs/camara/v1/guias/depurar-camara)
+
+
+
+Cuando una cámara no responde como esperas, comprueba primero la vista activa y después el ciclo de actualización.
+
+```text
+¿Hay VistaCamara?
+   ↓ sí
+¿Está activa?
+   ↓ sí
+¿Update o LateUpdate?
+   ↓
+¿La posición cambia?
+   ↓
+¿El suavizado está alterando el resultado?
+   ↓
+¿El problema aparece sólo con difuminado?
+```
+
+`previsualizar` permite visualizar la región del difuminado y modificarla desde el editor. `DebugCamaraExtension` y las utilidades del módulo están diseñadas para facilitar inspección y diagnóstico. fileciteturn413file0
+
+
+# Guías (/docs/camara/v1/guias/index)
+
+
+
+<Cards>
+  <Card title="Configurar una cámara" href="/docs/camara/v1/guias/configurar-camara">
+    Configuración inicial.
+  </Card>
+
+  <Card title="Crear una vista" href="/docs/camara/v1/guias/crear-vista">
+    Vistas reutilizables.
+  </Card>
+
+  <Card title="Cambiar de vista" href="/docs/camara/v1/guias/cambiar-vista">
+    Transiciones entre contextos.
+  </Card>
+
+  <Card title="Configurar el difuminado" href="/docs/camara/v1/guias/configurar-difuminado">
+    Ajuste de coste y calidad.
+  </Card>
+
+  <Card title="Depurar una cámara" href="/docs/camara/v1/guias/depurar-camara">
+    Diagnóstico.
+  </Card>
+</Cards>
+
+
+# AlgoritmoEscalable (/docs/camara/v1/referencia/algoritmo-escalable)
+
+
+
+`AlgoritmoEscalable` implementa la estrategia `DifuminadoEscalable` utilizada por `Camara`. El árbol de clases incluye también los tipos de comparación y configuración que necesita el algoritmo. fileciteturn418file0
+
+Su responsabilidad es producir la textura auxiliar que representa la región de escena procesada para el difuminado. La selección del algoritmo se realiza mediante `Camara.Algoritmo` y la configuración se inyecta mediante `Camara.ConfiguracionDifuminado`.
+
+
+# Camara (/docs/camara/v1/referencia/camara)
+
+
+
+`Pandora.Camara.Camara` es el componente central del módulo. Está marcado con `[ExecuteAlways]` y mantiene la vista activa, la actualización, el suavizado y el sistema de difuminado. fileciteturn419file0
+
+## Propiedades principales [#propiedades-principales]
+
+| Propiedad          | Función                                     |
+| ------------------ | ------------------------------------------- |
+| `vista`            | Vista activa                                |
+| `tipoActualizador` | `Update` o `LateUpdate`                     |
+| `tipoSuavizado`    | `Lineal` o `Progresivo`                     |
+| `velLineal`        | Velocidad de suavizado lineal               |
+| `tiempoProgresivo` | Tiempo de `SmoothDamp`                      |
+| `velSuavizado`     | Velocidad de rotación                       |
+| `extrapolarPos`    | Extrapolación de posición                   |
+| `extrapolarRot`    | Extrapolación de rotación                   |
+| `actualizacionMax` | Límite de actualización del difuminado      |
+| `previsualizar`    | Previsualización de la región de difuminado |
+
+## API [#api]
+
+```csharp
+void CambiarVista(VistaCamara vista, float duracion = 0f)
+void CambiarVista(GameObject go)
+void ResetearPosActual()
+void ResetearRotActual()
+bool ActualizacionDifuminadoNecesario()
+```
+
+`VentanaDifuminada`, `Resolucion`, `RegionDifuminada` y `RegionNormalizada` exponen el estado de render auxiliar y su región de procesamiento. fileciteturn419file0
+
+
+# ConfiguracionDifuminado (/docs/camara/v1/referencia/configuracion-difuminado)
+
+
+
+`ConfiguracionDifuminado` representa la configuración que recibe el algoritmo seleccionado por `Camara`.
+
+La arquitectura permite que el componente de cámara no dependa de parámetros concretos de cada algoritmo: `Camara` selecciona una estrategia y entrega la configuración a `IAlgoritmoDifuminado`. fileciteturn419file0
+
+Para la implementación actual, la estrategia disponible es `DifuminadoEscalable`.
+
+
+# ConfiguracionDifuminadoAlgoritmoEscalable (/docs/camara/v1/referencia/configuracion-escalable)
+
+
+
+La configuración específica permite ajustar el algoritmo sin introducir esos parámetros directamente en `Camara`. El árbol del módulo mantiene separadas `ConfiguracionDifuminado` y `ConfiguracionDifuminadoAlgoritmoEscalable`, siguiendo esa separación de responsabilidades. fileciteturn418file0
+
+La recomendación es mantener estos valores asociados al perfil de cámara o al contexto visual, no modificarlos continuamente desde gameplay salvo que exista una razón concreta.
+
+
+# Enums y tipos (/docs/camara/v1/referencia/enum-y-tipos)
+
+
+
+El módulo mantiene sus enums separados de las clases de comportamiento. Entre los tipos presentes están:
+
+| Tipo                  | Propósito                                             |
+| --------------------- | ----------------------------------------------------- |
+| `AlgoritmoDifuminado` | Estrategia de difuminado                              |
+| `DatosAuxiliares`     | Datos auxiliares de cálculo                           |
+| `EjesCamara`          | Ejes utilizados por la cámara                         |
+| `EstadoBtn`           | Estado de controles asociados                         |
+| `EstadoCamara`        | Estado lógico de la cámara                            |
+| `TipoAlgoritmoCamara` | Clasificación del algoritmo de cámara                 |
+| `TipoEntrada`         | Tipo de entrada utilizado por herramientas del módulo |
+
+Estos tipos permiten separar configuración y estado de la lógica ejecutora y aparecen agrupados bajo `Mono/Enums`. fileciteturn415file0
+
+
+# Referencia (/docs/camara/v1/referencia/index)
+
+
+
+La referencia describe la superficie pública y las piezas internas que determinan el comportamiento del módulo.
+
+<Cards>
+  <Card title="Camara" href="/docs/camara/v1/referencia/camara">
+    Controlador principal.
+  </Card>
+
+  <Card title="VistaCamara" href="/docs/camara/v1/referencia/vista-camara">
+    Contrato de vista.
+  </Card>
+
+  <Card title="Difuminado" href="/docs/camara/v1/referencia/algoritmo-escalable">
+    Algoritmo y configuración.
+  </Card>
+
+  <Card title="Tipos" href="/docs/camara/v1/referencia/enum-y-tipos">
+    Enums y estructuras.
+  </Card>
+</Cards>
+
+
+# PosicionCamara (/docs/camara/v1/referencia/posicion-camara)
+
+
+
+`PosicionCamara` forma parte de las estructuras auxiliares del módulo. Se utiliza para transportar información de posición de forma separada de la lógica de render y del controlador principal. El proyecto mantiene estas estructuras bajo `Mono/Estructuras`, junto a `CajaDebugCamara`. fileciteturn415file0
+
+Separar los datos de posición de la implementación permite reutilizar configuraciones y herramientas de editor sin acoplarlas al componente `Camara`.
+
+
+# VistaCamara (/docs/camara/v1/referencia/vista-camara)
+
+
+
+`VistaCamara` representa el contexto lógico que `Camara` utiliza para determinar posición, dirección y propiedades. La implementación central activa y desactiva la vista y consulta su tipo durante cada actualización. fileciteturn414file0
+
+En términos de arquitectura, la vista debe responder a:
+
+* posición objetivo;
+* dirección objetivo;
+* tipo de proyección;
+* dimensiones o FOV;
+* si posición, rotación y propiedades deben suavizarse.
+
+Esto permite que el componente `Camara` permanezca estable mientras el contexto cambia.
+
+
+# Almacenamiento (/docs/nvh/v1/fundamentos/almacenamiento)
+
+
+
+# Almacenamiento [#almacenamiento]
+
+Nvh combina un asset de Unity con un directorio compartido fuera de `Assets`. Las ubicaciones se centralizan en `RutasNervhub`.
+
+## Mapa de almacenamiento [#mapa-de-almacenamiento]
+
+```text
+Nervelink/
+├── Nvh/
+│   ├── ManifiestoProyecto.json
+│   ├── Temporal/
+│   └── Repositorios/
+│       ├── ManifiestoFuentes.json
+│       ├── Cache/
+│       └── Desarrollo/
+└── Pandora/
+    └── Repositorios/
+```
+
+## Qué se guarda en cada ubicación [#qué-se-guarda-en-cada-ubicación]
+
+<Cards>
+  <Card title="Catálogo" href="#catalogo">
+    Asset ScriptableObject dentro de `Assets`.
+  </Card>
+
+  <Card title="Manifiestos" href="#manifiestos">
+    Registros JSON del proyecto y de las fuentes.
+  </Card>
+
+  <Card title="Caché" href="#repositorios">
+    Copias temporales que se pueden reconstruir.
+  </Card>
+
+  <Card title="Desarrollo" href="#repositorios">
+    Copias persistentes que pueden contener cambios locales.
+  </Card>
+</Cards>
+
+## Catálogo [#catálogo]
+
+El catálogo se almacena como ScriptableObject en:
+
+```text
+Assets/NerveLink/Nvh/Datos/CatalogoPaquetes.asset
+```
+
+## Manifiestos [#manifiestos]
+
+| Archivo                   | Contenido                                                                  |
+| ------------------------- | -------------------------------------------------------------------------- |
+| `ManifiestoProyecto.json` | Instalaciones del proyecto: versión, estado, método, rutas y dependencias. |
+| `ManifiestoFuentes.json`  | Fuentes de distribución registradas localmente.                            |
+
+Ambos se serializan como JSON mediante `JsonUtility`.
+
+## Repositorios [#repositorios]
+
+| Directorio              | Finalidad                                           | Tratamiento                             |
+| ----------------------- | --------------------------------------------------- | --------------------------------------- |
+| `Cache/`                | Descargas para instalación y actualización.         | Temporal y recreable.                   |
+| `Desarrollo/`           | Trabajo y publicación de productos.                 | Persistente; conservar cambios locales. |
+| `Temporal/`             | Preparación, reemplazos y respaldos de operaciones. | Revisar antes de eliminar.              |
+| `Pandora/Repositorios/` | Repositorios del gestor independiente de Pandora.   | Separado del almacén de Nvh.            |
+
+<Tabs items="['Caché', 'Desarrollo']">
+  <Tab value="Caché">
+    La caché se utiliza para obtener una fuente durante una instalación o actualización. Sus copias son temporales y pueden descargarse otra vez cuando sea necesario.
+  </Tab>
+
+  <Tab value="Desarrollo">
+    Desarrollo conserva repositorios persistentes para preparar y publicar productos. Puede contener cambios y archivos locales del usuario; no debe borrarse ni reiniciarse automáticamente.
+  </Tab>
+</Tabs>
+
+## Raíz compartida [#raíz-compartida]
+
+La raíz compartida se calcula subiendo dos niveles desde `Application.dataPath` y combinando el resultado con `nervelink/Nervelink`. Las rutas resultantes se exponen mediante `RutasNervhub`.
+
+| Propiedad             | Ubicación relativa                        |
+| --------------------- | ----------------------------------------- |
+| `Raiz`                | `Nvh/`                                    |
+| `Repositorios`        | `Nvh/Repositorios/`                       |
+| `Cache`               | `Nvh/Repositorios/Cache/`                 |
+| `Desarrollo`          | `Nvh/Repositorios/Desarrollo/`            |
+| `ManifiestoProyecto`  | `Nvh/ManifiestoProyecto.json`             |
+| `ManifiestoFuentes`   | `Nvh/Repositorios/ManifiestoFuentes.json` |
+| `RepositoriosPandora` | `Pandora/Repositorios/`                   |
+
+<Callout title="No confundas las dos raíces" type="warn">
+  El catálogo y los archivos del producto viven dentro del proyecto Unity. Los manifiestos, temporales y repositorios se guardan en la raíz compartida fuera de `Assets`.
+</Callout>
+
+## Diferencia de capitalización [#diferencia-de-capitalización]
+
+En el árbol Git, el asset aparece bajo `Assets/NerveLink/Nvh/Datos`, mientras que la constante `RutasNervhub.RUTA_CATALOGO` utiliza `Assets/Nervelink/Nvh/Datos`. Windows normalmente no distingue ambas escrituras, pero un sistema de archivos sensible a mayúsculas sí. Esta diferencia debe corregirse en el código antes de considerar validada esa compatibilidad.
+
+
+# Arquitectura (/docs/nvh/v1/fundamentos/arquitectura)
+
+
+
+# Arquitectura [#arquitectura]
+
+Nvh es una herramienta del Editor de Unity. Separa la interfaz, la coordinación de operaciones, los gestores técnicos y los modelos persistentes. La ventana presenta acciones, pero las reglas del ciclo de vida residen en las clases de operaciones.
+
+## Mapa de componentes [#mapa-de-componentes]
+
+```text
+Unity Editor
+└── Nervhub (EditorWindow / IMGUI)
+    └── NervhubInicializador
+        ├── AlmacenNervhub
+        ├── GestorRepositorios
+        ├── GestorTareas
+        ├── ClienteGit / EjecutorProceso
+        ├── ImportadorUnityPackage
+        ├── ExportadorUnityPackage
+        └── Operaciones
+            ├── Paquetes y dependencias
+            ├── Repositorios
+            ├── Instalación y actualización
+            ├── Activación y desinstalación
+            └── Publicación
+```
+
+## Capas y responsabilidades [#capas-y-responsabilidades]
+
+<Cards>
+  <Card title="Interfaz · Nervhub" href="#interfaz">
+    Presenta el catálogo, la ficha del producto, las tareas y las acciones disponibles.
+  </Card>
+
+  <Card title="Coordinación · Operaciones" href="#operaciones">
+    Valida reglas y coordina los pasos de cada caso de uso.
+  </Card>
+
+  <Card title="Infraestructura · Gestores" href="#infraestructura">
+    Accede a almacenamiento, repositorios, procesos Git e importadores.
+  </Card>
+
+  <Card title="Persistencia · Modelos" href="/docs/nvh/v1/fundamentos/modelo-de-datos">
+    Describe los productos, versiones, fuentes y registros instalados.
+  </Card>
+</Cards>
+
+## Interfaz [#interfaz]
+
+La clase `Nervhub` hereda de `EditorWindow` y utiliza IMGUI. Se abre desde **Nerve Link → Nervhub**. Presenta categorías, productos, metadatos, dependencias, fuente y acciones disponibles.
+
+La interfaz solicita operaciones y presenta resultados. Las reglas de instalación, actualización, dependencias y publicación pertenecen a las clases de operaciones, no a la ventana.
+
+## Inicialización [#inicialización]
+
+`NervhubInicializador` utiliza `InitializeOnLoad` y expone las instancias de almacenamiento, Git, gestores y operaciones mediante propiedades estáticas. `Inicializar` crea primero las dependencias técnicas y después las operaciones que las utilizan.
+
+```text
+Inicialización
+   ↓
+Almacenamiento y modelos
+   ↓
+Cliente Git y gestores
+   ↓
+Operaciones de dominio
+   ↓
+Ventana del Editor
+```
+
+## Operaciones [#operaciones]
+
+Cada operación coordina un caso de uso completo. Por ejemplo, instalar un producto requiere validar la definición y sus dependencias, obtener la fuente, incorporar los archivos y registrar el resultado. La ventana no debería duplicar esas reglas.
+
+## Infraestructura [#infraestructura]
+
+| Componente              | Responsabilidad                        |
+| ----------------------- | -------------------------------------- |
+| `AlmacenNervhub`        | Catálogo y manifiestos.                |
+| `GestorRepositorios`    | Copias locales de Git.                 |
+| `GestorTareas`          | Progreso y cancelación de operaciones. |
+| `ClienteGit`            | Comandos Git.                          |
+| `EjecutorProceso`       | Ejecución de procesos externos.        |
+| Importador / Exportador | Intercambio de UnityPackage.           |
+
+## Cómo se recorre una solicitud [#cómo-se-recorre-una-solicitud]
+
+<Tabs items="['Desde la interfaz', 'Desde el código']">
+  <Tab value="Desde la interfaz">
+    1. El usuario selecciona un producto y una acción en `Nervhub`.
+    2. La ventana invoca la operación correspondiente.
+    3. La operación valida el estado y coordina los gestores.
+    4. El resultado se comunica a la interfaz mediante el sistema de tareas.
+  </Tab>
+
+  <Tab value="Desde el código">
+    Utiliza las propiedades de `NervhubInicializador` para acceder a las operaciones públicas. No reimplementes en una ventana o integración externa la validación que ya realiza la operación.
+  </Tab>
+</Tabs>
+
+## Ecosistema [#ecosistema]
+
+Nvh gestiona productos incorporados a un proyecto Unity. Nvs proporciona bibliotecas compartidas. Pandora es un gestor independiente de sus módulos e integraciones. Nvh puede distribuir Pandora como producto, pero no administra sus paquetes internos ni comparte su almacén de repositorios.
+
+## Código fuente [#código-fuente]
+
+<Cards>
+  <Card title="Ventana" href="https://github.com/Nervelink/nvh/blob/master/src/Assets/NerveLink/Nvh/Editor/UI/Nervhub.cs">
+    Entrada IMGUI del administrador.
+  </Card>
+
+  <Card title="Inicializador" href="https://github.com/Nervelink/nvh/blob/master/src/Assets/NerveLink/Nvh/Editor/NervhubInicializador.cs">
+    Registro y exposición de las dependencias.
+  </Card>
+
+  <Card title="Operaciones" href="https://github.com/Nervelink/nvh/tree/master/src/Assets/NerveLink/Nvh/Editor/Comunes">
+    Coordinación de casos de uso.
+  </Card>
+
+  <Card title="Git" href="https://github.com/Nervelink/nvh/tree/master/src/Assets/NerveLink/Nvh/Editor/Git">
+    Cliente Git y ejecución de procesos.
+  </Card>
+</Cards>
+
+
+# Fundamentos (/docs/nvh/v1/fundamentos)
+
+
+
+# Fundamentos [#fundamentos]
+
+Antes de utilizar las operaciones conviene distinguir qué datos describe Nvh, dónde se guardan y qué componente es responsable de cada tarea.
+
+<Cards>
+  <Card title="Arquitectura" href="/docs/nvh/v1/fundamentos/arquitectura">
+    Cómo se conectan la ventana IMGUI, el inicializador, las operaciones y la infraestructura.
+  </Card>
+
+  <Card title="Modelo de datos" href="/docs/nvh/v1/fundamentos/modelo-de-datos">
+    Qué representa cada tipo y cómo se separan definición e instalación.
+  </Card>
+
+  <Card title="Versiones y dependencias" href="/docs/nvh/v1/fundamentos/versionado-y-dependencias">
+    Cómo se comparan las versiones y cuándo una dependencia se considera satisfecha.
+  </Card>
+
+  <Card title="Almacenamiento" href="/docs/nvh/v1/fundamentos/almacenamiento">
+    Catálogo, manifiestos, Caché, Desarrollo y rutas compartidas.
+  </Card>
+</Cards>
+
+## Orden recomendado [#orden-recomendado]
+
+<div className="fd-steps">
+  <div className="fd-step">
+    ### Entender las responsabilidades \[step] [#1-entender-las-responsabilidades-step]
+
+    Empieza por [Arquitectura](./arquitectura) para saber dónde reside cada operación.
+  </div>
+
+  <div className="fd-step">
+    ### Entender los datos \[step] [#2-entender-los-datos-step]
+
+    Continúa con [Modelo de datos](./modelo-de-datos) y separa el catálogo de las instalaciones reales.
+  </div>
+
+  <div className="fd-step">
+    ### Comprender las reglas \[step] [#3-comprender-las-reglas-step]
+
+    Revisa [Versiones y dependencias](./versionado-y-dependencias) antes de crear productos relacionados.
+  </div>
+
+  <div className="fd-step">
+    ### Localizar los datos \[step] [#4-localizar-los-datos-step]
+
+    Termina con [Almacenamiento](./almacenamiento) para saber qué directorios son temporales y cuáles deben preservarse.
+  </div>
+</div>
+
+
+# Modelo de datos (/docs/nvh/v1/fundamentos/modelo-de-datos)
+
+
+
+# Modelo de datos [#modelo-de-datos]
+
+Nvh distingue tres conceptos que no deben confundirse: la definición disponible en el catálogo, el estado instalado en un proyecto y la copia local del repositorio que contiene el contenido.
+
+## Las tres piezas principales [#las-tres-piezas-principales]
+
+<Cards>
+  <Card title="Definición · Paquete" href="#definicion-del-producto">
+    Metadatos, versión, método, rutas y dependencias que describen un producto distribuible.
+  </Card>
+
+  <Card title="Instalación · Manifiesto" href="#instalacion-en-un-proyecto">
+    Estado y versión incorporados a un proyecto concreto, además de las rutas realmente registradas.
+  </Card>
+
+  <Card title="Fuente · Repositorio" href="/docs/nvh/v1/fundamentos/almacenamiento">
+    Ubicación remota y copia local utilizada para obtener o publicar contenido.
+  </Card>
+</Cards>
+
+## Tipos principales [#tipos-principales]
+
+| Tipo                 | Responsabilidad                                                         |
+| -------------------- | ----------------------------------------------------------------------- |
+| `CatalogoPaquetes`   | ScriptableObject que contiene productos disponibles.                    |
+| `Paquete`            | Identidad, metadatos, versión, categoría, dependencias, método y rutas. |
+| `VersionPaquete`     | Componentes numéricos, fase y revisión.                                 |
+| `DependenciaPaquete` | Identificador de producto y versión mínima requerida.                   |
+| `FuenteRepositorio`  | Nombre local, URL, rama y directorio dentro del repositorio.            |
+| `ManifiestoProyecto` | Registro de productos instalados.                                       |
+| `InstalacionPaquete` | Versión, estado, método, rutas instaladas y dependencias registradas.   |
+| `ManifiestoFuentes`  | Fuentes registradas en JSON.                                            |
+| `RepositorioLocal`   | Representación de una copia local de Git.                               |
+
+## Definición del producto [#definición-del-producto]
+
+`Paquete` contiene la información que utiliza el catálogo para describir y distribuir un producto. Incluye identificador, nombre, descripción, versión, categoría, método de instalación, dependencias, metadatos de autor, rutas lógicas y fuente.
+
+La definición puede cambiar con el tiempo: por ejemplo, puede publicarse una versión nueva o corregirse una ruta.
+
+## Instalación en un proyecto [#instalación-en-un-proyecto]
+
+`InstalacionPaquete` conserva el registro de la instalación concreta: identificador, versión instalada, estado, método, rutas incorporadas y dependencias registradas.
+
+<Callout title="No reconstruyas la instalación desde el catálogo actual" type="warn">
+  El catálogo puede cambiar después de instalar un producto. Para actualizar o desinstalar, Nvh necesita respetar la versión y las rutas que el manifiesto registra para esa instalación.
+</Callout>
+
+## Persistencia [#persistencia]
+
+<Tabs items="['Catálogo', 'Manifiestos', 'Repositorios']">
+  <Tab value="Catálogo">
+    `CatalogoPaquetes` se almacena como asset de Unity, dentro de `Assets`. Describe los productos disponibles.
+  </Tab>
+
+  <Tab value="Manifiestos">
+    `ManifiestoProyecto` y `ManifiestoFuentes` se serializan como JSON mediante `JsonUtility`. Guardan el estado del proyecto y las fuentes registradas.
+  </Tab>
+
+  <Tab value="Repositorios">
+    Las copias Git viven fuera de `Assets`. Se separan por tipo: Caché temporal y Desarrollo persistente.
+  </Tab>
+</Tabs>
+
+## Relaciones [#relaciones]
+
+```text
+CatalogoPaquetes
+   └── Paquete
+       ├── VersionPaquete
+       ├── DependenciaPaquete (0..n)
+       ├── FuenteRepositorio
+       └── rutasLogica (0..n)
+
+ManifiestoProyecto
+   └── InstalacionPaquete (0..n)
+       ├── versión instalada
+       ├── estado
+       ├── método
+       ├── rutasInstaladas
+       └── dependencias registradas
+```
+
+Consulta [Almacenamiento](./almacenamiento) para conocer las ubicaciones y [Versiones y dependencias](./versionado-y-dependencias) para las reglas de validación.
+
+
+# Versiones y dependencias (/docs/nvh/v1/fundamentos/versionado-y-dependencias)
+
+
+
+# Versiones y dependencias [#versiones-y-dependencias]
+
+El versionado de Nvh permite comparar versiones preliminares y estables. Las dependencias declaran una versión mínima y exigen que el producto requerido esté instalado y activo.
+
+## Formato de versión [#formato-de-versión]
+
+Una versión se compone de mayor, menor, micro, fase y revisión. Una versión estable utiliza revisión cero y no muestra sufijo.
+
+| Fase      | Representación |
+| --------- | -------------- |
+| Alfa      | `-α.n`         |
+| Beta      | `-β.n`         |
+| Candidata | `-ω.n`         |
+| Estable   | Sin sufijo     |
+
+Ejemplos:
+
+```text
+1.4.0-α.1
+1.4.0-β.2
+1.4.0-ω.1
+1.4.0
+```
+
+<Callout title="Regla de versión estable" type="info">
+  Las versiones estables utilizan revisión cero. Las fases preliminares requieren una revisión mayor que cero.
+</Callout>
+
+## Cómo se comparan [#cómo-se-comparan]
+
+`VersionPaquete.Comparar` compara los componentes en este orden:
+
+<div className="fd-steps">
+  <div className="fd-step">
+    ### Mayor \[step] [#1-mayor-step]
+
+    Compara el componente de versión mayor. Si difiere, determina el orden.
+  </div>
+
+  <div className="fd-step">
+    ### Menor \[step] [#2-menor-step]
+
+    Si el componente mayor coincide, compara el componente menor.
+  </div>
+
+  <div className="fd-step">
+    ### Micro \[step] [#3-micro-step]
+
+    Si mayor y menor coinciden, compara el componente micro.
+  </div>
+
+  <div className="fd-step">
+    ### Fase \[step] [#4-fase-step]
+
+    Si los componentes numéricos coinciden, compara la fase: Alfa, Beta, Candidata y Estable.
+  </div>
+
+  <div className="fd-step">
+    ### Revisión \[step] [#5-revisión-step]
+
+    Por último, compara el número de revisión de la fase.
+
+    El resultado de la comparación es -1, 0 o 1 según la versión comparada sea inferior, igual o superior.
+  </div>
+</div>
+
+## Dependencias [#dependencias]
+
+Una `DependenciaPaquete` declara el `paqueteID` requerido y su versión mínima.
+
+<Cards>
+  <Card title="Instalado">
+    El producto requerido debe existir en el manifiesto del proyecto.
+  </Card>
+
+  <Card title="Activo">
+    Su estado registrado debe ser `Activo`.
+  </Card>
+
+  <Card title="Versión suficiente">
+    La versión instalada debe ser igual o superior a la mínima declarada.
+  </Card>
+</Cards>
+
+## Validaciones [#validaciones]
+
+Nvh comprueba que las dependencias no estén vacías, duplicadas, autorreferenciadas ni tengan versiones inválidas. Una dependencia sólo se considera satisfecha cuando cumple simultáneamente las tres condiciones anteriores.
+
+```text
+Producto A requiere Producto B
+              │
+              ▼
+     ¿B está instalado?
+              │ sí
+              ▼
+       ¿B está activo?
+              │ sí
+              ▼
+   ¿Versión de B ≥ mínima?
+        │             │
+       sí             no
+        ▼              ▼
+ Dependencia        Bloquear
+ satisfecha         operación
+```
+
+<Callout title="Las dependencias no se instalan automáticamente" type="warn">
+  Instala y activa primero los productos requeridos. Nvh valida las relaciones, pero no descarga ni instala dependencias de forma recursiva.
+</Callout>
+
+## Dependientes [#dependientes]
+
+La relación también limita las operaciones inversas: Nvh impide desactivar o desinstalar un producto mientras haya otras instalaciones que dependan de él.
+
+## Publicación [#publicación]
+
+Después de un push correcto, la operación de publicación incrementa el componente micro de la versión del catálogo y conserva los demás componentes.
+
+
 # APIs de bajo nivel (/docs/red/v1/referencia/api/bajo-nivel)
 
 
@@ -19167,18 +19261,19 @@ Los datos globales del servidor se consultan mediante `ObtenerDatosServidor`; mo
 
 ## Objetos [#objetos]
 
+La fachada mantiene el array `Eco.I.objetos`, utilizado para resolver prefabs de creación remota. La API pública de gameplay para crear entidades está en `Componente.Instantiate`, porque necesita el canal del `Objeto` asociado.
+
 ```csharp
-Eco.Instanciar(
-    10,
-    "CrearGuerrero",
-    "Unidades/Guerrero",
-    false,
-    posicion,
-    rotacion
-);
+public sealed class Generador : Componente
+{
+    public void Crear(Vector3 posicion)
+    {
+        Instantiate("CrearUnidad", "Unidades/Guerrero", false, posicion);
+    }
+}
 ```
 
-El prefab debe estar disponible en `Resources` o en `Eco.objetos`. Para operaciones persistentes, consulta también exportación e importación de objetos.
+El helper `Eco.Instanciar` es interno y lo utiliza el wrapper de `Componente`; no lo presentes como método público de la fachada. Consulta [RCR](/docs/red/v1/comunicacion/rcr) para registrar el método creador.
 
 ## Coordinación de red [#coordinación-de-red]
 

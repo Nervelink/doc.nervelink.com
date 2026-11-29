@@ -48,11 +48,11 @@ No conviene guardar indiscriminadamente todas las operaciones: el historial pers
 
 ## RMR sin eco al cliente [#rmr-sin-eco-al-cliente]
 
-Eco conserva el concepto heredado `NoneSaved`: una operación puede quedar almacenada para futuras reconstrucciones sin reenviarse como evento inmediato a los clientes actuales.
+Eco conserva el concepto heredado \`\`: una operación puede quedar almacenada para futuras reconstrucciones sin reenviarse como evento inmediato a los clientes actuales.
 
 ## Esperar confirmación [#esperar-confirmación]
 
-Una operación dependiente puede necesitar esperar a que una operación previa haya sido procesada. El material upstream denomina `WaitForBounceBack` a uno de estos patrones. En Eco debe entenderse como coordinación de red y no como un bloqueo del hilo principal.
+Una operación dependiente puede necesitar esperar a que una operación previa haya sido procesada. El material upstream denomina \`\` a uno de estos patrones. En Eco debe entenderse como coordinación de red y no como un bloqueo del hilo principal.
 
 ## RMR frente a sincronización [#rmr-frente-a-sincronización]
 
@@ -72,7 +72,7 @@ No uses una RMR para enviar la posición de una unidad cada frame si lo que real
 
 | Eco   | TNet  |
 | ----- | ----- |
-| `RMR` | `RFC` |
+| `RMR` | `RMR` |
 | `RCR` | `RCC` |
 | `RCL` | `LCR` |
 

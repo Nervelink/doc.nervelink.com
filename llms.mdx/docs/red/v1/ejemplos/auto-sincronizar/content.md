@@ -4,20 +4,18 @@
 
 # AutoSincronizar [#autosincronizar]
 
-`AutoSincronizar` sincroniza automáticamente una lista de campos o propiedades de un componente asociado a un `Objeto`.
-
-Es una herramienta de conveniencia y prototipado, no un sustituto universal de una arquitectura de sincronización específica.
+`AutoSincronizar` sincroniza automáticamente una lista de campos o propiedades de componentes asociados al mismo `Objeto`. Está pensada como herramienta de conveniencia y prototipado; para entidades de alta frecuencia o estado crítico, una sincronización específica suele ser más eficiente.
 
 ## Configuración [#configuración]
 
-Cada entrada contiene:
+Cada entrada contiene un componente objetivo y el nombre de un campo o propiedad pública:
 
 ```text
 Component target
 string propertyName
 ```
 
-El componente localiza el campo o propiedad mediante reflexión al iniciar.
+El componente localiza esos miembros mediante reflexión durante su inicialización.
 
 ```csharp
 updatesPerSecond = 10f;
@@ -29,58 +27,57 @@ onlyOwnerCanSync = true;
 ## Modelo de actualización [#modelo-de-actualización]
 
 ```text
-Campo/propiedad Unity
+Campo / propiedad Unity
         ↓
-comparar con último valor
+Leer valor actual
         ↓
-¿cambió?
-   ├── no → no enviar
-   └── sí → sincronizar
+Comparar con el valor anterior
+        ↓
+¿Cambió?
+   ├── No → no enviar
+   └── Sí → sincronizar
 ```
 
-El sistema no envía actualizaciones cuando los valores no han cambiado.
+El sistema compara los valores y no envía actualizaciones si no han cambiado.
 
 ## Frecuencia [#frecuencia]
 
-`updatesPerSecond` limita la frecuencia de comprobación.
-
-Con `0`, el bucle periódico no envía actualizaciones; los valores se pueden entregar a jugadores nuevos mediante el mecanismo específico de entrada.
+`updatesPerSecond` define la frecuencia máxima del ciclo de comprobación. Con un valor de cero se detiene el ciclo periódico; en ese caso el estado se envía al jugador nuevo cuando el componente recibe el evento de entrada, si la configuración lo requiere.
 
 ## Fiabilidad [#fiabilidad]
 
-`isImportant` determina el camino de transporte utilizado:
+`isImportant` selecciona la ruta de envío utilizada por el componente:
 
-```text
-Importante     → Send
-No importante  → SendQuickly
+```csharp
+if (isImportant)
+    ero.Enviar(255, Objetivo.Otros, datos);
+else
+    ero.EnviarRapido(255, Objetivo.Otros, datos);
 ```
 
-Usa el segundo caso para datos frecuentes donde perder valores intermedios sea aceptable.
+`Enviar` utiliza la ruta fiable. `EnviarRapido` intenta utilizar la ruta UDP/no fiable cuando está disponible. Este segundo camino es apropiado para datos frecuentes donde perder valores intermedios sea aceptable.
 
 ## Autoridad [#autoridad]
 
-`onlyOwnerCanSync` limita el envío al propietario del objeto.
+`onlyOwnerCanSync` limita el envío al propietario del objeto:
 
 ```csharp
 onlyOwnerCanSync = true;
 ```
 
-Es una buena configuración por defecto para evitar que varios clientes intenten publicar el mismo estado.
+Es una configuración razonable para evitar que varios clientes publiquen el mismo estado.
 
 ## Persistencia [#persistencia]
 
-`isSavedOnServer` determina si la actualización se guarda como estado del servidor. Si está desactivado, el componente registra un callback de entrada y envía el estado al jugador nuevo directamente.
+`isSavedOnServer` determina si las actualizaciones se conservan en el servidor como estado persistente. Si está desactivado, el componente se suscribe al evento de entrada de jugador y envía la instantánea al participante que acaba de entrar.
 
-<Callout title="Rendimiento" type="warn">
-  `AutoSincronizar` usa reflexión para leer y escribir las propiedades. Para unidades con actualización frecuente, define una sincronización especializada en lugar de aumentar indiscriminadamente `updatesPerSecond`.
+## Rendimiento [#rendimiento]
+
+<Callout title="Herramienta de prototipado" type="warn">
+  `AutoSincronizar` utiliza reflexión para leer y escribir campos y propiedades. Para objetos numerosos o actualizaciones frecuentes, implementa sincronización específica y mide el coste de lectura, comparación, serialización y tráfico.
 </Callout>
 
-## Fuente [#fuente]
+## Código fuente [#código-fuente]
 
-<Card title="AutoSincronizar.cs" href="https://github.com/Nervelink/eco/blob/main/src/Assets/Pandora/Logica/Nucleo/Core/Red/Cliente/AutoSincronizar.cs">
-  Implementación actual.
-</Card>
-
-<Card title="Sincronización" href="/docs/red/v1/comunicacion/sincronizacion">
-  Modelo de sincronización de estado de Eco.
-</Card>
+* [AutoSincronizar.cs](https://github.com/Nervelink/eco/blob/main/src/Assets/NerveLink/Red/Cliente/AutoSincronizar.cs)
+* [Sincronización](/docs/red/v1/comunicacion/sincronizacion)

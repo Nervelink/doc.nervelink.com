@@ -1,66 +1,83 @@
-# RFC (/docs/red/v1/ejemplos/rfc)
+# RMR (/docs/red/v1/ejemplos/rfc)
 
 
 
-# RFC [#rfc]
+# RMR — Red Método Remoto [#rmr--red-método-remoto]
 
-Una RFC permite ejecutar un método de un `Componente` asociado a un `Objeto` de red desde otra instancia de la sesión.
+Esta página conserva su ruta histórica `rfc` por compatibilidad con enlaces existentes. La API de Eco utiliza el término **RMR**, no RFC.
 
-## Declarar la función [#declarar-la-función]
+## Declarar el receptor [#declarar-el-receptor]
+
+Un método remoto pertenece a un componente asociado a un `Objeto` y se marca con `[RMR]`:
 
 ```csharp
-public class Puerta : Componente
+using UnityEngine;
+using Nvl;
+using Nvl.Red;
+
+public sealed class Puerta : Componente
 {
+    [SerializeField] private Animator animator;
+
+    public void SolicitarApertura()
+    {
+        if (ero == null || !Eco.EstaConectado || !ero.PuedeEnviar) return;
+        ero.Enviar(nameof(Abrir), Objetivo.Otros);
+    }
+
     [RMR]
-    void Abrir()
+    private void Abrir()
     {
         animator.SetBool("Abierta", true);
     }
 }
 ```
 
-El atributo registra el método para que Eco pueda identificarlo y ejecutarlo cuando llegue el mensaje.
+El método receptor puede ser privado. Eco lo registra porque está marcado con el atributo RMR.
 
-## Enviar [#enviar]
-
-El método se invoca sobre el `Objeto` o mediante las ayudas disponibles desde `Componente`.
+## Enviar parámetros [#enviar-parámetros]
 
 ```csharp
-ero.Send("Abrir", Objetivo.Otros);
+ero.Enviar(nameof(RecibirDaño), Objetivo.Otros, 25);
 ```
 
-Para incluir datos:
+El método receptor debe declarar los mismos parámetros y tipos en el mismo orden:
 
 ```csharp
-ero.Send("RecibirDaño", Objetivo.Otros, 25);
+[RMR]
+private void RecibirDaño(int cantidad)
+{
+    // Validar la operación antes de alterar el estado.
+}
 ```
 
 ## Elegir destinatarios [#elegir-destinatarios]
 
 ```csharp
-// Todos, incluido el emisor
-ero.Send("MostrarEfecto", Objetivo.Todos);
+// Todos los jugadores, incluido el emisor.
+ero.Enviar(nameof(MostrarEfecto), Objetivo.Todos);
 
-// Todos excepto el emisor
-ero.Send("MostrarEfecto", Objetivo.Otros);
+// Todos excepto el emisor.
+ero.Enviar(nameof(MostrarEfecto), Objetivo.Otros);
 
-// Todos excepto el emisor, guardado para jugadores posteriores
-ero.Send("EstadoActualizado", Objetivo.OtrosPersistente);
+// Otros participantes y jugadores futuros.
+ero.Enviar(nameof(EstadoActualizado), Objetivo.OtrosPersistente);
 ```
 
-Consulta [Objetivo](/docs/red/v1/referencia/api/objetivo) para la tabla completa.
+Para enviar a un jugador concreto, utiliza la sobrecarga con `Jugador` o `playerID`. Para enviar al propietario actual, utiliza `ero.ownerID`; no existe `Objetivo.Propietario`.
 
-## RFC frente a estado [#rfc-frente-a-estado]
+## RMR frente a estado [#rmr-frente-a-estado]
 
-Una RFC debe representar una acción o evento:
+Una RMR representa una acción o evento:
 
 ```text
-"Atacar"
-"Abrir"
-"MostrarExplosión"
+Atacar
+Abrir
+Mostrar efecto
+Solicitar habilidad
 ```
 
-El estado debe representarse como datos:
+El estado actual debe representarse como datos sincronizados:
 
 ```text
 vida = 75
@@ -69,33 +86,15 @@ munición = 12
 ```
 
 <Callout title="Diseña alrededor del resultado" type="info">
-  Una buena prueba es preguntar qué debe conocer un jugador que entre cinco segundos después. Si la respuesta es “el resultado actual”, necesitas estado persistente; si es “la acción que acaba de ocurrir”, normalmente necesitas una RFC.
+  Pregunta qué necesita conocer un jugador que entre cinco segundos después. Si necesita el resultado actual, utiliza estado persistente. Si sólo necesita saber qué acción acaba de ocurrir, normalmente utiliza una RMR.
 </Callout>
 
-## Persistencia [#persistencia]
+## Autoridad [#autoridad]
 
-El modelo de Eco permite RFC guardadas en el servidor. Una RFC persistente no es simplemente un mensaje con `true`: pasa a formar parte del estado que puede reconstruirse posteriormente.
+El atributo RMR registra un método invocable a distancia; no valida por sí mismo la acción. Comprueba propietario, canal y reglas de juego dentro del flujo autoritativo.
 
-## Errores habituales [#errores-habituales]
+## Fuentes [#fuentes]
 
-### Método no encontrado [#método-no-encontrado]
-
-Comprueba que el método está en un componente asociado al `Objeto` y que el atributo RMR/RFC utilizado pertenece a la API actual de Eco.
-
-### Parámetros incompatibles [#parámetros-incompatibles]
-
-Los parámetros deben ser serializables y coincidir con lo que espera la función receptora.
-
-### Ejecutar lógica de servidor en el cliente [#ejecutar-lógica-de-servidor-en-el-cliente]
-
-Una RFC ejecuta código en la instancia receptora. No la confundas con una validación server-authoritative.
-
-## Fuente [#fuente]
-
-<Card title="Ejemplo RFC" href="https://github.com/Nervelink/eco/tree/main/src/Assets/Pandora/Logica/Nucleo/Core/Red/Examples">
-  El repositorio contiene los ejemplos heredados de RFC y sus escenas.
-</Card>
-
-<Card title="RFC avanzadas" href="/docs/red/v1/comunicacion/rfc-avanzadas">
-  Persistencia, callbacks y patrones avanzados.
-</Card>
+* [RMR](/docs/red/v1/comunicacion/rmr)
+* [Destinatarios](/docs/red/v1/comunicacion/destinatarios)
+* [RMR.cs / atributos](https://github.com/Nervelink/eco/tree/main/src/Assets/NerveLink/Red)
