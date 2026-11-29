@@ -56,64 +56,6 @@ Esta página será la entrada de la referencia técnica de `Cid`: tipos, API, pr
 Esta página establecerá los requisitos, dependencias, versiones compatibles y limitaciones conocidas de `Cid`.
 
 
-# Fundamentos (/docs/dev/v1/fundamentos)
-
-
-
-Esta página será el punto de partida para explicar la arquitectura y los conceptos principales de `Dev`.
-
-
-# Guías (/docs/dev/v1/guias)
-
-
-
-Esta página reunirá los workflows y procedimientos recomendados para trabajar con `Dev`.
-
-
-# Inicio Rápido (/docs/dev/v1)
-
-
-
-<Callout title="Documentación en preparación" type="info">
-  Esta sección define la estructura base de `Dev`. El contenido específico se añadirá dentro de `Contenido`.
-</Callout>
-
-<Cards>
-  <Card title="Fundamentos" href="/docs/dev/v1/fundamentos">
-    Conceptos y arquitectura de Dev.
-  </Card>
-
-  <Card title="Guías" href="/docs/dev/v1/guias">
-    Workflows prácticos.
-  </Card>
-
-  <Card title="Referencia" href="/docs/dev/v1/referencia">
-    API y detalles técnicos.
-  </Card>
-</Cards>
-
-
-# Preguntas frecuentes (/docs/dev/v1/preguntas-frecuentes)
-
-
-
-Esta página reunirá las dudas habituales sobre instalación, arquitectura, uso y limitaciones de `Dev`.
-
-
-# Referencia (/docs/dev/v1/referencia)
-
-
-
-Esta página será la entrada de la referencia técnica de `Dev`: tipos, API, propiedades y detalles de implementación.
-
-
-# Requisitos (/docs/dev/v1/requisitos)
-
-
-
-Esta página establecerá los requisitos, dependencias, versiones compatibles y limitaciones conocidas de `Dev`.
-
-
 # Fundamentos (/docs/dialogo/v1/fundamentos)
 
 
@@ -1820,82 +1762,62 @@ El paquete `com.pandora.modulo.camara` declara actualmente:
 El difuminado puede aumentar coste de render y memoria. `Resolucion`, `RegionDifuminada` y `actualizacionMax` existen precisamente para limitar ese coste. fileciteturn419file0
 
 
-# Arquitectura (/docs/misiones/v1/fundamentos/arquitectura)
+# Fundamentos (/docs/dev/v1/fundamentos)
 
 
 
-`Misiones` está diseñado como una capa de datos apoyada sobre `Pandora.Motor`. El manifiesto declara una futura lógica de misión principal, secundarias y ramificaciones, pero la implementación actual visible en el repositorio se reduce a `DatosMisiones`. fileciteturn451file0
+Esta página será el punto de partida para explicar la arquitectura y los conceptos principales de `Dev`.
 
-```text
-Pandora.Motor
-      │
-      ▼
-    IDatos
-      │
-      ▼
-DatosMisiones
-      │
-      ▼
-Resources/Datos/DatosMisiones
-```
 
-La separación es útil porque permite que la definición de misiones permanezca fuera de los sistemas de gameplay que posteriormente consuman esos datos.
+# Guías (/docs/dev/v1/guias)
 
-<Callout title="Límite actual" type="warn">
-  No existe actualmente en el árbol analizado un controlador de estado de misión, evaluador de objetivos, gestor de ramas ni resolvedor de recompensas. La documentación no los trata como API disponible.
+
+
+Esta página reunirá los workflows y procedimientos recomendados para trabajar con `Dev`.
+
+
+# Inicio Rápido (/docs/dev/v1)
+
+
+
+<Callout title="Documentación en preparación" type="info">
+  Esta sección define la estructura base de `Dev`. El contenido específico se añadirá dentro de `Contenido`.
 </Callout>
 
+<Cards>
+  <Card title="Fundamentos" href="/docs/dev/v1/fundamentos">
+    Conceptos y arquitectura de Dev.
+  </Card>
 
-# Ciclo de carga (/docs/misiones/v1/fundamentos/ciclo-de-carga)
+  <Card title="Guías" href="/docs/dev/v1/guias">
+    Workflows prácticos.
+  </Card>
 
-
-
-El módulo utiliza dos rutas de acceso principales.
-
-<Steps>
-  <Step>
-    En el editor, `DatosMisiones` se inicializa mediante `IDatos.Inicializar<DatosMisiones>()`.
-  </Step>
-
-  <Step>
-    La ruta predeterminada de datos se define como `Assets/Pandora/Datos/Misiones/Resources`.
-  </Step>
-
-  <Step>
-    En ejecución, `DatosMisiones.I` busca `Datos/DatosMisiones` mediante `Resources.Load`.
-  </Step>
-
-  <Step>
-    Cuando se necesita una carga independiente, `DatosMisiones.Cargar()` delega en `IDatos.Cargar<DatosMisiones>()`.
-  </Step>
-</Steps>
-
-La ruta del editor y la ruta usada por `Resources.Load` cumplen funciones diferentes: la primera localiza los datos predeterminados del paquete; la segunda identifica el recurso que Unity puede cargar en ejecución. fileciteturn453file0
+  <Card title="Referencia" href="/docs/dev/v1/referencia">
+    API y detalles técnicos.
+  </Card>
+</Cards>
 
 
-# Modelo de datos (/docs/misiones/v1/fundamentos/modelo-de-datos)
+# Preguntas frecuentes (/docs/dev/v1/preguntas-frecuentes)
 
 
 
-La pieza disponible actualmente es `DatosMisiones`, una clase de datos que hereda de `IDatos` de `Pandora.Motor`. Su responsabilidad es localizar la base de datos de misiones y proporcionar acceso a ella. fileciteturn453file0
+Esta página reunirá las dudas habituales sobre instalación, arquitectura, uso y limitaciones de `Dev`.
 
-## Acceso global [#acceso-global]
 
-`DatosMisiones.I` mantiene una instancia cargada desde:
+# Referencia (/docs/dev/v1/referencia)
 
-```text
-Resources/Datos/DatosMisiones
-```
 
-La carga utiliza `Resources.Load` y devuelve el recurso `DatosMisiones` existente. fileciteturn453file0
 
-## Carga de una copia [#carga-de-una-copia]
+Esta página será la entrada de la referencia técnica de `Dev`: tipos, API, propiedades y detalles de implementación.
 
-`DatosMisiones.Cargar()` delega en `IDatos.Cargar<DatosMisiones>()`. Esto debe entenderse como un mecanismo diferente al acceso de la propiedad `I`: la aplicación puede trabajar con una copia cargada mediante la infraestructura genérica de datos. fileciteturn453file0
 
-<Callout title="Datos frente a estado" type="info">
-  La base de datos define contenido. El estado de una misión activa —por ejemplo, si un objetivo fue completado— debe pertenecer al sistema de ejecución que consuma esos datos, no a `DatosMisiones`.
-</Callout>
+# Requisitos (/docs/dev/v1/requisitos)
+
+
+
+Esta página establecerá los requisitos, dependencias, versiones compatibles y limitaciones conocidas de `Dev`.
 
 
 # Cargar los datos (/docs/misiones/v1/guias/cargar-datos)
@@ -2013,6 +1935,84 @@ Assets/Pandora/Datos/Misiones/Resources
 Esto forma parte del tooling de datos; no es una operación que el gameplay deba repetir manualmente. fileciteturn453file0
 
 
+# Arquitectura (/docs/misiones/v1/fundamentos/arquitectura)
+
+
+
+`Misiones` está diseñado como una capa de datos apoyada sobre `Pandora.Motor`. El manifiesto declara una futura lógica de misión principal, secundarias y ramificaciones, pero la implementación actual visible en el repositorio se reduce a `DatosMisiones`. fileciteturn451file0
+
+```text
+Pandora.Motor
+      │
+      ▼
+    IDatos
+      │
+      ▼
+DatosMisiones
+      │
+      ▼
+Resources/Datos/DatosMisiones
+```
+
+La separación es útil porque permite que la definición de misiones permanezca fuera de los sistemas de gameplay que posteriormente consuman esos datos.
+
+<Callout title="Límite actual" type="warn">
+  No existe actualmente en el árbol analizado un controlador de estado de misión, evaluador de objetivos, gestor de ramas ni resolvedor de recompensas. La documentación no los trata como API disponible.
+</Callout>
+
+
+# Ciclo de carga (/docs/misiones/v1/fundamentos/ciclo-de-carga)
+
+
+
+El módulo utiliza dos rutas de acceso principales.
+
+<Steps>
+  <Step>
+    En el editor, `DatosMisiones` se inicializa mediante `IDatos.Inicializar<DatosMisiones>()`.
+  </Step>
+
+  <Step>
+    La ruta predeterminada de datos se define como `Assets/Pandora/Datos/Misiones/Resources`.
+  </Step>
+
+  <Step>
+    En ejecución, `DatosMisiones.I` busca `Datos/DatosMisiones` mediante `Resources.Load`.
+  </Step>
+
+  <Step>
+    Cuando se necesita una carga independiente, `DatosMisiones.Cargar()` delega en `IDatos.Cargar<DatosMisiones>()`.
+  </Step>
+</Steps>
+
+La ruta del editor y la ruta usada por `Resources.Load` cumplen funciones diferentes: la primera localiza los datos predeterminados del paquete; la segunda identifica el recurso que Unity puede cargar en ejecución. fileciteturn453file0
+
+
+# Modelo de datos (/docs/misiones/v1/fundamentos/modelo-de-datos)
+
+
+
+La pieza disponible actualmente es `DatosMisiones`, una clase de datos que hereda de `IDatos` de `Pandora.Motor`. Su responsabilidad es localizar la base de datos de misiones y proporcionar acceso a ella. fileciteturn453file0
+
+## Acceso global [#acceso-global]
+
+`DatosMisiones.I` mantiene una instancia cargada desde:
+
+```text
+Resources/Datos/DatosMisiones
+```
+
+La carga utiliza `Resources.Load` y devuelve el recurso `DatosMisiones` existente. fileciteturn453file0
+
+## Carga de una copia [#carga-de-una-copia]
+
+`DatosMisiones.Cargar()` delega en `IDatos.Cargar<DatosMisiones>()`. Esto debe entenderse como un mecanismo diferente al acceso de la propiedad `I`: la aplicación puede trabajar con una copia cargada mediante la infraestructura genérica de datos. fileciteturn453file0
+
+<Callout title="Datos frente a estado" type="info">
+  La base de datos define contenido. El estado de una misión activa —por ejemplo, si un objetivo fue completado— debe pertenecer al sistema de ejecución que consuma esos datos, no a `DatosMisiones`.
+</Callout>
+
+
 # Alexandria (/docs/nucleo/v1/sistemas/alexandria)
 
 
@@ -2052,501 +2052,6 @@ Define metadata del sistema.
 ```csharp
 [Sistema(int prioridad, string nombre)]
 ```
-
-
-# Almacenamiento (/docs/nvh/v1/fundamentos/almacenamiento)
-
-
-
-# Almacenamiento [#almacenamiento]
-
-Nvh combina un asset de Unity con un directorio compartido fuera de `Assets`. Las ubicaciones se centralizan en `RutasNervhub`.
-
-## Mapa de almacenamiento [#mapa-de-almacenamiento]
-
-```text
-Nervelink/
-├── Nvh/
-│   ├── ManifiestoProyecto.json
-│   ├── Temporal/
-│   └── Repositorios/
-│       ├── ManifiestoFuentes.json
-│       ├── Cache/
-│       └── Desarrollo/
-└── Pandora/
-    └── Repositorios/
-```
-
-## Qué se guarda en cada ubicación [#qué-se-guarda-en-cada-ubicación]
-
-<Cards>
-  <Card title="Catálogo" href="#catalogo">
-    Asset ScriptableObject dentro de `Assets`.
-  </Card>
-
-  <Card title="Manifiestos" href="#manifiestos">
-    Registros JSON del proyecto y de las fuentes.
-  </Card>
-
-  <Card title="Caché" href="#repositorios">
-    Copias temporales que se pueden reconstruir.
-  </Card>
-
-  <Card title="Desarrollo" href="#repositorios">
-    Copias persistentes que pueden contener cambios locales.
-  </Card>
-</Cards>
-
-## Catálogo [#catálogo]
-
-El catálogo se almacena como ScriptableObject en:
-
-```text
-Assets/NerveLink/Nvh/Datos/CatalogoPaquetes.asset
-```
-
-## Manifiestos [#manifiestos]
-
-| Archivo                   | Contenido                                                                  |
-| ------------------------- | -------------------------------------------------------------------------- |
-| `ManifiestoProyecto.json` | Instalaciones del proyecto: versión, estado, método, rutas y dependencias. |
-| `ManifiestoFuentes.json`  | Fuentes de distribución registradas localmente.                            |
-
-Ambos se serializan como JSON mediante `JsonUtility`.
-
-## Repositorios [#repositorios]
-
-| Directorio              | Finalidad                                           | Tratamiento                             |
-| ----------------------- | --------------------------------------------------- | --------------------------------------- |
-| `Cache/`                | Descargas para instalación y actualización.         | Temporal y recreable.                   |
-| `Desarrollo/`           | Trabajo y publicación de productos.                 | Persistente; conservar cambios locales. |
-| `Temporal/`             | Preparación, reemplazos y respaldos de operaciones. | Revisar antes de eliminar.              |
-| `Pandora/Repositorios/` | Repositorios del gestor independiente de Pandora.   | Separado del almacén de Nvh.            |
-
-<Tabs items="['Caché', 'Desarrollo']">
-  <Tab value="Caché">
-    La caché se utiliza para obtener una fuente durante una instalación o actualización. Sus copias son temporales y pueden descargarse otra vez cuando sea necesario.
-  </Tab>
-
-  <Tab value="Desarrollo">
-    Desarrollo conserva repositorios persistentes para preparar y publicar productos. Puede contener cambios y archivos locales del usuario; no debe borrarse ni reiniciarse automáticamente.
-  </Tab>
-</Tabs>
-
-## Raíz compartida [#raíz-compartida]
-
-La raíz compartida se calcula subiendo dos niveles desde `Application.dataPath` y combinando el resultado con `nervelink/Nervelink`. Las rutas resultantes se exponen mediante `RutasNervhub`.
-
-| Propiedad             | Ubicación relativa                        |
-| --------------------- | ----------------------------------------- |
-| `Raiz`                | `Nvh/`                                    |
-| `Repositorios`        | `Nvh/Repositorios/`                       |
-| `Cache`               | `Nvh/Repositorios/Cache/`                 |
-| `Desarrollo`          | `Nvh/Repositorios/Desarrollo/`            |
-| `ManifiestoProyecto`  | `Nvh/ManifiestoProyecto.json`             |
-| `ManifiestoFuentes`   | `Nvh/Repositorios/ManifiestoFuentes.json` |
-| `RepositoriosPandora` | `Pandora/Repositorios/`                   |
-
-<Callout title="No confundas las dos raíces" type="warn">
-  El catálogo y los archivos del producto viven dentro del proyecto Unity. Los manifiestos, temporales y repositorios se guardan en la raíz compartida fuera de `Assets`.
-</Callout>
-
-## Diferencia de capitalización [#diferencia-de-capitalización]
-
-En el árbol Git, el asset aparece bajo `Assets/NerveLink/Nvh/Datos`, mientras que la constante `RutasNervhub.RUTA_CATALOGO` utiliza `Assets/Nervelink/Nvh/Datos`. Windows normalmente no distingue ambas escrituras, pero un sistema de archivos sensible a mayúsculas sí. Esta diferencia debe corregirse en el código antes de considerar validada esa compatibilidad.
-
-
-# Arquitectura (/docs/nvh/v1/fundamentos/arquitectura)
-
-
-
-# Arquitectura [#arquitectura]
-
-Nvh es una herramienta del Editor de Unity. Separa la interfaz, la coordinación de operaciones, los gestores técnicos y los modelos persistentes. La ventana presenta acciones, pero las reglas del ciclo de vida residen en las clases de operaciones.
-
-## Mapa de componentes [#mapa-de-componentes]
-
-```text
-Unity Editor
-└── Nervhub (EditorWindow / IMGUI)
-    └── NervhubInicializador
-        ├── AlmacenNervhub
-        ├── GestorRepositorios
-        ├── GestorTareas
-        ├── ClienteGit / EjecutorProceso
-        ├── ImportadorUnityPackage
-        ├── ExportadorUnityPackage
-        └── Operaciones
-            ├── Paquetes y dependencias
-            ├── Repositorios
-            ├── Instalación y actualización
-            ├── Activación y desinstalación
-            └── Publicación
-```
-
-## Capas y responsabilidades [#capas-y-responsabilidades]
-
-<Cards>
-  <Card title="Interfaz · Nervhub" href="#interfaz">
-    Presenta el catálogo, la ficha del producto, las tareas y las acciones disponibles.
-  </Card>
-
-  <Card title="Coordinación · Operaciones" href="#operaciones">
-    Valida reglas y coordina los pasos de cada caso de uso.
-  </Card>
-
-  <Card title="Infraestructura · Gestores" href="#infraestructura">
-    Accede a almacenamiento, repositorios, procesos Git e importadores.
-  </Card>
-
-  <Card title="Persistencia · Modelos" href="/docs/nvh/v1/fundamentos/modelo-de-datos">
-    Describe los productos, versiones, fuentes y registros instalados.
-  </Card>
-</Cards>
-
-## Interfaz [#interfaz]
-
-La clase `Nervhub` hereda de `EditorWindow` y utiliza IMGUI. Se abre desde **Nerve Link → Nervhub**. Presenta categorías, productos, metadatos, dependencias, fuente y acciones disponibles.
-
-La interfaz solicita operaciones y presenta resultados. Las reglas de instalación, actualización, dependencias y publicación pertenecen a las clases de operaciones, no a la ventana.
-
-## Inicialización [#inicialización]
-
-`NervhubInicializador` utiliza `InitializeOnLoad` y expone las instancias de almacenamiento, Git, gestores y operaciones mediante propiedades estáticas. `Inicializar` crea primero las dependencias técnicas y después las operaciones que las utilizan.
-
-```text
-Inicialización
-   ↓
-Almacenamiento y modelos
-   ↓
-Cliente Git y gestores
-   ↓
-Operaciones de dominio
-   ↓
-Ventana del Editor
-```
-
-## Operaciones [#operaciones]
-
-Cada operación coordina un caso de uso completo. Por ejemplo, instalar un producto requiere validar la definición y sus dependencias, obtener la fuente, incorporar los archivos y registrar el resultado. La ventana no debería duplicar esas reglas.
-
-## Infraestructura [#infraestructura]
-
-| Componente              | Responsabilidad                        |
-| ----------------------- | -------------------------------------- |
-| `AlmacenNervhub`        | Catálogo y manifiestos.                |
-| `GestorRepositorios`    | Copias locales de Git.                 |
-| `GestorTareas`          | Progreso y cancelación de operaciones. |
-| `ClienteGit`            | Comandos Git.                          |
-| `EjecutorProceso`       | Ejecución de procesos externos.        |
-| Importador / Exportador | Intercambio de UnityPackage.           |
-
-## Cómo se recorre una solicitud [#cómo-se-recorre-una-solicitud]
-
-<Tabs items="['Desde la interfaz', 'Desde el código']">
-  <Tab value="Desde la interfaz">
-    1. El usuario selecciona un producto y una acción en `Nervhub`.
-    2. La ventana invoca la operación correspondiente.
-    3. La operación valida el estado y coordina los gestores.
-    4. El resultado se comunica a la interfaz mediante el sistema de tareas.
-  </Tab>
-
-  <Tab value="Desde el código">
-    Utiliza las propiedades de `NervhubInicializador` para acceder a las operaciones públicas. No reimplementes en una ventana o integración externa la validación que ya realiza la operación.
-  </Tab>
-</Tabs>
-
-## Ecosistema [#ecosistema]
-
-Nvh gestiona productos incorporados a un proyecto Unity. Nvs proporciona bibliotecas compartidas. Pandora es un gestor independiente de sus módulos e integraciones. Nvh puede distribuir Pandora como producto, pero no administra sus paquetes internos ni comparte su almacén de repositorios.
-
-## Código fuente [#código-fuente]
-
-<Cards>
-  <Card title="Ventana" href="https://github.com/Nervelink/nvh/blob/master/src/Assets/NerveLink/Nvh/Editor/UI/Nervhub.cs">
-    Entrada IMGUI del administrador.
-  </Card>
-
-  <Card title="Inicializador" href="https://github.com/Nervelink/nvh/blob/master/src/Assets/NerveLink/Nvh/Editor/NervhubInicializador.cs">
-    Registro y exposición de las dependencias.
-  </Card>
-
-  <Card title="Operaciones" href="https://github.com/Nervelink/nvh/tree/master/src/Assets/NerveLink/Nvh/Editor/Comunes">
-    Coordinación de casos de uso.
-  </Card>
-
-  <Card title="Git" href="https://github.com/Nervelink/nvh/tree/master/src/Assets/NerveLink/Nvh/Editor/Git">
-    Cliente Git y ejecución de procesos.
-  </Card>
-</Cards>
-
-
-# Fundamentos (/docs/nvh/v1/fundamentos)
-
-
-
-# Fundamentos [#fundamentos]
-
-Antes de utilizar las operaciones conviene distinguir qué datos describe Nvh, dónde se guardan y qué componente es responsable de cada tarea.
-
-<Cards>
-  <Card title="Arquitectura" href="/docs/nvh/v1/fundamentos/arquitectura">
-    Cómo se conectan la ventana IMGUI, el inicializador, las operaciones y la infraestructura.
-  </Card>
-
-  <Card title="Modelo de datos" href="/docs/nvh/v1/fundamentos/modelo-de-datos">
-    Qué representa cada tipo y cómo se separan definición e instalación.
-  </Card>
-
-  <Card title="Versiones y dependencias" href="/docs/nvh/v1/fundamentos/versionado-y-dependencias">
-    Cómo se comparan las versiones y cuándo una dependencia se considera satisfecha.
-  </Card>
-
-  <Card title="Almacenamiento" href="/docs/nvh/v1/fundamentos/almacenamiento">
-    Catálogo, manifiestos, Caché, Desarrollo y rutas compartidas.
-  </Card>
-</Cards>
-
-## Orden recomendado [#orden-recomendado]
-
-<div className="fd-steps">
-  <div className="fd-step">
-    ### Entender las responsabilidades \[step] [#1-entender-las-responsabilidades-step]
-
-    Empieza por [Arquitectura](./arquitectura) para saber dónde reside cada operación.
-  </div>
-
-  <div className="fd-step">
-    ### Entender los datos \[step] [#2-entender-los-datos-step]
-
-    Continúa con [Modelo de datos](./modelo-de-datos) y separa el catálogo de las instalaciones reales.
-  </div>
-
-  <div className="fd-step">
-    ### Comprender las reglas \[step] [#3-comprender-las-reglas-step]
-
-    Revisa [Versiones y dependencias](./versionado-y-dependencias) antes de crear productos relacionados.
-  </div>
-
-  <div className="fd-step">
-    ### Localizar los datos \[step] [#4-localizar-los-datos-step]
-
-    Termina con [Almacenamiento](./almacenamiento) para saber qué directorios son temporales y cuáles deben preservarse.
-  </div>
-</div>
-
-
-# Modelo de datos (/docs/nvh/v1/fundamentos/modelo-de-datos)
-
-
-
-# Modelo de datos [#modelo-de-datos]
-
-Nvh distingue tres conceptos que no deben confundirse: la definición disponible en el catálogo, el estado instalado en un proyecto y la copia local del repositorio que contiene el contenido.
-
-## Las tres piezas principales [#las-tres-piezas-principales]
-
-<Cards>
-  <Card title="Definición · Paquete" href="#definicion-del-producto">
-    Metadatos, versión, método, rutas y dependencias que describen un producto distribuible.
-  </Card>
-
-  <Card title="Instalación · Manifiesto" href="#instalacion-en-un-proyecto">
-    Estado y versión incorporados a un proyecto concreto, además de las rutas realmente registradas.
-  </Card>
-
-  <Card title="Fuente · Repositorio" href="/docs/nvh/v1/fundamentos/almacenamiento">
-    Ubicación remota y copia local utilizada para obtener o publicar contenido.
-  </Card>
-</Cards>
-
-## Tipos principales [#tipos-principales]
-
-| Tipo                 | Responsabilidad                                                         |
-| -------------------- | ----------------------------------------------------------------------- |
-| `CatalogoPaquetes`   | ScriptableObject que contiene productos disponibles.                    |
-| `Paquete`            | Identidad, metadatos, versión, categoría, dependencias, método y rutas. |
-| `VersionPaquete`     | Componentes numéricos, fase y revisión.                                 |
-| `DependenciaPaquete` | Identificador de producto y versión mínima requerida.                   |
-| `FuenteRepositorio`  | Nombre local, URL, rama y directorio dentro del repositorio.            |
-| `ManifiestoProyecto` | Registro de productos instalados.                                       |
-| `InstalacionPaquete` | Versión, estado, método, rutas instaladas y dependencias registradas.   |
-| `ManifiestoFuentes`  | Fuentes registradas en JSON.                                            |
-| `RepositorioLocal`   | Representación de una copia local de Git.                               |
-
-## Definición del producto [#definición-del-producto]
-
-`Paquete` contiene la información que utiliza el catálogo para describir y distribuir un producto. Incluye identificador, nombre, descripción, versión, categoría, método de instalación, dependencias, metadatos de autor, rutas lógicas y fuente.
-
-La definición puede cambiar con el tiempo: por ejemplo, puede publicarse una versión nueva o corregirse una ruta.
-
-## Instalación en un proyecto [#instalación-en-un-proyecto]
-
-`InstalacionPaquete` conserva el registro de la instalación concreta: identificador, versión instalada, estado, método, rutas incorporadas y dependencias registradas.
-
-<Callout title="No reconstruyas la instalación desde el catálogo actual" type="warn">
-  El catálogo puede cambiar después de instalar un producto. Para actualizar o desinstalar, Nvh necesita respetar la versión y las rutas que el manifiesto registra para esa instalación.
-</Callout>
-
-## Persistencia [#persistencia]
-
-<Tabs items="['Catálogo', 'Manifiestos', 'Repositorios']">
-  <Tab value="Catálogo">
-    `CatalogoPaquetes` se almacena como asset de Unity, dentro de `Assets`. Describe los productos disponibles.
-  </Tab>
-
-  <Tab value="Manifiestos">
-    `ManifiestoProyecto` y `ManifiestoFuentes` se serializan como JSON mediante `JsonUtility`. Guardan el estado del proyecto y las fuentes registradas.
-  </Tab>
-
-  <Tab value="Repositorios">
-    Las copias Git viven fuera de `Assets`. Se separan por tipo: Caché temporal y Desarrollo persistente.
-  </Tab>
-</Tabs>
-
-## Relaciones [#relaciones]
-
-```text
-CatalogoPaquetes
-   └── Paquete
-       ├── VersionPaquete
-       ├── DependenciaPaquete (0..n)
-       ├── FuenteRepositorio
-       └── rutasLogica (0..n)
-
-ManifiestoProyecto
-   └── InstalacionPaquete (0..n)
-       ├── versión instalada
-       ├── estado
-       ├── método
-       ├── rutasInstaladas
-       └── dependencias registradas
-```
-
-Consulta [Almacenamiento](./almacenamiento) para conocer las ubicaciones y [Versiones y dependencias](./versionado-y-dependencias) para las reglas de validación.
-
-
-# Versiones y dependencias (/docs/nvh/v1/fundamentos/versionado-y-dependencias)
-
-
-
-# Versiones y dependencias [#versiones-y-dependencias]
-
-El versionado de Nvh permite comparar versiones preliminares y estables. Las dependencias declaran una versión mínima y exigen que el producto requerido esté instalado y activo.
-
-## Formato de versión [#formato-de-versión]
-
-Una versión se compone de mayor, menor, micro, fase y revisión. Una versión estable utiliza revisión cero y no muestra sufijo.
-
-| Fase      | Representación |
-| --------- | -------------- |
-| Alfa      | `-α.n`         |
-| Beta      | `-β.n`         |
-| Candidata | `-ω.n`         |
-| Estable   | Sin sufijo     |
-
-Ejemplos:
-
-```text
-1.4.0-α.1
-1.4.0-β.2
-1.4.0-ω.1
-1.4.0
-```
-
-<Callout title="Regla de versión estable" type="info">
-  Las versiones estables utilizan revisión cero. Las fases preliminares requieren una revisión mayor que cero.
-</Callout>
-
-## Cómo se comparan [#cómo-se-comparan]
-
-`VersionPaquete.Comparar` compara los componentes en este orden:
-
-<div className="fd-steps">
-  <div className="fd-step">
-    ### Mayor \[step] [#1-mayor-step]
-
-    Compara el componente de versión mayor. Si difiere, determina el orden.
-  </div>
-
-  <div className="fd-step">
-    ### Menor \[step] [#2-menor-step]
-
-    Si el componente mayor coincide, compara el componente menor.
-  </div>
-
-  <div className="fd-step">
-    ### Micro \[step] [#3-micro-step]
-
-    Si mayor y menor coinciden, compara el componente micro.
-  </div>
-
-  <div className="fd-step">
-    ### Fase \[step] [#4-fase-step]
-
-    Si los componentes numéricos coinciden, compara la fase: Alfa, Beta, Candidata y Estable.
-  </div>
-
-  <div className="fd-step">
-    ### Revisión \[step] [#5-revisión-step]
-
-    Por último, compara el número de revisión de la fase.
-
-    El resultado de la comparación es -1, 0 o 1 según la versión comparada sea inferior, igual o superior.
-  </div>
-</div>
-
-## Dependencias [#dependencias]
-
-Una `DependenciaPaquete` declara el `paqueteID` requerido y su versión mínima.
-
-<Cards>
-  <Card title="Instalado">
-    El producto requerido debe existir en el manifiesto del proyecto.
-  </Card>
-
-  <Card title="Activo">
-    Su estado registrado debe ser `Activo`.
-  </Card>
-
-  <Card title="Versión suficiente">
-    La versión instalada debe ser igual o superior a la mínima declarada.
-  </Card>
-</Cards>
-
-## Validaciones [#validaciones]
-
-Nvh comprueba que las dependencias no estén vacías, duplicadas, autorreferenciadas ni tengan versiones inválidas. Una dependencia sólo se considera satisfecha cuando cumple simultáneamente las tres condiciones anteriores.
-
-```text
-Producto A requiere Producto B
-              │
-              ▼
-     ¿B está instalado?
-              │ sí
-              ▼
-       ¿B está activo?
-              │ sí
-              ▼
-   ¿Versión de B ≥ mínima?
-        │             │
-       sí             no
-        ▼              ▼
- Dependencia        Bloquear
- satisfecha         operación
-```
-
-<Callout title="Las dependencias no se instalan automáticamente" type="warn">
-  Instala y activa primero los productos requeridos. Nvh valida las relaciones, pero no descarga ni instala dependencias de forma recursiva.
-</Callout>
-
-## Dependientes [#dependientes]
-
-La relación también limita las operaciones inversas: Nvh impide desactivar o desinstalar un producto mientras haya otras instalaciones que dependan de él.
-
-## Publicación [#publicación]
-
-Después de un push correcto, la operación de publicación incrementa el componente micro de la versión del catálogo y conserva los demás componentes.
 
 
 # Abrir el administrador (/docs/nvh/v1/guias/abrir-administrador)
@@ -3687,236 +3192,499 @@ Nervelink/
 La ruta del catálogo presenta una discrepancia entre `Assets/NerveLink/Nvh/Datos` en el árbol versionado y `Assets/Nervelink/Nvh/Datos` en `RutasNervhub.RUTA_CATALOGO`. Consulta [Requisitos y limitaciones](/docs/nvh/v1/requisitos) antes de validar el comportamiento en un sistema de archivos sensible a mayúsculas.
 
 
-# Animación y audio (/docs/personaje/v1/fundamentos/animacion-y-audio)
+# Almacenamiento (/docs/nvh/v1/fundamentos/almacenamiento)
 
 
 
-`AnimacionPersonaje` y `AudioPersonaje` son capas de presentación. El controlador no necesita conocer los clips concretos para resolver su movimiento.
+# Almacenamiento [#almacenamiento]
 
-## Animación [#animación]
+Nvh combina un asset de Unity con un directorio compartido fuera de `Assets`. Las ubicaciones se centralizan en `RutasNervhub`.
 
-`AnimacionPersonaje` recibe referencias del controlador y del `Animator` y actualiza sus variables críticas desde el estado de movimiento.
-
-```text
-Jugador / Personaje
-       ↓
-estado + velocidad
-       ↓
-AnimacionPersonaje
-       ↓
-Animator
-```
-
-## Audio [#audio]
-
-`AudioPersonaje` utiliza el movimiento, locomoción y eventos del personaje para reproducir pasos, salto y otros efectos.
-
-## Recomendación [#recomendación]
-
-Mantén las reglas de gameplay fuera de estas capas. Una animación puede cambiar sin alterar la forma en que `Jugador` calcula su velocidad.
-
-## Eventos [#eventos]
-
-El controlador puede notificar eventos como el aterrizaje. La presentación puede reaccionar a ellos para reproducir sonido o modificar animaciones sin convertirlos en parte del cálculo de locomoción.
-
-
-# Arquitectura (/docs/personaje/v1/fundamentos/arquitectura)
-
-
-
-El módulo está organizado por responsabilidades. El controlador calcula la intención y el estado de movimiento; `Locomocion` encapsula el movimiento físico; los sensores proporcionan información del entorno; animación y audio presentan el resultado.
+## Mapa de almacenamiento [#mapa-de-almacenamiento]
 
 ```text
-Entrada / Ruta
-      ↓
-Controlador
-      ↓
-Locomocion ← Sensores
-      ↓
-Transform
-      ↓
-Animación / Audio
+Nervelink/
+├── Nvh/
+│   ├── ManifiestoProyecto.json
+│   ├── Temporal/
+│   └── Repositorios/
+│       ├── ManifiestoFuentes.json
+│       ├── Cache/
+│       └── Desarrollo/
+└── Pandora/
+    └── Repositorios/
 ```
 
-## Capas principales [#capas-principales]
-
-| Capa                 | Responsabilidad                                   |
-| -------------------- | ------------------------------------------------- |
-| `Jugador`            | Control humano, salto, aire y estados del jugador |
-| `Personaje`          | Movimiento por ruta y gravedad                    |
-| `Locomocion`         | Aplicación y ajuste del movimiento físico         |
-| `Sensor`             | Detección de suelo, superficies y entorno         |
-| `DetectorTecho`      | Detección específica de techos para el jugador    |
-| `AnimacionPersonaje` | Traducción de estado a Animator                   |
-| `AudioPersonaje`     | Pasos, salto y eventos de movimiento              |
-| `SuavizadoPosicion`  | Transición visual de posición                     |
-| `SuavizadoRotacion`  | Transición visual de rotación                     |
-
-## Ciclo de actualización [#ciclo-de-actualización]
-
-`Jugador` y `Personaje` separan trabajo entre `Update`, `FixedUpdate` y `LateUpdate`. La entrada y presentación se actualizan en el ciclo de frame; la resolución del movimiento y gravedad utiliza `FixedUpdate`; los sensores se actualizan después del movimiento cuando corresponde.
-
-## Por qué está separado [#por-qué-está-separado]
-
-La separación permite sustituir una fuente de movimiento sin reescribir la presentación. Un NPC puede utilizar una ruta mientras un jugador utiliza entrada humana y ambos reutilizan la misma locomoción, sensores y animación.
-
-
-# Controladores (/docs/personaje/v1/fundamentos/controladores)
-
-
-
-## Personaje [#personaje]
-
-`Personaje` está orientado a personajes que reciben posiciones objetivo mediante `camino`, representado por una lista de `PuntoRuta`.
-
-Su responsabilidad principal es calcular el vector hacia el punto actual, aplicar velocidad de movimiento y procesar gravedad.
-
-## Jugador [#jugador]
-
-`Jugador` añade control directo mediante `ControladorEntradaJugador`. Además incorpora salto, control aéreo, fricción, pendientes y estados como suelo, deslizamiento, ascenso, descenso y salto.
-
-## Comparación [#comparación]
-
-| Característica     | Personaje                     | Jugador                      |
-| ------------------ | ----------------------------- | ---------------------------- |
-| Ruta por puntos    | Sí                            | No es su mecanismo principal |
-| Entrada humana     | No                            | Sí                           |
-| Salto              | No es el foco                 | Sí                           |
-| Control aéreo      | Básico/no específico          | Sí                           |
-| Cámara relativa    | No                            | Sí, mediante `trCamara`      |
-| Detección de techo | No                            | Sí                           |
-| Animación          | Sí                            | Sí                           |
-| Audio              | Puede reutilizar presentación | Sí, integrado en `Jugador`   |
-
-## Elección recomendada [#elección-recomendada]
-
-Usa `Jugador` para el personaje controlado directamente por el usuario. Usa `Personaje` para actores que siguen rutas o para una base sencilla de movimiento que después sea especializada por otro controlador.
-
-
-# Entrada del jugador (/docs/personaje/v1/fundamentos/entrada-del-jugador)
-
-
-
-`Jugador` no acopla la lógica de movimiento a una acción concreta del teclado o mando. Utiliza `ControladorEntradaJugador` como capa intermedia.
-
-```text
-Input del usuario
-      ↓
-ControladorEntradaJugador
-      ↓
-Jugador
-      ↓
-Movimiento / salto
-```
-
-## Ventajas [#ventajas]
-
-* permite cambiar el backend de entrada sin reescribir el controlador;
-* separa intención de resolución física;
-* facilita pruebas del movimiento sin depender directamente de UI o dispositivos.
-
-## Movimiento relativo a cámara [#movimiento-relativo-a-cámara]
-
-`Jugador.trCamara` puede definir una referencia para calcular el movimiento respecto a la orientación de la cámara. Si no se asigna, el controlador utiliza sus propios ejes.
-
-## Salto [#salto]
-
-`Jugador` distingue entre salto pulsado, mantenido y soltado y utiliza `velSalto` y `duracionSalto` para controlar la respuesta. Esto permite implementar saltos variables sin mezclar la lectura de entrada con la aplicación física.
-
-
-# Fundamentos (/docs/personaje/v1/fundamentos/index)
-
-
+## Qué se guarda en cada ubicación [#qué-se-guarda-en-cada-ubicación]
 
 <Cards>
-  <Card title="Arquitectura" href="/docs/personaje/v1/fundamentos/arquitectura">
-    Cómo se separan control, locomoción, sensores y presentación.
+  <Card title="Catálogo" href="#catalogo">
+    Asset ScriptableObject dentro de `Assets`.
   </Card>
 
-  <Card title="Controladores" href="/docs/personaje/v1/fundamentos/controladores">
-    Diferencias entre `Personaje` y `Jugador`.
+  <Card title="Manifiestos" href="#manifiestos">
+    Registros JSON del proyecto y de las fuentes.
   </Card>
 
-  <Card title="Locomoción y sensores" href="/docs/personaje/v1/fundamentos/locomocion-y-sensores">
-    Movimiento físico y detección del entorno.
+  <Card title="Caché" href="#repositorios">
+    Copias temporales que se pueden reconstruir.
   </Card>
 
-  <Card title="Entrada del jugador" href="/docs/personaje/v1/fundamentos/entrada-del-jugador">
-    Separación entre input e implementación del movimiento.
+  <Card title="Desarrollo" href="#repositorios">
+    Copias persistentes que pueden contener cambios locales.
+  </Card>
+</Cards>
+
+## Catálogo [#catálogo]
+
+El catálogo se almacena como ScriptableObject en:
+
+```text
+Assets/NerveLink/Nvh/Datos/CatalogoPaquetes.asset
+```
+
+## Manifiestos [#manifiestos]
+
+| Archivo                   | Contenido                                                                  |
+| ------------------------- | -------------------------------------------------------------------------- |
+| `ManifiestoProyecto.json` | Instalaciones del proyecto: versión, estado, método, rutas y dependencias. |
+| `ManifiestoFuentes.json`  | Fuentes de distribución registradas localmente.                            |
+
+Ambos se serializan como JSON mediante `JsonUtility`.
+
+## Repositorios [#repositorios]
+
+| Directorio              | Finalidad                                           | Tratamiento                             |
+| ----------------------- | --------------------------------------------------- | --------------------------------------- |
+| `Cache/`                | Descargas para instalación y actualización.         | Temporal y recreable.                   |
+| `Desarrollo/`           | Trabajo y publicación de productos.                 | Persistente; conservar cambios locales. |
+| `Temporal/`             | Preparación, reemplazos y respaldos de operaciones. | Revisar antes de eliminar.              |
+| `Pandora/Repositorios/` | Repositorios del gestor independiente de Pandora.   | Separado del almacén de Nvh.            |
+
+<Tabs items="['Caché', 'Desarrollo']">
+  <Tab value="Caché">
+    La caché se utiliza para obtener una fuente durante una instalación o actualización. Sus copias son temporales y pueden descargarse otra vez cuando sea necesario.
+  </Tab>
+
+  <Tab value="Desarrollo">
+    Desarrollo conserva repositorios persistentes para preparar y publicar productos. Puede contener cambios y archivos locales del usuario; no debe borrarse ni reiniciarse automáticamente.
+  </Tab>
+</Tabs>
+
+## Raíz compartida [#raíz-compartida]
+
+La raíz compartida se calcula subiendo dos niveles desde `Application.dataPath` y combinando el resultado con `nervelink/Nervelink`. Las rutas resultantes se exponen mediante `RutasNervhub`.
+
+| Propiedad             | Ubicación relativa                        |
+| --------------------- | ----------------------------------------- |
+| `Raiz`                | `Nvh/`                                    |
+| `Repositorios`        | `Nvh/Repositorios/`                       |
+| `Cache`               | `Nvh/Repositorios/Cache/`                 |
+| `Desarrollo`          | `Nvh/Repositorios/Desarrollo/`            |
+| `ManifiestoProyecto`  | `Nvh/ManifiestoProyecto.json`             |
+| `ManifiestoFuentes`   | `Nvh/Repositorios/ManifiestoFuentes.json` |
+| `RepositoriosPandora` | `Pandora/Repositorios/`                   |
+
+<Callout title="No confundas las dos raíces" type="warn">
+  El catálogo y los archivos del producto viven dentro del proyecto Unity. Los manifiestos, temporales y repositorios se guardan en la raíz compartida fuera de `Assets`.
+</Callout>
+
+## Diferencia de capitalización [#diferencia-de-capitalización]
+
+En el árbol Git, el asset aparece bajo `Assets/NerveLink/Nvh/Datos`, mientras que la constante `RutasNervhub.RUTA_CATALOGO` utiliza `Assets/Nervelink/Nvh/Datos`. Windows normalmente no distingue ambas escrituras, pero un sistema de archivos sensible a mayúsculas sí. Esta diferencia debe corregirse en el código antes de considerar validada esa compatibilidad.
+
+
+# Arquitectura (/docs/nvh/v1/fundamentos/arquitectura)
+
+
+
+# Arquitectura [#arquitectura]
+
+Nvh es una herramienta del Editor de Unity. Separa la interfaz, la coordinación de operaciones, los gestores técnicos y los modelos persistentes. La ventana presenta acciones, pero las reglas del ciclo de vida residen en las clases de operaciones.
+
+## Mapa de componentes [#mapa-de-componentes]
+
+```text
+Unity Editor
+└── Nervhub (EditorWindow / IMGUI)
+    └── NervhubInicializador
+        ├── AlmacenNervhub
+        ├── GestorRepositorios
+        ├── GestorTareas
+        ├── ClienteGit / EjecutorProceso
+        ├── ImportadorUnityPackage
+        ├── ExportadorUnityPackage
+        └── Operaciones
+            ├── Paquetes y dependencias
+            ├── Repositorios
+            ├── Instalación y actualización
+            ├── Activación y desinstalación
+            └── Publicación
+```
+
+## Capas y responsabilidades [#capas-y-responsabilidades]
+
+<Cards>
+  <Card title="Interfaz · Nervhub" href="#interfaz">
+    Presenta el catálogo, la ficha del producto, las tareas y las acciones disponibles.
   </Card>
 
-  <Card title="Animación y audio" href="/docs/personaje/v1/fundamentos/animacion-y-audio">
-    Presentación basada en el estado del controlador.
+  <Card title="Coordinación · Operaciones" href="#operaciones">
+    Valida reglas y coordina los pasos de cada caso de uso.
   </Card>
 
-  <Card title="Suavizado" href="/docs/personaje/v1/fundamentos/suavizado">
-    Transiciones visuales de posición y rotación.
+  <Card title="Infraestructura · Gestores" href="#infraestructura">
+    Accede a almacenamiento, repositorios, procesos Git e importadores.
+  </Card>
+
+  <Card title="Persistencia · Modelos" href="/docs/nvh/v1/fundamentos/modelo-de-datos">
+    Describe los productos, versiones, fuentes y registros instalados.
+  </Card>
+</Cards>
+
+## Interfaz [#interfaz]
+
+La clase `Nervhub` hereda de `EditorWindow` y utiliza IMGUI. Se abre desde **Nerve Link → Nervhub**. Presenta categorías, productos, metadatos, dependencias, fuente y acciones disponibles.
+
+La interfaz solicita operaciones y presenta resultados. Las reglas de instalación, actualización, dependencias y publicación pertenecen a las clases de operaciones, no a la ventana.
+
+## Inicialización [#inicialización]
+
+`NervhubInicializador` utiliza `InitializeOnLoad` y expone las instancias de almacenamiento, Git, gestores y operaciones mediante propiedades estáticas. `Inicializar` crea primero las dependencias técnicas y después las operaciones que las utilizan.
+
+```text
+Inicialización
+   ↓
+Almacenamiento y modelos
+   ↓
+Cliente Git y gestores
+   ↓
+Operaciones de dominio
+   ↓
+Ventana del Editor
+```
+
+## Operaciones [#operaciones]
+
+Cada operación coordina un caso de uso completo. Por ejemplo, instalar un producto requiere validar la definición y sus dependencias, obtener la fuente, incorporar los archivos y registrar el resultado. La ventana no debería duplicar esas reglas.
+
+## Infraestructura [#infraestructura]
+
+| Componente              | Responsabilidad                        |
+| ----------------------- | -------------------------------------- |
+| `AlmacenNervhub`        | Catálogo y manifiestos.                |
+| `GestorRepositorios`    | Copias locales de Git.                 |
+| `GestorTareas`          | Progreso y cancelación de operaciones. |
+| `ClienteGit`            | Comandos Git.                          |
+| `EjecutorProceso`       | Ejecución de procesos externos.        |
+| Importador / Exportador | Intercambio de UnityPackage.           |
+
+## Cómo se recorre una solicitud [#cómo-se-recorre-una-solicitud]
+
+<Tabs items="['Desde la interfaz', 'Desde el código']">
+  <Tab value="Desde la interfaz">
+    1. El usuario selecciona un producto y una acción en `Nervhub`.
+    2. La ventana invoca la operación correspondiente.
+    3. La operación valida el estado y coordina los gestores.
+    4. El resultado se comunica a la interfaz mediante el sistema de tareas.
+  </Tab>
+
+  <Tab value="Desde el código">
+    Utiliza las propiedades de `NervhubInicializador` para acceder a las operaciones públicas. No reimplementes en una ventana o integración externa la validación que ya realiza la operación.
+  </Tab>
+</Tabs>
+
+## Ecosistema [#ecosistema]
+
+Nvh gestiona productos incorporados a un proyecto Unity. Nvs proporciona bibliotecas compartidas. Pandora es un gestor independiente de sus módulos e integraciones. Nvh puede distribuir Pandora como producto, pero no administra sus paquetes internos ni comparte su almacén de repositorios.
+
+## Código fuente [#código-fuente]
+
+<Cards>
+  <Card title="Ventana" href="https://github.com/Nervelink/nvh/blob/master/src/Assets/NerveLink/Nvh/Editor/UI/Nervhub.cs">
+    Entrada IMGUI del administrador.
+  </Card>
+
+  <Card title="Inicializador" href="https://github.com/Nervelink/nvh/blob/master/src/Assets/NerveLink/Nvh/Editor/NervhubInicializador.cs">
+    Registro y exposición de las dependencias.
+  </Card>
+
+  <Card title="Operaciones" href="https://github.com/Nervelink/nvh/tree/master/src/Assets/NerveLink/Nvh/Editor/Comunes">
+    Coordinación de casos de uso.
+  </Card>
+
+  <Card title="Git" href="https://github.com/Nervelink/nvh/tree/master/src/Assets/NerveLink/Nvh/Editor/Git">
+    Cliente Git y ejecución de procesos.
   </Card>
 </Cards>
 
 
-# Locomoción y sensores (/docs/personaje/v1/fundamentos/locomocion-y-sensores)
+# Fundamentos (/docs/nvh/v1/fundamentos)
 
 
 
-`Locomocion` es la capa que recibe la velocidad calculada por el controlador y se encarga de afinar y aplicar el movimiento sobre el GameObject.
+# Fundamentos [#fundamentos]
 
-## Flujo [#flujo]
+Antes de utilizar las operaciones conviene distinguir qué datos describe Nvh, dónde se guardan y qué componente es responsable de cada tarea.
+
+<Cards>
+  <Card title="Arquitectura" href="/docs/nvh/v1/fundamentos/arquitectura">
+    Cómo se conectan la ventana IMGUI, el inicializador, las operaciones y la infraestructura.
+  </Card>
+
+  <Card title="Modelo de datos" href="/docs/nvh/v1/fundamentos/modelo-de-datos">
+    Qué representa cada tipo y cómo se separan definición e instalación.
+  </Card>
+
+  <Card title="Versiones y dependencias" href="/docs/nvh/v1/fundamentos/versionado-y-dependencias">
+    Cómo se comparan las versiones y cuándo una dependencia se considera satisfecha.
+  </Card>
+
+  <Card title="Almacenamiento" href="/docs/nvh/v1/fundamentos/almacenamiento">
+    Catálogo, manifiestos, Caché, Desarrollo y rutas compartidas.
+  </Card>
+</Cards>
+
+## Orden recomendado [#orden-recomendado]
+
+<div className="fd-steps">
+  <div className="fd-step">
+    ### Entender las responsabilidades \[step] [#1-entender-las-responsabilidades-step]
+
+    Empieza por [Arquitectura](./arquitectura) para saber dónde reside cada operación.
+  </div>
+
+  <div className="fd-step">
+    ### Entender los datos \[step] [#2-entender-los-datos-step]
+
+    Continúa con [Modelo de datos](./modelo-de-datos) y separa el catálogo de las instalaciones reales.
+  </div>
+
+  <div className="fd-step">
+    ### Comprender las reglas \[step] [#3-comprender-las-reglas-step]
+
+    Revisa [Versiones y dependencias](./versionado-y-dependencias) antes de crear productos relacionados.
+  </div>
+
+  <div className="fd-step">
+    ### Localizar los datos \[step] [#4-localizar-los-datos-step]
+
+    Termina con [Almacenamiento](./almacenamiento) para saber qué directorios son temporales y cuáles deben preservarse.
+  </div>
+</div>
+
+
+# Modelo de datos (/docs/nvh/v1/fundamentos/modelo-de-datos)
+
+
+
+# Modelo de datos [#modelo-de-datos]
+
+Nvh distingue tres conceptos que no deben confundirse: la definición disponible en el catálogo, el estado instalado en un proyecto y la copia local del repositorio que contiene el contenido.
+
+## Las tres piezas principales [#las-tres-piezas-principales]
+
+<Cards>
+  <Card title="Definición · Paquete" href="#definicion-del-producto">
+    Metadatos, versión, método, rutas y dependencias que describen un producto distribuible.
+  </Card>
+
+  <Card title="Instalación · Manifiesto" href="#instalacion-en-un-proyecto">
+    Estado y versión incorporados a un proyecto concreto, además de las rutas realmente registradas.
+  </Card>
+
+  <Card title="Fuente · Repositorio" href="/docs/nvh/v1/fundamentos/almacenamiento">
+    Ubicación remota y copia local utilizada para obtener o publicar contenido.
+  </Card>
+</Cards>
+
+## Tipos principales [#tipos-principales]
+
+| Tipo                 | Responsabilidad                                                         |
+| -------------------- | ----------------------------------------------------------------------- |
+| `CatalogoPaquetes`   | ScriptableObject que contiene productos disponibles.                    |
+| `Paquete`            | Identidad, metadatos, versión, categoría, dependencias, método y rutas. |
+| `VersionPaquete`     | Componentes numéricos, fase y revisión.                                 |
+| `DependenciaPaquete` | Identificador de producto y versión mínima requerida.                   |
+| `FuenteRepositorio`  | Nombre local, URL, rama y directorio dentro del repositorio.            |
+| `ManifiestoProyecto` | Registro de productos instalados.                                       |
+| `InstalacionPaquete` | Versión, estado, método, rutas instaladas y dependencias registradas.   |
+| `ManifiestoFuentes`  | Fuentes registradas en JSON.                                            |
+| `RepositorioLocal`   | Representación de una copia local de Git.                               |
+
+## Definición del producto [#definición-del-producto]
+
+`Paquete` contiene la información que utiliza el catálogo para describir y distribuir un producto. Incluye identificador, nombre, descripción, versión, categoría, método de instalación, dependencias, metadatos de autor, rutas lógicas y fuente.
+
+La definición puede cambiar con el tiempo: por ejemplo, puede publicarse una versión nueva o corregirse una ruta.
+
+## Instalación en un proyecto [#instalación-en-un-proyecto]
+
+`InstalacionPaquete` conserva el registro de la instalación concreta: identificador, versión instalada, estado, método, rutas incorporadas y dependencias registradas.
+
+<Callout title="No reconstruyas la instalación desde el catálogo actual" type="warn">
+  El catálogo puede cambiar después de instalar un producto. Para actualizar o desinstalar, Nvh necesita respetar la versión y las rutas que el manifiesto registra para esa instalación.
+</Callout>
+
+## Persistencia [#persistencia]
+
+<Tabs items="['Catálogo', 'Manifiestos', 'Repositorios']">
+  <Tab value="Catálogo">
+    `CatalogoPaquetes` se almacena como asset de Unity, dentro de `Assets`. Describe los productos disponibles.
+  </Tab>
+
+  <Tab value="Manifiestos">
+    `ManifiestoProyecto` y `ManifiestoFuentes` se serializan como JSON mediante `JsonUtility`. Guardan el estado del proyecto y las fuentes registradas.
+  </Tab>
+
+  <Tab value="Repositorios">
+    Las copias Git viven fuera de `Assets`. Se separan por tipo: Caché temporal y Desarrollo persistente.
+  </Tab>
+</Tabs>
+
+## Relaciones [#relaciones]
 
 ```text
-Controlador
-  ↓ velocidad
-Locomocion
-  ↓
-Sensor
-  ↓
-Estado físico
-  ↓
-Movimiento aplicado
+CatalogoPaquetes
+   └── Paquete
+       ├── VersionPaquete
+       ├── DependenciaPaquete (0..n)
+       ├── FuenteRepositorio
+       └── rutasLogica (0..n)
+
+ManifiestoProyecto
+   └── InstalacionPaquete (0..n)
+       ├── versión instalada
+       ├── estado
+       ├── método
+       ├── rutasInstaladas
+       └── dependencias registradas
 ```
 
-## Sensor [#sensor]
-
-El sensor comprueba información del entorno necesaria para saber si el personaje está sobre una superficie, cómo responde a pendientes y cuándo deben actualizarse sus comprobaciones.
-
-Los controladores utilizan métodos como `ComprobarSuelo`, `EnSuelo`, `RangoExtendidoSensor` y `ActualizarSensor` para coordinar estas comprobaciones con el ciclo físico.
-
-## Jugador y pendientes [#jugador-y-pendientes]
-
-`Jugador` añade `limitePendiente` y `gravedadPendiente`. El estado puede pasar a `Deslizando` cuando la superficie excede el límite configurado.
-
-## DetectorTecho [#detectortecho]
-
-`DetectorTecho` es una capa específica del jugador que registra colisiones que representan un techo y permite reaccionar ante golpes verticales durante el salto.
-
-## Por qué no mover todo a un Rigidbody [#por-qué-no-mover-todo-a-un-rigidbody]
-
-La arquitectura mantiene el cálculo de movimiento en los controladores y centraliza la aplicación física en `Locomocion`, lo que facilita reutilizar la misma infraestructura entre distintos tipos de personaje.
+Consulta [Almacenamiento](./almacenamiento) para conocer las ubicaciones y [Versiones y dependencias](./versionado-y-dependencias) para las reglas de validación.
 
 
-# Suavizado (/docs/personaje/v1/fundamentos/suavizado)
+# Versiones y dependencias (/docs/nvh/v1/fundamentos/versionado-y-dependencias)
 
 
 
-El módulo incluye `SuavizadoPosicion` y `SuavizadoRotacion` para evitar transiciones bruscas entre estados de transform.
+# Versiones y dependencias [#versiones-y-dependencias]
 
-## Cuándo utilizarlo [#cuándo-utilizarlo]
+El versionado de Nvh permite comparar versiones preliminares y estables. Las dependencias declaran una versión mínima y exigen que el producto requerido esté instalado y activo.
 
-Es útil cuando una posición o rotación cambia por una fuente discreta: red, teletransporte, cambio de objetivo o actualización externa.
+## Formato de versión [#formato-de-versión]
 
-## Qué no hace [#qué-no-hace]
+Una versión se compone de mayor, menor, micro, fase y revisión. Una versión estable utiliza revisión cero y no muestra sufijo.
 
-El suavizado no resuelve la autoridad, la predicción ni la sincronización. Sólo decide cómo llegar visualmente de un estado a otro.
+| Fase      | Representación |
+| --------- | -------------- |
+| Alfa      | `-α.n`         |
+| Beta      | `-β.n`         |
+| Candidata | `-ω.n`         |
+| Estable   | Sin sufijo     |
+
+Ejemplos:
 
 ```text
-Estado recibido
-     ↓
-Suavizado
-     ↓
-Transform visual
+1.4.0-α.1
+1.4.0-β.2
+1.4.0-ω.1
+1.4.0
 ```
 
-En un juego en red puede utilizarse junto a Eco, pero debe permanecer separado del estado autoritativo que se sincroniza.
+<Callout title="Regla de versión estable" type="info">
+  Las versiones estables utilizan revisión cero. Las fases preliminares requieren una revisión mayor que cero.
+</Callout>
+
+## Cómo se comparan [#cómo-se-comparan]
+
+`VersionPaquete.Comparar` compara los componentes en este orden:
+
+<div className="fd-steps">
+  <div className="fd-step">
+    ### Mayor \[step] [#1-mayor-step]
+
+    Compara el componente de versión mayor. Si difiere, determina el orden.
+  </div>
+
+  <div className="fd-step">
+    ### Menor \[step] [#2-menor-step]
+
+    Si el componente mayor coincide, compara el componente menor.
+  </div>
+
+  <div className="fd-step">
+    ### Micro \[step] [#3-micro-step]
+
+    Si mayor y menor coinciden, compara el componente micro.
+  </div>
+
+  <div className="fd-step">
+    ### Fase \[step] [#4-fase-step]
+
+    Si los componentes numéricos coinciden, compara la fase: Alfa, Beta, Candidata y Estable.
+  </div>
+
+  <div className="fd-step">
+    ### Revisión \[step] [#5-revisión-step]
+
+    Por último, compara el número de revisión de la fase.
+
+    El resultado de la comparación es -1, 0 o 1 según la versión comparada sea inferior, igual o superior.
+  </div>
+</div>
+
+## Dependencias [#dependencias]
+
+Una `DependenciaPaquete` declara el `paqueteID` requerido y su versión mínima.
+
+<Cards>
+  <Card title="Instalado">
+    El producto requerido debe existir en el manifiesto del proyecto.
+  </Card>
+
+  <Card title="Activo">
+    Su estado registrado debe ser `Activo`.
+  </Card>
+
+  <Card title="Versión suficiente">
+    La versión instalada debe ser igual o superior a la mínima declarada.
+  </Card>
+</Cards>
+
+## Validaciones [#validaciones]
+
+Nvh comprueba que las dependencias no estén vacías, duplicadas, autorreferenciadas ni tengan versiones inválidas. Una dependencia sólo se considera satisfecha cuando cumple simultáneamente las tres condiciones anteriores.
+
+```text
+Producto A requiere Producto B
+              │
+              ▼
+     ¿B está instalado?
+              │ sí
+              ▼
+       ¿B está activo?
+              │ sí
+              ▼
+   ¿Versión de B ≥ mínima?
+        │             │
+       sí             no
+        ▼              ▼
+ Dependencia        Bloquear
+ satisfecha         operación
+```
+
+<Callout title="Las dependencias no se instalan automáticamente" type="warn">
+  Instala y activa primero los productos requeridos. Nvh valida las relaciones, pero no descarga ni instala dependencias de forma recursiva.
+</Callout>
+
+## Dependientes [#dependientes]
+
+La relación también limita las operaciones inversas: Nvh impide desactivar o desinstalar un producto mientras haya otras instalaciones que dependan de él.
+
+## Publicación [#publicación]
+
+Después de un push correcto, la operación de publicación incrementa el componente micro de la versión del catálogo y conserva los demás componentes.
 
 
 # Configurar la entrada (/docs/personaje/v1/guias/configurar-entrada)
@@ -4406,979 +4174,6 @@ Es una herramienta de presentación. El estado lógico debe permanecer separado 
 `SuavizadoRotacion` suaviza la transición de orientación de un personaje u objeto cuando la rotación objetivo cambia de forma discreta.
 
 No modifica la autoridad del movimiento ni sustituye un sistema de red. Es una capa visual.
-
-
-# ActualizadorRed (/docs/red/v1/avanzado/actualizador-red)
-
-
-
-# ActualizadorRed [#actualizadorred]
-
-`ActualizadorRed` es un scheduler centralizado utilizado por Eco para ejecutar `OnStart`, `OnUpdate`, `OnLateUpdate`, actualizaciones poco frecuentes, callbacks de una sola ejecución y pequeñas coroutines.
-
-## Por qué existe [#por-qué-existe]
-
-Unity ejecuta `Update` y `LateUpdate` de cada `MonoBehaviour` habilitado. Cuando un proyecto contiene cientos o miles de componentes pequeños, centralizar parte de esos ciclos puede reducir overhead y mejorar el control del scheduler.
-
-```text
-MonoBehaviour A ─┐
-MonoBehaviour B ─┼──► ActualizadorRed ─► OnUpdate()
-MonoBehaviour C ─┘
-```
-
-## Contratos [#contratos]
-
-```csharp
-public interface IStartable
-{
-    void OnStart();
-}
-
-public interface IUpdateable
-{
-    void OnUpdate();
-}
-
-public interface ILateUpdateable
-{
-    void OnLateUpdate();
-}
-
-public interface IInfrequentUpdateable
-{
-    void InfrequentUpdate();
-}
-```
-
-## Alta y baja [#alta-y-baja]
-
-```csharp
-ActualizadorRed.AddUpdate(this);
-ActualizadorRed.AddLateUpdate(this);
-ActualizadorRed.AddInfrequentUpdate(this, 0.25f);
-
-ActualizadorRed.RemoveUpdate(this);
-ActualizadorRed.RemoveLateUpdate(this);
-ActualizadorRed.RemoveInfrequentUpdate(this);
-```
-
-La implementación utiliza conjuntos para las actualizaciones normales y colas auxiliares cuando un objeto se elimina durante el propio recorrido.
-
-## Una sola ejecución [#una-sola-ejecución]
-
-```csharp
-ActualizadorRed.AddOneShot(() =>
-{
-    Debug.Log("Ejecutado en el siguiente Update");
-});
-```
-
-Esto es útil para diferir una operación al siguiente ciclo sin crear un `MonoBehaviour` adicional.
-
-## Invoke sin MonoBehaviour [#invoke-sin-monobehaviour]
-
-```csharp
-ActualizadorRed.Invoke(() =>
-{
-    Debug.Log("Han pasado 2 segundos");
-}, 2f);
-```
-
-## Coroutines [#coroutines]
-
-El scheduler también puede mantener coroutines basadas en `TareaParalela.EnumFunc` y procesarlas fuera del `MonoBehaviour` que las originó.
-
-## Thread safety [#thread-safety]
-
-La implementación actual permite `THREAD_SAFE_UPDATER`, protegiendo las colecciones internas con lock. Esto es especialmente importante cuando una tarea de red o worker registra callbacks desde otro hilo.
-
-<Callout title="No mezclar con Unity API desde cualquier hilo" type="warn">
-  Que el scheduler sea seguro para registrar callbacks no significa que `UnityEngine` sea thread-safe. Los callbacks que toquen objetos de Unity deben ejecutarse en el hilo de Unity.
-</Callout>
-
-## Relación con Componente [#relación-con-componente]
-
-`Componente.Awake()` registra su inicialización mediante `ActualizadorRed.AddStart(this)`. Por eso la documentación de `Componente` no debe asumir que toda la inicialización de red ocurre directamente en `Start()`.
-
-<Card title="Componente" href="/docs/red/v1/referencia/api/componente">
-  Clase base que utiliza `ActualizadorRed` durante la inicialización.
-</Card>
-
-<Card title="ActualizadorRed.cs" href="https://github.com/Nervelink/eco/blob/main/src/Assets/Pandora/Logica/Nucleo/Core/Red/Cliente/ActualizadorRed.cs">
-  Implementación actual del scheduler.
-</Card>
-
-
-# Editor y herramientas (/docs/red/v1/avanzado/editor-y-herramientas)
-
-
-
-# Editor y herramientas [#editor-y-herramientas]
-
-Eco no es sólo el runtime que ejecuta la red. El ecosistema conserva varias herramientas pensadas para acelerar la configuración, depuración, serialización y análisis del tráfico.
-
-<Callout title="Runtime y editor son cosas distintas" type="info">
-  Una herramienta de editor puede ayudar a generar, inspeccionar o preparar datos, pero no sustituye al runtime de `Eco`, `ClienteJuego` o `ServidorJuego`.
-</Callout>
-
-## Qué entra en esta categoría [#qué-entra-en-esta-categoría]
-
-El material heredado de TNet agrupa aquí varias capacidades:
-
-| Área          | Uso                                                                   |
-| ------------- | --------------------------------------------------------------------- |
-| Configuración | Preparar proyectos y requisitos de ejecución.                         |
-| Diagnóstico   | Inspeccionar estado, paquetes, ancho de banda y errores.              |
-| Serialización | Convertir datos complejos a formatos persistibles.                    |
-| Runtime Code  | Compilar código en tiempo de ejecución cuando el proyecto lo permite. |
-| Profiling     | Detectar operaciones o paquetes demasiado frecuentes.                 |
-
-## Diagnóstico desde Eco [#diagnóstico-desde-eco]
-
-La propia fachada expone información útil para herramientas internas:
-
-```csharp
-int enviados = Eco.PaquetesEnviados;
-int recibidos = Eco.PaquetesRecibidos;
-int bytesEnviados = Eco.BytesEnviados;
-int bytesRecibidos = Eco.BytesRecibidos;
-int ping = Eco.Ping;
-```
-
-Esto permite construir paneles de diagnóstico sin acceder directamente al protocolo.
-
-## Perfilado de paquetes [#perfilado-de-paquetes]
-
-El upstream incluye mecanismos de perfilado y contadores de paquetes. Eco mantiene parte de este enfoque y además expone contadores de tráfico a través de `Eco`.
-
-Un patrón útil durante desarrollo es medir:
-
-```text
-frecuencia de RFC
-      ↓
-bytes enviados / recibidos
-      ↓
-frecuencia de sincronización
-      ↓
-coste de serialización
-      ↓
-impacto en CPU
-```
-
-<Callout title="No confundas más paquetes con más rendimiento" type="warn">
-  Reducir paquetes puede disminuir tráfico, pero también puede aumentar el tamaño de cada mensaje o retrasar información. La optimización debe medirse con latencia, ancho de banda y CPU.
-</Callout>
-
-## Serialización y herramientas de datos [#serialización-y-herramientas-de-datos]
-
-El sistema `Nodo` puede utilizarse para datos jerárquicos y persistencia. El upstream también documenta formatos de texto, binario y compresión LZMA. En Eco, estas capacidades deben considerarse parte de la capa de datos, no del transporte TCP/UDP.
-
-```text
-Nodo
- ↓
-Serialización
- ├── texto
- ├── binario
- └── binario comprimido
-```
-
-## Runtime Code [#runtime-code]
-
-El soporte de `RuntimeCode` permite compilar código durante la ejecución cuando esta funcionalidad está incluida y configurada en el proyecto.
-
-No debe utilizarse como mecanismo normal para lógica de gameplay. Su utilidad está más relacionada con herramientas, extensibilidad y escenarios donde el código no puede distribuirse previamente.
-
-<Card title="Runtime Code" href="/docs/red/v1/avanzado/runtime-code">
-  Guía de integración y límites del código ejecutado dinámicamente.
-</Card>
-
-## Relación con TNet [#relación-con-tnet]
-
-DeepWiki identifica herramientas de editor para inspeccionar `TNObject`, auto-sincronización, instancias de servidor y exportación de `DataNode`. En Eco, cada una debe considerarse según la implementación que realmente exista en el repositorio; la documentación no asume que una ventana histórica de TNet siga existiendo con el mismo nombre.
-
-<Card title="DeepWiki · TNet" href="https://deepwiki.com/tasharen/tnet">
-  Usar como referencia histórica de las herramientas upstream.
-</Card>
-
-
-# Funciones avanzadas (/docs/red/v1/avanzado)
-
-
-
-# Funciones avanzadas [#funciones-avanzadas]
-
-Esta sección reúne capacidades que no necesitas para una integración básica, pero que resultan relevantes cuando el proyecto crece o necesita integraciones específicas.
-
-<Card title="ActualizadorRed" href="/docs/red/v1/avanzado/actualizador-red">
-  Centraliza `OnStart`, `Update`, `LateUpdate`, callbacks one-shot, invocaciones y coroutines para reducir el coste de muchos `MonoBehaviour`.
-</Card>
-
-<Card title="Sincronizar Rigidbody" href="/docs/red/v1/avanzado/sincronizar-rigidbody">
-  Sincronización orientada a física de Unity y separación entre propietario y observadores.
-</Card>
-
-<Card title="Runtime Code" href="/docs/red/v1/avanzado/runtime-code">
-  Compilación y ejecución de código C# en runtime para casos de modding y extensibilidad.
-</Card>
-
-<Card title="Lobby" href="/docs/red/v1/avanzado/lobby">
-  Descubrimiento y anuncio de servidores mediante el sistema de lobby de Eco.
-</Card>
-
-<Card title="Steam y conexiones personalizadas" href="/docs/red/v1/avanzado/steam-y-conexiones">
-  Integración con Steam Networking y sustitución de sockets mediante `IConnection`.
-</Card>
-
-<Card title="UPnP y NAT" href="/docs/red/v1/avanzado/upnp">
-  Herramientas para descubrimiento de direcciones y apertura de puertos en routers compatibles.
-</Card>
-
-<Callout title="No añadas una capa avanzada por defecto" type="info">
-  Estas herramientas existen para resolver necesidades concretas. Empieza por la API normal de `Eco` y añade estas capacidades cuando el problema que intentas resolver realmente las necesite.
-</Callout>
-
-
-# Lobby y descubrimiento (/docs/red/v1/avanzado/lobby-y-discovery)
-
-
-
-# Lobby y descubrimiento [#lobby-y-descubrimiento]
-
-El lobby y el servidor de juego resuelven problemas diferentes. El lobby ayuda a encontrar o anunciar servidores; el servidor de juego mantiene la partida y su estado.
-
-```text
-Cliente
-  │
-  ├── Lobby / Discovery ──► lista de servidores
-  │
-  └── Servidor de juego ──► conexión de gameplay
-```
-
-<Callout title="El lobby no es la partida" type="info">
-  Un servidor de lobby puede actuar como directorio o punto de descubrimiento. La autoridad sobre jugadores, canales y objetos continúa perteneciendo al servidor de juego.
-</Callout>
-
-## Flujo recomendado [#flujo-recomendado]
-
-<Steps>
-  <Step>
-    ### Descubrir servidores [#descubrir-servidores]
-
-    Consulta el servicio de lobby o el mecanismo de descubrimiento disponible.
-  </Step>
-
-  <Step>
-    ### Elegir un servidor [#elegir-un-servidor]
-
-    Selecciona el endpoint de gameplay según latencia, región, capacidad o estado anunciado.
-  </Step>
-
-  <Step>
-    ### Conectar directamente [#conectar-directamente]
-
-    Usa `Eco.Conectar(...)` contra el servidor de juego elegido.
-  </Step>
-
-  <Step>
-    ### Entrar en un canal [#entrar-en-un-canal]
-
-    Una vez conectada la sesión, la lógica de partida pasa a los canales de Eco.
-  </Step>
-</Steps>
-
-## Heartbeats y estado anunciado [#heartbeats-y-estado-anunciado]
-
-El material upstream describe mecanismos de lobby que utilizan mensajes de control, ping y actualizaciones del estado de los servidores. El objetivo es evitar que el directorio necesite replicar todo el estado de la partida.
-
-```text
-Servidor de juego
-   │
-   ├── nombre
-   ├── jugadores
-   ├── capacidad
-   ├── estado
-   └── endpoint
-          ↓
-       Lobby
-          ↓
-       Clientes
-```
-
-## Cuándo necesitas un lobby [#cuándo-necesitas-un-lobby]
-
-No todos los proyectos lo requieren.
-
-| Arquitectura               | Lobby                                 |
-| -------------------------- | ------------------------------------- |
-| Cliente → IP fija          | No                                    |
-| Servidor dedicado listado  | Normalmente sí                        |
-| Matchmaking propio         | Depende                               |
-| LAN                        | Puede sustituirse por discovery local |
-| Steam / plataforma externa | Puede recaer en la plataforma         |
-
-## Discovery no equivale a NAT traversal [#discovery-no-equivale-a-nat-traversal]
-
-Encontrar un servidor y conseguir que un cliente pueda alcanzarlo son problemas diferentes. UPnP, port forwarding, Steam Networking y otras técnicas pertenecen a la segunda parte.
-
-<Card title="UPnP y NAT" href="/docs/red/v1/avanzado/upnp">
-  Conectividad y exposición del servidor.
-</Card>
-
-<Card title="Steam y conexiones" href="/docs/red/v1/avanzado/steam-y-conexiones">
-  Transportes de plataforma y conexiones personalizadas.
-</Card>
-
-## Relación con TNet [#relación-con-tnet]
-
-DeepWiki mantiene páginas separadas para lobby cliente, lobby servidor y discovery. En Eco la documentación debe conservar esa separación conceptual, pero las APIs deben seguir las implementaciones reales disponibles en el repositorio de Eco.
-
-<Card title="DeepWiki · Lobby y discovery" href="https://deepwiki.com/tasharen/tnet">
-  Referencia upstream para arquitectura de lobby y descubrimiento.
-</Card>
-
-
-# Lobby (/docs/red/v1/avanzado/lobby)
-
-
-
-# Lobby [#lobby]
-
-La carpeta `Sala` implementa la comunicación entre servidores de juego y un servicio de lobby. Su objetivo es anunciar servidores disponibles y permitir que los clientes consulten la lista sin conocer de antemano sus endpoints.
-
-## Arquitectura [#arquitectura]
-
-```text
-ServidorJuego
-     │
-     ▼
-EnlaceLobby
-     │
-     ▼
-LobbyServidor
-     ▲
-     │
-LobbyCliente
-     │
-     ▼
-Juego
-```
-
-La implementación incluye variantes TCP y UDP para el enlace.
-
-## Cuándo utilizarlo [#cuándo-utilizarlo]
-
-Un lobby tiene sentido cuando el juego necesita:
-
-* lista pública de partidas;
-* descubrimiento de servidores;
-* actualización automática de jugadores y endpoints;
-* separación entre el servicio de descubrimiento y el servidor de gameplay.
-
-No necesitas lobby para una conexión directa a IP.
-
-## Datos publicados [#datos-publicados]
-
-El servidor puede anunciar información como nombre, número de jugadores, ID de juego y endpoints de conexión. La comunicación entre lobby y game server no debe confundirse con el canal donde sucede la partida.
-
-<Callout title="Lobby ≠ canal" type="info">
-  El lobby descubre servidores. El canal organiza jugadores y estado dentro de un servidor de juego. Son dos niveles diferentes.
-</Callout>
-
-## Componentes [#componentes]
-
-```text
-Sala/
-├── EnlaceLobby
-├── EnlaceLobbyTcp
-├── EnlaceLobbyUdp
-├── LobbyCliente
-├── LobbyClienteTcp
-├── LobbyClienteUdp
-└── LobbyServidor
-```
-
-<Card title="Sistema de lobby" href="https://github.com/Nervelink/eco/tree/main/src/Assets/Pandora/Logica/Nucleo/Core/Red/Sala">
-  Código fuente actual del subsistema.
-</Card>
-
-<Card title="ServidorJuego" href="/docs/red/v1/referencia/api/servidor-juego">
-  Integración del lobby desde el servidor.
-</Card>
-
-
-# Runtime Code (/docs/red/v1/avanzado/runtime-code)
-
-
-
-# Runtime Code [#runtime-code]
-
-Eco incluye una carpeta `RuntimeCode` para compilar y cargar código C# durante la ejecución. Es una capacidad especializada y debe tratarse como una superficie de extensibilidad, no como una forma habitual de implementar gameplay.
-
-## Arquitectura [#arquitectura]
-
-```text
-Código fuente
-    ↓
-CodeCompiler
-    ↓
-Compilación
-    ↓
-Assembly dinámico
-    ↓
-RuntimeBehaviour / driver
-    ↓
-Juego
-```
-
-La solución incluye infraestructura para compilación, carga de assemblies y reporte de errores.
-
-## Cuándo utilizarlo [#cuándo-utilizarlo]
-
-Casos razonables:
-
-* modding;
-* herramientas internas;
-* contenido definido por usuarios;
-* scripts dinámicos que no pueden compilarse con el proyecto principal.
-
-No es una buena opción para sustituir el código normal de un sistema que conoces de antemano.
-
-<Callout title="Seguridad" type="warn">
-  Ejecutar C# generado o recibido externamente equivale a ejecutar código con los permisos del proceso. Nunca trates código de mods desconocidos como contenido de datos inocente.
-</Callout>
-
-## Flujo recomendado [#flujo-recomendado]
-
-<Steps>
-  <Step>
-    ### Validar origen [#validar-origen]
-
-    Comprueba que el código procede de una fuente de confianza.
-  </Step>
-
-  <Step>
-    ### Compilar [#compilar]
-
-    Utiliza `CodeCompiler` y registra los errores de compilación.
-  </Step>
-
-  <Step>
-    ### Cargar [#cargar]
-
-    Añade el assembly al runtime mediante el sistema de carga correspondiente.
-  </Step>
-
-  <Step>
-    ### Crear comportamiento [#crear-comportamiento]
-
-    Utiliza `RuntimeBehaviour` o el driver dinámico para asociar el código a un objeto.
-  </Step>
-</Steps>
-
-## Fuente [#fuente]
-
-<Card title="RuntimeCode" href="https://github.com/Nervelink/eco/tree/main/src/Assets/Pandora/Logica/Nucleo/Core/Red/RuntimeCode">
-  Implementación de la infraestructura de código dinámico.
-</Card>
-
-
-# Servidor interno (/docs/red/v1/avanzado/servidor-interno)
-
-
-
-# Servidor interno [#servidor-interno]
-
-`Servidor` y `ServidorJuego` forman el lado servidor del runtime de Eco. El primero integra el servidor con Unity; el segundo contiene la lógica de juego y gestión de clientes, canales y estado.
-
-## Capas [#capas]
-
-```text
-Eco
- │
- └── Servidor
-       │
-       └── ServidorJuego
-             ├── Jugadores
-             ├── Canales
-             ├── Objetos
-             ├── Datos
-             ├── Persistencia
-             └── Protocolos TCP / UDP
-```
-
-`ServidorJuego` puede funcionar como servidor local o como núcleo independiente dentro de un proceso servidor.
-
-## Flujo de una conexión [#flujo-de-una-conexión]
-
-<Steps>
-  <Step>
-    ### Aceptar la conexión [#aceptar-la-conexión]
-
-    El protocolo TCP establece la conexión inicial y crea el contexto del cliente.
-  </Step>
-
-  <Step>
-    ### Verificar al jugador [#verificar-al-jugador]
-
-    Se negocian versión, identidad y datos iniciales antes de entrar en la lógica normal de juego.
-  </Step>
-
-  <Step>
-    ### Crear o recuperar la participación [#crear-o-recuperar-la-participación]
-
-    El servidor representa al cliente como `Jugador` y gestiona su pertenencia a `Canal`.
-  </Step>
-
-  <Step>
-    ### Procesar paquetes [#procesar-paquetes]
-
-    Las solicitudes se convierten en operaciones de canal, objetos, datos, RFC, archivos o control del servidor.
-  </Step>
-</Steps>
-
-## Canales y autoridad [#canales-y-autoridad]
-
-El servidor mantiene los canales como unidades lógicas aisladas. Cada canal tiene sus propios jugadores, objetos y datos.
-
-```text
-Servidor
-├── Canal 100
-│   ├── Jugadores
-│   ├── Objetos
-│   └── Datos
-│
-└── Canal 200
-    ├── Jugadores
-    ├── Objetos
-    └── Datos
-```
-
-La conexión de un jugador puede participar en varios canales, por lo que el servidor no debe modelar un jugador como perteneciente exclusivamente a una única sala.
-
-## Persistencia [#persistencia]
-
-El servidor puede guardar estado de canales, objetos persistentes, datos de jugadores y operaciones remotas guardadas. Esto explica por qué Eco no trata la red y la persistencia como dos sistemas completamente separados.
-
-<Callout title="Persistencia por capas" type="idea">
-  No todo lo que existe en memoria debe guardarse. La persistencia depende de si el canal, objeto, dato o RFC ha sido marcado para conservarse.
-</Callout>
-
-## Modo de baja memoria [#modo-de-baja-memoria]
-
-El material de TNet documenta un modo de bajo consumo de memoria que descarga datos de canales vacíos para reducir el footprint del servidor. En Eco debe considerarse una característica dependiente de la implementación actual del servidor antes de habilitarse en producción.
-
-La idea es:
-
-```text
-Último jugador abandona
-        ↓
-Canal sin participantes
-        ↓
-Guardar estado
-        ↓
-Liberar memoria de la representación activa
-        ↓
-Recargar cuando vuelva un jugador
-```
-
-## Servidor local [#servidor-local]
-
-El servidor interno también puede ejecutarse dentro del mismo proceso de Unity. Esto permite conectar un `ClienteJuego` contra el servidor local sin depender de sockets externos.
-
-<Card title="Servidor local" href="/docs/red/v1/guias/servidor-local">
-  Workflow práctico para pruebas locales.
-</Card>
-
-## Código fuente [#código-fuente]
-
-<Card title="ServidorJuego.cs" href="https://github.com/Nervelink/eco/blob/main/src/Assets/Pandora/Logica/Nucleo/Core/Red/Servidor/ServidorJuego.cs">
-  Implementación principal del servidor de juego.
-</Card>
-
-<Card title="Servidor.cs" href="https://github.com/Nervelink/eco/blob/main/src/Assets/Pandora/Logica/Nucleo/Core/Red/Servidor/Servidor.cs">
-  Integración del servidor con el runtime de Unity.
-</Card>
-
-
-# Sincronizar Rigidbody (/docs/red/v1/avanzado/sincronizar-rigidbody)
-
-
-
-# Sincronizar Rigidbody [#sincronizar-rigidbody]
-
-`SincronizarRB` está orientado a objetos cuyo movimiento depende de la física de Unity. El objetivo no es transmitir cada detalle del motor físico, sino mantener una representación suficientemente próxima entre propietario y observadores.
-
-## Modelo [#modelo]
-
-```text
-Propietario
-Rigidbody local
-    │
-    ├── posición
-    ├── rotación
-    ├── velocidad
-    └── velocidad angular
-           │
-           ▼
-       Eco / red
-           │
-     ┌─────┴─────┐
-     ▼           ▼
- Observador A  Observador B
-```
-
-## Autoridad [#autoridad]
-
-El propietario es quien debe producir el estado físico autoritativo. Los demás clientes reciben actualizaciones y las aplican a su copia.
-
-Esto evita que dos motores de física distintos intenten corregir simultáneamente el mismo objeto.
-
-## Suavizado [#suavizado]
-
-Las actualizaciones de red llegan discretamente, mientras que Unity simula continuamente. Por ello un sincronizador físico normalmente combina:
-
-* recepción de muestras;
-* interpolación;
-* corrección cuando la diferencia supera un umbral;
-* actualización de velocidad para continuar la simulación local.
-
-## Cuándo utilizarlo [#cuándo-utilizarlo]
-
-Es adecuado para:
-
-* vehículos;
-* proyectiles físicos;
-* objetos arrastrables;
-* props dinámicos;
-* cuerpos que necesitan continuidad visual.
-
-No es la mejor solución para entidades que realmente deberían ser controladas por un estado lógico determinista.
-
-<Callout title="No sincronices física sin diseñar autoridad" type="warn">
-  Enviar posición, velocidad y rotación desde todos los clientes crea una lucha de autoridades. Decide primero quién controla el cuerpo y qué datos son realmente necesarios.
-</Callout>
-
-## Relación con TransformSuave [#relación-con-transformsuave]
-
-Para objetos sin simulación física, `TransformSuave` cubre una necesidad similar con una estrategia más sencilla de interpolación visual.
-
-<Card title="SincronizarRB.cs" href="https://github.com/Nervelink/eco/blob/main/src/Assets/Pandora/Logica/Nucleo/Core/Red/Cliente/SincronizarRB.cs">
-  Implementación actual.
-</Card>
-
-<Card title="TransformSuave" href="/docs/red/v1/avanzado/transform-suave">
-  Consulta el suavizado de transformaciones no físicas.
-</Card>
-
-
-# Steam y conexiones personalizadas (/docs/red/v1/avanzado/steam-y-conexiones)
-
-
-
-# Steam y conexiones personalizadas [#steam-y-conexiones-personalizadas]
-
-Eco separa la lógica de cliente/servidor de la implementación física de la conexión mediante `IConnection`. Esto permite integrar transportes alternativos sin reescribir el protocolo superior.
-
-## Modelo [#modelo]
-
-```text
-Eco / ClienteJuego
-        │
-        ▼
-    IConnection
-      /     \
-   TCP       Steam
-```
-
-El protocolo superior sigue trabajando con paquetes y buffers mientras cambia la capa de transporte.
-
-## Conexión personalizada [#conexión-personalizada]
-
-La fachada de Eco expone `ProtocoloPersonalizado`:
-
-```csharp
-Eco.ProtocoloPersonalizado = miConexion;
-```
-
-Al asignar una implementación, Eco pasa al estado de verificación y envía el handshake de identidad sobre la conexión proporcionada.
-
-<Callout title="La conexión personalizada no cambia el protocolo" type="info">
-  `IConnection` sustituye el transporte. No convierte automáticamente el protocolo de Eco en otro protocolo ni elimina las reglas de canales, objetos o sincronización.
-</Callout>
-
-## Steam [#steam]
-
-El repositorio incluye un módulo `Steam` y referencias a paquetes standalone de Steam Networking. La integración está diseñada para transportar la comunicación de Eco utilizando la infraestructura de Steam en lugar de depender únicamente de sockets directos.
-
-## Casos de uso [#casos-de-uso]
-
-* juegos distribuidos mediante Steam;
-* NAT traversal gestionado por Steam;
-* conexiones entre usuarios sin publicar endpoints TCP directamente;
-* integración del networking con una API de transporte existente.
-
-## Fuentes [#fuentes]
-
-<Card title="Steam" href="https://github.com/Nervelink/eco/tree/main/src/Assets/Pandora/Logica/Nucleo/Core/Red/Steam">
-  Código y material de integración Steam.
-</Card>
-
-<Card title="ClienteJuego" href="/docs/red/v1/referencia/api/cliente-juego">
-  Punto donde se integra `IConnection`.
-</Card>
-
-
-# TransformSuave (/docs/red/v1/avanzado/transform-suave)
-
-
-
-# TransformSuave [#transformsuave]
-
-`TransformSuave` está pensado para ocultar la naturaleza discreta de las actualizaciones de red. En lugar de aplicar cada muestra inmediatamente, utiliza el historial recibido para mover la representación visual de forma continua.
-
-## Problema [#problema]
-
-```text
-Red
-  muestra A──────muestra B──────muestra C
-       ↓              ↓              ↓
-gameObject ──salto───salto──────────salto
-```
-
-La interpolación convierte las muestras discretas en movimiento continuo.
-
-## Patrón [#patrón]
-
-```text
-Estado recibido
-      ↓
-Guardar muestra
-      ↓
-Calcular tiempo objetivo
-      ↓
-Interpolar
-      ↓
-Transform visual
-```
-
-## Cuándo usarlo [#cuándo-usarlo]
-
-Es apropiado para personajes remotos, proyectiles visuales, objetos decorativos y cámaras que sólo deben seguir una posición remota.
-
-Para un `Rigidbody` utiliza [Sincronizar Rigidbody](/docs/red/v1/avanzado/sincronizar-rigidbody).
-
-## Autoridad [#autoridad]
-
-`TransformSuave` no decide quién es propietario. Sólo suaviza la representación local de un estado que procede de la red.
-
-<Callout title="Interpolación no es corrección de estado" type="info">
-  El suavizado puede ocultar pequeños errores visuales, pero no corrige una discrepancia lógica. La autoridad y sincronización deben estar resueltas antes de interpolar.
-</Callout>
-
-<Card title="TransformSuave.cs" href="https://github.com/Nervelink/eco/blob/main/src/Assets/Pandora/Logica/Nucleo/Core/Red/Cliente/TransformSuave.cs">
-  Implementación actual.
-</Card>
-
-
-# Transportes personalizados (/docs/red/v1/avanzado/transportes-personalizados)
-
-
-
-# Transportes personalizados [#transportes-personalizados]
-
-Eco separa la API de alto nivel de la conexión física mediante `IConnection`. Esta abstracción es una de las ideas de TNet que conviene conservar porque permite sustituir TCP/UDP o integrar plataformas externas sin reescribir `Eco`, `Objeto` y `Componente`.
-
-## Idea general [#idea-general]
-
-```text
-Gameplay
-   ↓
-Eco / Objeto / Componente
-   ↓
-Paquete / Buffer
-   ↓
-IConnection
-   ↓
-Steam Networking / transporte propio / integración externa
-```
-
-El gameplay no debería saber si un paquete ha viajado por una implementación concreta.
-
-## Activación [#activación]
-
-Eco expone `ProtocoloPersonalizado` para instalar una implementación de `IConnection`.
-
-```csharp
-Eco.ProtocoloPersonalizado = miConexion;
-```
-
-La conexión personalizada debe respetar el contrato de Eco y devolver el comportamiento esperado por el cliente. Una implementación incorrecta puede parecer funcional en conexión inicial y fallar posteriormente con canales, paquetes o cierres.
-
-## Cuándo utilizarlo [#cuándo-utilizarlo]
-
-Un transporte personalizado tiene sentido cuando:
-
-* una plataforma exige una API propia de networking;
-* Steam Networking debe sustituir el socket tradicional;
-* necesitas un relay o servicio externo;
-* quieres integrar una capa de transporte corporativa o de consola;
-* necesitas controlar cómo se crean y consumen los endpoints.
-
-Para un juego estándar LAN/WAN no conviene introducir esta capa sin necesidad.
-
-## Qué no debe cambiar [#qué-no-debe-cambiar]
-
-Aunque cambies el transporte, estas abstracciones deben seguir funcionando igual:
-
-```text
-Canal
-Jugador
-Objeto
-Componente
-RFC
-Objetivo
-Nodo
-Paquete
-```
-
-Si el gameplay necesita conocer detalles de `IConnection`, probablemente la abstracción está filtrándose demasiado arriba.
-
-## Steam [#steam]
-
-La integración con Steam es un caso particular de transporte/plataforma. Steam puede aportar identidad, matchmaking o comunicación, pero no conviene mezclar automáticamente esos conceptos con el modelo de `Canal` de Eco.
-
-Un diseño limpio separa:
-
-```text
-Steam
-├── identidad de plataforma
-├── descubrimiento / sesión
-└── transporte si se utiliza
-
-Eco
-├── Jugador
-├── Canal
-├── Objeto
-├── RFC
-└── estado sincronizado
-```
-
-## Diagnóstico [#diagnóstico]
-
-Cuando una implementación personalizada conecta pero no funciona correctamente, comprueba en este orden:
-
-<Steps>
-  <Step>
-    ### Conectividad [#conectividad]
-
-    Verifica que la conexión alcanza el estado conectado de Eco.
-  </Step>
-
-  <Step>
-    ### Paquetes [#paquetes]
-
-    Verifica que un `Buffer` enviado vuelve al receptor sin truncado ni modificación.
-  </Step>
-
-  <Step>
-    ### Orden [#orden]
-
-    Comprueba que la conexión conserva las garantías esperadas por la parte fiable del protocolo.
-  </Step>
-
-  <Step>
-    ### Cierre [#cierre]
-
-    Prueba desconexión manual, pérdida de enlace, cambio de escena y cierre de aplicación.
-  </Step>
-</Steps>
-
-<Callout title="El transporte no debe reinventar Eco" type="warn">
-  `IConnection` está pensado para sustituir la capa física de comunicación, no para crear un segundo sistema de canales, objetos o RPC paralelo.
-</Callout>
-
-<Card title="Steam y conexiones" href="/docs/red/v1/avanzado/steam-y-conexiones">
-  Integración específica con Steam y plataformas externas.
-</Card>
-
-<Card title="Arquitectura" href="/docs/red/v1/fundamentos/arquitectura">
-  Dónde encaja `IConnection` dentro del sistema.
-</Card>
-
-
-# UPnP y NAT (/docs/red/v1/avanzado/upnp)
-
-
-
-# UPnP y NAT [#upnp-y-nat]
-
-`UPnP` permite a una aplicación solicitar al router la creación de un mapeo de puertos sin que el usuario tenga que configurar manualmente el forwarding.
-
-## El problema [#el-problema]
-
-Un servidor puede escuchar correctamente en su máquina y, sin embargo, no ser accesible desde Internet porque el router utiliza NAT.
-
-```text
-Internet
-   │
-Router NAT
-   │
-   └── PC / servidor
-```
-
-El puerto debe estar accesible desde el exterior para que clientes remotos puedan conectarse directamente.
-
-## Qué aporta UPnP [#qué-aporta-upnp]
-
-```text
-Servidor
-   ↓
-UPnP
-   ↓
-Router
-   ↓
-Regla NAT
-   ↓
-Puerto público → servidor local
-```
-
-No todos los routers admiten UPnP y algunas redes lo deshabilitan por seguridad.
-
-## Flujo recomendado [#flujo-recomendado]
-
-<Steps>
-  <Step>
-    ### Detectar soporte [#detectar-soporte]
-
-    Comprueba que exista un dispositivo UPnP compatible antes de intentar crear reglas.
-  </Step>
-
-  <Step>
-    ### Resolver dirección [#resolver-dirección]
-
-    Determina la dirección LAN y el puerto TCP/UDP que utilizará Eco.
-  </Step>
-
-  <Step>
-    ### Crear mapeo [#crear-mapeo]
-
-    Solicita al router el forwarding para el puerto correspondiente.
-  </Step>
-
-  <Step>
-    ### Verificar desde fuera [#verificar-desde-fuera]
-
-    La existencia de la regla no garantiza que el ISP o firewall permita el tráfico. Prueba desde otra red.
-  </Step>
-</Steps>
-
-<Callout title="UPnP no sustituye un diagnóstico de red" type="warn">
-  CGNAT, firewalls, doble NAT o políticas del router pueden impedir conexiones entrantes aunque la solicitud UPnP sea correcta.
-</Callout>
-
-<Card title="UPnP.cs" href="https://github.com/Nervelink/eco/blob/main/src/Assets/Pandora/Logica/Nucleo/Core/Red/Utilidades/UPnP.cs">
-  Implementación actual de las utilidades UPnP.
-</Card>
 
 
 # Destinatarios (/docs/red/v1/comunicacion/destinatarios)
@@ -13208,6 +12003,574 @@ Eco modifica principalmente la nomenclatura y la organización para integrarlas 
 La documentación y ejemplos históricos de TNet pueden utilizar nombres que ya no existen en Eco. Cuando sea necesario consultar upstream, primero hay que traducir el concepto mediante la tabla de equivalencias de Eco.
 
 
+# Cliente avanzado (/docs/red/v1/runtime/cliente-avanzado)
+
+
+
+# Cliente avanzado [#cliente-avanzado]
+
+`ClienteJuego` centraliza el estado de sesión del cliente: conexión, jugador local, canales, datos del servidor y jugador, TCP, UDP y colas. La implementación expone además el estado de unión a canales y soporte para servidor local sin sockets. fileciteturn216file0
+
+## Estados importantes [#estados-importantes]
+
+```text
+Desconectado
+   ↓
+Intentando conectar
+   ↓
+Conectado
+   ↓
+Uniéndose a canales
+   ↓
+Activo en uno o varios canales
+```
+
+No confundas `isConnected`, `isJoiningChannel` e `isInChannel`: representan estados distintos.
+
+## Canales [#canales]
+
+`channels` contiene los canales actuales y `IsJoiningChannel(id)` / `IsInChannel(id)` permiten consultar un canal concreto. Esto es fundamental en un cliente multicanal.
+
+## Datos del jugador [#datos-del-jugador]
+
+`playerData` y `SetPlayerData` proporcionan almacenamiento asociado al jugador, separado del `Nodo` de un objeto. `SyncPlayerData()` permite forzar la sincronización del árbol completo. fileciteturn216file0
+
+## Datos del servidor [#datos-del-servidor]
+
+`serverData` representa configuración global asociada al servidor. No debe utilizarse como sustituto del estado de una partida o del estado individual de un jugador.
+
+## Ping y métricas [#ping-y-métricas]
+
+El cliente expone `ping`, bytes y paquetes enviados/recibidos y el tiempo del servidor. Estos valores son útiles para diagnóstico y telemetría, pero no deben utilizarse directamente como lógica de gameplay sin una estrategia de tolerancia a latencia.
+
+## Desconexión [#desconexión]
+
+La desconexión debe tratarse como un cambio de estado de la sesión. Los objetos y canales locales pueden quedar inválidos aunque referencias de Unity sigan existiendo; la integración debe escuchar los eventos apropiados y limpiar su estado.
+
+## Referencias [#referencias]
+
+<Card title="Cliente" href="/docs/red/v1/runtime/cliente">
+  Referencia general del cliente.
+</Card>
+
+<Card title="Diagnosticar una conexión" href="/docs/red/v1/guias/diagnosticar-conexion">
+  Workflow práctico de diagnóstico.
+</Card>
+
+
+# Cliente (/docs/red/v1/runtime/cliente)
+
+
+
+# Cliente [#cliente]
+
+`ClienteJuego` contiene la lógica cliente de Eco: conexión, procesamiento de paquetes, canales, jugador local, transporte y modo servidor local.
+
+<Callout title="Fachada frente a implementación" type="info">
+  Desde gameplay normalmente trabajarás con la fachada `Eco` y componentes de alto nivel. `ClienteJuego` es el runtime que mantiene el estado y ejecuta las operaciones de red.
+</Callout>
+
+## Anatomía [#anatomía]
+
+<Cards>
+  <Card title="Conexión">
+    Gestiona TCP y las etapas del handshake.
+  </Card>
+
+  <Card title="Canales">
+    Mantiene los canales activos y las solicitudes de unión pendientes.
+  </Card>
+
+  <Card title="Jugador local">
+    Expone identidad, nombre y `playerData` del participante local.
+  </Card>
+
+  <Card title="Transporte">
+    Utiliza TCP como camino principal, UDP cuando está disponible y `IConnection` para conexiones personalizadas.
+  </Card>
+</Cards>
+
+## Estados de sesión [#estados-de-sesión]
+
+```text
+isTryingToConnect
+        │
+        ▼
+   isConnected
+        │
+        ├── isJoiningChannel
+        │        │
+        │        ▼
+        └──── isInChannel
+```
+
+Estos estados no son intercambiables. Estar conectado no implica pertenecer a un canal.
+
+## Conexión [#conexión]
+
+<div className="fd-steps">
+  <div className="fd-step">
+    ### Iniciar [#iniciar-step]
+
+    ```csharp
+    cliente.Connect(endpoint);
+    ```
+  </div>
+
+  <div className="fd-step">
+    ### Esperar el handshake [#esperar-el-handshake-step]
+
+    `Connect` sólo inicia el proceso. Comprueba `isConnected` antes de usar operaciones que requieren una sesión confirmada.
+  </div>
+
+  <div className="fd-step">
+    ### Comprobar el estado [#comprobar-el-estado-step]
+
+    ```csharp
+    if (cliente.isConnected)
+    {
+        // Puede solicitarse una operación dependiente del servidor.
+    }
+    ```
+  </div>
+</div>
+
+## Canales [#canales]
+
+El cliente mantiene una colección de canales y otra de identificadores que todavía se están uniendo.
+
+```csharp
+bool dentro = cliente.IsInChannel(10);
+bool pendiente = cliente.IsJoiningChannel(10);
+Canal canal = cliente.GetChannel(10);
+```
+
+Puede participar simultáneamente en varios canales:
+
+```csharp
+cliente.JoinChannel(10, "Mundo", true, 100, "");
+cliente.JoinChannel(20, "Partida", false, 4, "");
+```
+
+Consulta [Canales](/docs/red/v1/modelo/canales) para entender qué significa esta pertenencia.
+
+## Transporte [#transporte]
+
+<Tabs items="['TCP', 'UDP', 'IConnection']">
+  <Tab value="TCP">
+    Es el transporte principal de la sesión y del protocolo fiable.
+  </Tab>
+
+  <Tab value="UDP">
+    Es opcional y se utiliza cuando la configuración y la plataforma permiten tráfico de baja latencia.
+  </Tab>
+
+  <Tab value="IConnection">
+    Permite abstraer la conexión subyacente para integraciones personalizadas que no utilizan directamente el socket estándar.
+  </Tab>
+</Tabs>
+
+## Procesamiento de paquetes [#procesamiento-de-paquetes]
+
+El cliente recibe datos y los convierte en `Paquete` y operaciones de runtime.
+
+```text
+bytes
+  ↓
+Buffer
+  ↓
+Paquete
+  ↓
+ClienteJuego
+  ↓
+Canal / Objeto / Jugador
+```
+
+`ClienteJuego` mantiene además contadores de paquetes y bytes enviados/recibidos. Su implementación contempla opciones para limitar y perfilar el trabajo realizado por frame.
+
+## Tiempo y diagnóstico [#tiempo-y-diagnóstico]
+
+El cliente expone información como:
+
+```csharp
+cliente.serverTime;
+cliente.serverUptime;
+cliente.ping;
+cliente.sentPackets;
+cliente.receivedPackets;
+```
+
+Estos valores son útiles para diagnóstico, pero no deben utilizarse como fuente única de verdad para reglas de gameplay.
+
+## Datos del jugador [#datos-del-jugador]
+
+El cliente distingue entre datos del objeto y datos del participante:
+
+```csharp
+cliente.playerData;
+cliente.SetPlayerData("perfil/nivel", 12);
+cliente.SyncPlayerData();
+```
+
+Consulta [Sincronizar los datos del jugador](/docs/red/v1/guias/sincronizar-jugador).
+
+## Servidor local [#servidor-local]
+
+`ClienteJuego` puede utilizar un `ServidorJuego` local sin sockets. Esto conserva el flujo lógico de cliente-servidor, pero no debe utilizarse como única validación de comportamiento de red real.
+
+<Card title="Guía: Servidor local" href="/docs/red/v1/guias/servidor-local">
+  Workflow para levantar cliente y servidor dentro del mismo proceso.
+</Card>
+
+## Desconexión [#desconexión]
+
+```csharp
+cliente.Disconnect();
+```
+
+La desconexión cierra la sesión y permite que el runtime libere sus dependencias de transporte.
+
+<Callout title="No limpies el estado a mano sin entender el runtime" type="warn">
+  Si tu juego mantiene referencias propias a jugadores, canales u objetos, enlázalas a los callbacks de ciclo de vida de Eco en lugar de asumir que el orden de destrucción de Unity será suficiente.
+</Callout>
+
+## Correspondencia con TNet [#correspondencia-con-tnet]
+
+| Eco            | TNet          | Responsabilidad |
+| -------------- | ------------- | --------------- |
+| `ClienteJuego` | `GameClient`  | Runtime cliente |
+| `ProtocoloTcp` | `TcpProtocol` | Transporte TCP  |
+| `ProtocoloUdp` | `UdpProtocol` | Transporte UDP  |
+| `Jugador`      | `Player`      | Participante    |
+
+## Referencias [#referencias]
+
+<Cards>
+  <Card title="Primer cliente" href="/docs/red/v1/guias/primer-cliente">
+    Integración mínima de cliente.
+  </Card>
+
+  <Card title="Transporte" href="/docs/red/v1/transporte">
+    Protocolos y serialización.
+  </Card>
+
+  <Card title="Eco" href="https://github.com/Nervelink/eco">
+    Implementación actual.
+  </Card>
+</Cards>
+
+
+# Runtime (/docs/red/v1/runtime)
+
+
+
+# Runtime [#runtime]
+
+El runtime reúne los procesos que hacen funcionar Eco durante una sesión: el cliente, el servidor y la conexión local entre ambos.
+
+<Card title="Cliente" href="/docs/red/v1/runtime/cliente">
+  Conexión, procesamiento de paquetes y gestión de la sesión de red.
+</Card>
+
+<Card title="Servidor" href="/docs/red/v1/runtime/servidor">
+  Estado autoritativo, jugadores, canales y procesamiento del servidor.
+</Card>
+
+<Card title="Servidor local" href="/docs/red/v1/runtime/servidor-local">
+  Ejecutar cliente y servidor dentro del mismo proceso sin sockets.
+</Card>
+
+
+# Servidor en profundidad (/docs/red/v1/runtime/servidor-en-profundidad)
+
+
+
+# Servidor en profundidad [#servidor-en-profundidad]
+
+`ServidorJuego` concentra la lógica de servidor: conexiones, jugadores, canales, RFC, persistencia, transporte y administración. La implementación actual mantiene colecciones separadas para jugadores y canales y utiliza TCP como transporte principal, con UDP opcional. fileciteturn233file0
+
+## Responsabilidades [#responsabilidades]
+
+```text
+ServidorJuego
+├── Conexiones
+├── Jugadores
+├── Canales
+├── RFC / paquetes
+├── Persistencia
+├── TCP / UDP
+└── Administración
+```
+
+Esto es importante para no trasladar lógica de servidor al cliente por comodidad.
+
+## Ciclo de vida [#ciclo-de-vida]
+
+El servidor puede iniciarse mediante su API de arranque, aceptar conexiones, autenticar jugadores y permanecer activo hasta recibir una orden de parada. Los callbacks `onPlayerConnect`, `onPlayerDisconnect` y `onShutdown` permiten conectar lógica del juego al ciclo de vida. fileciteturn233file0
+
+## Jugadores y canales [#jugadores-y-canales]
+
+El servidor mantiene una lista y un diccionario de jugadores, y otra pareja para canales activos. Esto permite iteración ordenada y búsquedas por ID sin mezclar ambos conceptos. fileciteturn233file0
+
+Un jugador puede pertenecer a varios canales; por ello el servidor debe evaluar el canal concreto de cada operación.
+
+## Persistencia [#persistencia]
+
+`ServidorJuego` hereda de `ArchivoServidor` y mantiene un archivo de mundo, funciones de lectura/escritura reemplazables y un ciclo de guardado. También dispone de `Sleep(bool)` para liberar memoria de canales sin jugadores y `Wake()` para restaurarlos. fileciteturn233file0
+
+## Multihilo [#multihilo]
+
+El servidor puede ejecutarse multihilo. `isMultiThreaded` refleja la configuración de compilación. Cualquier integración que acceda directamente a estructuras del servidor debe respetar esta realidad y no asumir que todo ocurre en el hilo principal de Unity. fileciteturn233file0
+
+## Paquetes personalizados [#paquetes-personalizados]
+
+Los paquetes que no procesa el servidor por defecto pueden llegar a `onCustomPacket`. Esto permite extender el protocolo sin modificar el núcleo, siempre que la extensión mantenga un contrato claro de serialización y seguridad. fileciteturn233file0
+
+## Estado del servidor [#estado-del-servidor]
+
+El servidor también mantiene `serverData`, que es distinto de los datos de un jugador y de los datos de un canal. El ámbito debe quedar claro en el diseño:
+
+```text
+Servidor
+└── Datos globales
+
+Canal
+└── Datos del canal
+
+Jugador
+└── Datos del jugador
+
+Objeto
+└── Datos del objeto
+```
+
+## Referencias [#referencias]
+
+<Card title="Persistencia" href="/docs/red/v1/persistencia">
+  Guardar y restaurar el estado del servidor.
+</Card>
+
+<Card title="Servidor" href="/docs/red/v1/runtime/servidor">
+  Referencia general de `ServidorJuego`.
+</Card>
+
+
+# Servidor local (/docs/red/v1/runtime/servidor-local)
+
+
+
+# Servidor local [#servidor-local]
+
+Eco permite ejecutar `ClienteJuego` y `ServidorJuego` dentro del mismo proceso. El flujo lógico de red se conserva, pero el transporte utiliza colas internas en lugar de sockets.
+
+```text
+ClienteJuego
+    │
+    │ Queue<Buffer>
+    ▼
+ServidorJuego
+```
+
+## Uso [#uso]
+
+Este modo resulta útil para pruebas, herramientas, partidas locales y escenarios donde no es necesario abrir puertos de red.
+
+```csharp
+cliente.Connect(servidor);
+```
+
+## Ventajas [#ventajas]
+
+El modo local permite probar el comportamiento cliente-servidor sin depender de una conexión TCP real y mantiene separadas las responsabilidades de ambos extremos.
+
+## Diferencia con una conexión remota [#diferencia-con-una-conexión-remota]
+
+| Local               | Remoto                         |
+| ------------------- | ------------------------------ |
+| Mismo proceso       | Procesos normalmente separados |
+| Colas internas      | TCP / UDP                      |
+| Sin sockets         | Sockets de red                 |
+| Mismo modelo lógico | Mismo modelo lógico            |
+
+
+# Servidor (/docs/red/v1/runtime/servidor)
+
+
+
+# Servidor [#servidor]
+
+`ServidorJuego` concentra la lógica autoritativa de Eco: conexiones, jugadores, canales, objetos, paquetes, persistencia y servicios auxiliares.
+
+<Callout title="Principio de autoridad" type="info">
+  El cliente puede solicitar una operación, pero el servidor es quien debe decidir si esa operación modifica el estado compartido cuando las reglas del juego requieren autoridad central.
+</Callout>
+
+## Responsabilidades [#responsabilidades]
+
+<Cards>
+  <Card title="Conexiones">
+    Acepta jugadores y mantiene sus estados de sesión.
+  </Card>
+
+  <Card title="Canales">
+    Mantiene los ámbitos activos y coordina jugadores, objetos y estado.
+  </Card>
+
+  <Card title="Persistencia">
+    Guarda y restaura el estado del mundo y puede dormir canales sin jugadores.
+  </Card>
+
+  <Card title="Extensión">
+    Permite interceptar paquetes no gestionados mediante `onCustomPacket`.
+  </Card>
+</Cards>
+
+## Ciclo de vida [#ciclo-de-vida]
+
+<div className="fd-steps">
+  <div className="fd-step">
+    ### Preparación [#preparación-step]
+
+    Configura identidad del servidor, persistencia, administración y transporte.
+  </div>
+
+  <div className="fd-step">
+    ### Arranque [#arranque-step]
+
+    `Start()` prepara TCP y el UDP opcional y activa el procesamiento de red.
+  </div>
+
+  <div className="fd-step">
+    ### Aceptación [#aceptación-step]
+
+    `Listen()` mantiene la escucha de nuevas conexiones TCP y crea el estado asociado al participante.
+  </div>
+
+  <div className="fd-step">
+    ### Operación [#operación-step]
+
+    El servidor procesa paquetes, actualiza jugadores y canales y ejecuta las operaciones autoritativas.
+  </div>
+
+  <div className="fd-step">
+    ### Cierre [#cierre-step]
+
+    La detención del servidor finaliza las conexiones y permite guardar el estado si la configuración lo requiere.
+  </div>
+</div>
+
+## Jugadores [#jugadores]
+
+El servidor mantiene estructuras separadas para iterar y para resolver participantes por ID o endpoint.
+
+```text
+Jugador
+├── ID
+├── Endpoint
+├── Nombre
+├── Datos
+└── Canales
+```
+
+Esto permite que un jugador sea tratado como participante lógico independientemente de la representación física de la conexión.
+
+## Canales [#canales]
+
+Los canales activos se almacenan en listas y diccionarios para combinar iteración y acceso rápido.
+
+```text
+ServidorJuego
+├── Canal 10
+│   ├── jugadores
+│   ├── objetos
+│   └── estado
+└── Canal 20
+    ├── jugadores
+    ├── objetos
+    └── estado
+```
+
+El mismo jugador puede pertenecer a más de un canal.
+
+## Persistencia y memoria [#persistencia-y-memoria]
+
+`ServidorJuego` dispone de un archivo de mundo y de funciones reemplazables de lectura/escritura.
+
+`Sleep()` reduce la memoria utilizada por canales sin jugadores y `Wake()` permite restaurarlos. El servidor también puede realizar este tipo de reducción durante procesos de guardado.
+
+<Callout title="Persistencia no significa mantener todo en RAM" type="idea">
+  Un canal persistente puede existir lógicamente aunque no todos sus datos permanezcan activos en memoria todo el tiempo.
+</Callout>
+
+## Procesamiento multihilo [#procesamiento-multihilo]
+
+La implementación contempla ejecución multihilo y expone `isMultiThreaded` según la configuración de compilación.
+
+<Tabs items="['Multihilo', 'Un solo hilo']">
+  <Tab value="Multihilo">
+    Es el comportamiento normal. El servidor puede procesar red y trabajo auxiliar fuera del hilo principal.
+  </Tab>
+
+  <Tab value="Un solo hilo">
+    La directiva `SINGLE_THREADED` permite una configuración donde el procesamiento se coordina desde el ciclo de actualización.
+  </Tab>
+</Tabs>
+
+<Callout title="Integración con Unity" type="warn">
+  No asumas que todo callback del servidor ocurre en el hilo principal de Unity. El código que acceda a objetos de Unity debe considerar explícitamente su contexto de ejecución.
+</Callout>
+
+## Paquetes personalizados [#paquetes-personalizados]
+
+Cuando el servidor recibe un paquete que no procesa internamente puede utilizar `onCustomPacket`.
+
+```csharp
+servidor.onCustomPacket = (jugador, buffer, reader, request, reliable) =>
+{
+    // Interpretar una extensión de protocolo propia.
+};
+```
+
+Las extensiones deberían definir claramente versión, serialización, permisos y comportamiento ante datos inválidos.
+
+## Administración y lobby [#administración-y-lobby]
+
+El servidor puede mantener una lista de administradores y enlazarse con un servidor de lobby mediante `enlaceLobbyLink`.
+
+Estas funciones son servicios alrededor de la sesión, no sustitutos del modelo de canales.
+
+## Servidor local [#servidor-local]
+
+`ServidorJuego` puede conectarse a un `ClienteJuego` local, utilizando colas internas en lugar de sockets.
+
+Consulta [Servidor local](/docs/red/v1/runtime/servidor-local) y [la guía correspondiente](/docs/red/v1/guias/servidor-local).
+
+## Relación con TNet [#relación-con-tnet]
+
+| Eco                   | TNet         | Responsabilidad   |
+| --------------------- | ------------ | ----------------- |
+| `ServidorJuego`       | `GameServer` | Runtime servidor  |
+| `Jugador` / `Entidad` | `Player`     | Participante      |
+| `Canal`               | `Channel`    | Ámbito compartido |
+| `Paquete`             | `Packet`     | Protocolo         |
+
+## Referencias [#referencias]
+
+<Cards>
+  <Card title="Servidor en profundidad" href="/docs/red/v1/runtime/servidor-en-profundidad">
+    Detalles de implementación, persistencia y concurrencia.
+  </Card>
+
+  <Card title="Persistencia" href="/docs/red/v1/persistencia">
+    Estado y almacenamiento del servidor.
+  </Card>
+
+  <Card title="Servidor local" href="/docs/red/v1/guias/servidor-local">
+    Pruebas cliente-servidor dentro del mismo proceso.
+  </Card>
+</Cards>
+
+
 # Callbacks (/docs/red/v1/steam/callbacks)
 
 
@@ -14851,719 +14214,1209 @@ El modelo corresponde al de los protocolos TCP y UDP de TNet, pero Eco utiliza `
 </Card>
 
 
-# Cliente avanzado (/docs/red/v1/runtime/cliente-avanzado)
+# Animación y audio (/docs/personaje/v1/fundamentos/animacion-y-audio)
 
 
 
-# Cliente avanzado [#cliente-avanzado]
+`AnimacionPersonaje` y `AudioPersonaje` son capas de presentación. El controlador no necesita conocer los clips concretos para resolver su movimiento.
 
-`ClienteJuego` centraliza el estado de sesión del cliente: conexión, jugador local, canales, datos del servidor y jugador, TCP, UDP y colas. La implementación expone además el estado de unión a canales y soporte para servidor local sin sockets. fileciteturn216file0
+## Animación [#animación]
 
-## Estados importantes [#estados-importantes]
-
-```text
-Desconectado
-   ↓
-Intentando conectar
-   ↓
-Conectado
-   ↓
-Uniéndose a canales
-   ↓
-Activo en uno o varios canales
-```
-
-No confundas `isConnected`, `isJoiningChannel` e `isInChannel`: representan estados distintos.
-
-## Canales [#canales]
-
-`channels` contiene los canales actuales y `IsJoiningChannel(id)` / `IsInChannel(id)` permiten consultar un canal concreto. Esto es fundamental en un cliente multicanal.
-
-## Datos del jugador [#datos-del-jugador]
-
-`playerData` y `SetPlayerData` proporcionan almacenamiento asociado al jugador, separado del `Nodo` de un objeto. `SyncPlayerData()` permite forzar la sincronización del árbol completo. fileciteturn216file0
-
-## Datos del servidor [#datos-del-servidor]
-
-`serverData` representa configuración global asociada al servidor. No debe utilizarse como sustituto del estado de una partida o del estado individual de un jugador.
-
-## Ping y métricas [#ping-y-métricas]
-
-El cliente expone `ping`, bytes y paquetes enviados/recibidos y el tiempo del servidor. Estos valores son útiles para diagnóstico y telemetría, pero no deben utilizarse directamente como lógica de gameplay sin una estrategia de tolerancia a latencia.
-
-## Desconexión [#desconexión]
-
-La desconexión debe tratarse como un cambio de estado de la sesión. Los objetos y canales locales pueden quedar inválidos aunque referencias de Unity sigan existiendo; la integración debe escuchar los eventos apropiados y limpiar su estado.
-
-## Referencias [#referencias]
-
-<Card title="Cliente" href="/docs/red/v1/runtime/cliente">
-  Referencia general del cliente.
-</Card>
-
-<Card title="Diagnosticar una conexión" href="/docs/red/v1/guias/diagnosticar-conexion">
-  Workflow práctico de diagnóstico.
-</Card>
-
-
-# Cliente (/docs/red/v1/runtime/cliente)
-
-
-
-# Cliente [#cliente]
-
-`ClienteJuego` contiene la lógica cliente de Eco: conexión, procesamiento de paquetes, canales, jugador local, transporte y modo servidor local.
-
-<Callout title="Fachada frente a implementación" type="info">
-  Desde gameplay normalmente trabajarás con la fachada `Eco` y componentes de alto nivel. `ClienteJuego` es el runtime que mantiene el estado y ejecuta las operaciones de red.
-</Callout>
-
-## Anatomía [#anatomía]
-
-<Cards>
-  <Card title="Conexión">
-    Gestiona TCP y las etapas del handshake.
-  </Card>
-
-  <Card title="Canales">
-    Mantiene los canales activos y las solicitudes de unión pendientes.
-  </Card>
-
-  <Card title="Jugador local">
-    Expone identidad, nombre y `playerData` del participante local.
-  </Card>
-
-  <Card title="Transporte">
-    Utiliza TCP como camino principal, UDP cuando está disponible y `IConnection` para conexiones personalizadas.
-  </Card>
-</Cards>
-
-## Estados de sesión [#estados-de-sesión]
+`AnimacionPersonaje` recibe referencias del controlador y del `Animator` y actualiza sus variables críticas desde el estado de movimiento.
 
 ```text
-isTryingToConnect
-        │
-        ▼
-   isConnected
-        │
-        ├── isJoiningChannel
-        │        │
-        │        ▼
-        └──── isInChannel
+Jugador / Personaje
+       ↓
+estado + velocidad
+       ↓
+AnimacionPersonaje
+       ↓
+Animator
 ```
 
-Estos estados no son intercambiables. Estar conectado no implica pertenecer a un canal.
+## Audio [#audio]
 
-## Conexión [#conexión]
+`AudioPersonaje` utiliza el movimiento, locomoción y eventos del personaje para reproducir pasos, salto y otros efectos.
 
-<div className="fd-steps">
-  <div className="fd-step">
-    ### Iniciar [#iniciar-step]
+## Recomendación [#recomendación]
 
-    ```csharp
-    cliente.Connect(endpoint);
-    ```
-  </div>
+Mantén las reglas de gameplay fuera de estas capas. Una animación puede cambiar sin alterar la forma en que `Jugador` calcula su velocidad.
 
-  <div className="fd-step">
-    ### Esperar el handshake [#esperar-el-handshake-step]
+## Eventos [#eventos]
 
-    `Connect` sólo inicia el proceso. Comprueba `isConnected` antes de usar operaciones que requieren una sesión confirmada.
-  </div>
+El controlador puede notificar eventos como el aterrizaje. La presentación puede reaccionar a ellos para reproducir sonido o modificar animaciones sin convertirlos en parte del cálculo de locomoción.
 
-  <div className="fd-step">
-    ### Comprobar el estado [#comprobar-el-estado-step]
 
-    ```csharp
-    if (cliente.isConnected)
-    {
-        // Puede solicitarse una operación dependiente del servidor.
-    }
-    ```
-  </div>
-</div>
+# Arquitectura (/docs/personaje/v1/fundamentos/arquitectura)
 
-## Canales [#canales]
 
-El cliente mantiene una colección de canales y otra de identificadores que todavía se están uniendo.
 
-```csharp
-bool dentro = cliente.IsInChannel(10);
-bool pendiente = cliente.IsJoiningChannel(10);
-Canal canal = cliente.GetChannel(10);
-```
-
-Puede participar simultáneamente en varios canales:
-
-```csharp
-cliente.JoinChannel(10, "Mundo", true, 100, "");
-cliente.JoinChannel(20, "Partida", false, 4, "");
-```
-
-Consulta [Canales](/docs/red/v1/modelo/canales) para entender qué significa esta pertenencia.
-
-## Transporte [#transporte]
-
-<Tabs items="['TCP', 'UDP', 'IConnection']">
-  <Tab value="TCP">
-    Es el transporte principal de la sesión y del protocolo fiable.
-  </Tab>
-
-  <Tab value="UDP">
-    Es opcional y se utiliza cuando la configuración y la plataforma permiten tráfico de baja latencia.
-  </Tab>
-
-  <Tab value="IConnection">
-    Permite abstraer la conexión subyacente para integraciones personalizadas que no utilizan directamente el socket estándar.
-  </Tab>
-</Tabs>
-
-## Procesamiento de paquetes [#procesamiento-de-paquetes]
-
-El cliente recibe datos y los convierte en `Paquete` y operaciones de runtime.
+El módulo está organizado por responsabilidades. El controlador calcula la intención y el estado de movimiento; `Locomocion` encapsula el movimiento físico; los sensores proporcionan información del entorno; animación y audio presentan el resultado.
 
 ```text
-bytes
-  ↓
-Buffer
-  ↓
-Paquete
-  ↓
-ClienteJuego
-  ↓
-Canal / Objeto / Jugador
+Entrada / Ruta
+      ↓
+Controlador
+      ↓
+Locomocion ← Sensores
+      ↓
+Transform
+      ↓
+Animación / Audio
 ```
 
-`ClienteJuego` mantiene además contadores de paquetes y bytes enviados/recibidos. Su implementación contempla opciones para limitar y perfilar el trabajo realizado por frame.
+## Capas principales [#capas-principales]
 
-## Tiempo y diagnóstico [#tiempo-y-diagnóstico]
+| Capa                 | Responsabilidad                                   |
+| -------------------- | ------------------------------------------------- |
+| `Jugador`            | Control humano, salto, aire y estados del jugador |
+| `Personaje`          | Movimiento por ruta y gravedad                    |
+| `Locomocion`         | Aplicación y ajuste del movimiento físico         |
+| `Sensor`             | Detección de suelo, superficies y entorno         |
+| `DetectorTecho`      | Detección específica de techos para el jugador    |
+| `AnimacionPersonaje` | Traducción de estado a Animator                   |
+| `AudioPersonaje`     | Pasos, salto y eventos de movimiento              |
+| `SuavizadoPosicion`  | Transición visual de posición                     |
+| `SuavizadoRotacion`  | Transición visual de rotación                     |
 
-El cliente expone información como:
+## Ciclo de actualización [#ciclo-de-actualización]
 
-```csharp
-cliente.serverTime;
-cliente.serverUptime;
-cliente.ping;
-cliente.sentPackets;
-cliente.receivedPackets;
-```
+`Jugador` y `Personaje` separan trabajo entre `Update`, `FixedUpdate` y `LateUpdate`. La entrada y presentación se actualizan en el ciclo de frame; la resolución del movimiento y gravedad utiliza `FixedUpdate`; los sensores se actualizan después del movimiento cuando corresponde.
 
-Estos valores son útiles para diagnóstico, pero no deben utilizarse como fuente única de verdad para reglas de gameplay.
+## Por qué está separado [#por-qué-está-separado]
 
-## Datos del jugador [#datos-del-jugador]
-
-El cliente distingue entre datos del objeto y datos del participante:
-
-```csharp
-cliente.playerData;
-cliente.SetPlayerData("perfil/nivel", 12);
-cliente.SyncPlayerData();
-```
-
-Consulta [Sincronizar los datos del jugador](/docs/red/v1/guias/sincronizar-jugador).
-
-## Servidor local [#servidor-local]
-
-`ClienteJuego` puede utilizar un `ServidorJuego` local sin sockets. Esto conserva el flujo lógico de cliente-servidor, pero no debe utilizarse como única validación de comportamiento de red real.
-
-<Card title="Guía: Servidor local" href="/docs/red/v1/guias/servidor-local">
-  Workflow para levantar cliente y servidor dentro del mismo proceso.
-</Card>
-
-## Desconexión [#desconexión]
-
-```csharp
-cliente.Disconnect();
-```
-
-La desconexión cierra la sesión y permite que el runtime libere sus dependencias de transporte.
-
-<Callout title="No limpies el estado a mano sin entender el runtime" type="warn">
-  Si tu juego mantiene referencias propias a jugadores, canales u objetos, enlázalas a los callbacks de ciclo de vida de Eco en lugar de asumir que el orden de destrucción de Unity será suficiente.
-</Callout>
-
-## Correspondencia con TNet [#correspondencia-con-tnet]
-
-| Eco            | TNet          | Responsabilidad |
-| -------------- | ------------- | --------------- |
-| `ClienteJuego` | `GameClient`  | Runtime cliente |
-| `ProtocoloTcp` | `TcpProtocol` | Transporte TCP  |
-| `ProtocoloUdp` | `UdpProtocol` | Transporte UDP  |
-| `Jugador`      | `Player`      | Participante    |
-
-## Referencias [#referencias]
-
-<Cards>
-  <Card title="Primer cliente" href="/docs/red/v1/guias/primer-cliente">
-    Integración mínima de cliente.
-  </Card>
-
-  <Card title="Transporte" href="/docs/red/v1/transporte">
-    Protocolos y serialización.
-  </Card>
-
-  <Card title="Eco" href="https://github.com/Nervelink/eco">
-    Implementación actual.
-  </Card>
-</Cards>
+La separación permite sustituir una fuente de movimiento sin reescribir la presentación. Un NPC puede utilizar una ruta mientras un jugador utiliza entrada humana y ambos reutilizan la misma locomoción, sensores y animación.
 
 
-# Runtime (/docs/red/v1/runtime)
+# Controladores (/docs/personaje/v1/fundamentos/controladores)
 
 
 
-# Runtime [#runtime]
+## Personaje [#personaje]
 
-El runtime reúne los procesos que hacen funcionar Eco durante una sesión: el cliente, el servidor y la conexión local entre ambos.
+`Personaje` está orientado a personajes que reciben posiciones objetivo mediante `camino`, representado por una lista de `PuntoRuta`.
 
-<Card title="Cliente" href="/docs/red/v1/runtime/cliente">
-  Conexión, procesamiento de paquetes y gestión de la sesión de red.
-</Card>
+Su responsabilidad principal es calcular el vector hacia el punto actual, aplicar velocidad de movimiento y procesar gravedad.
 
-<Card title="Servidor" href="/docs/red/v1/runtime/servidor">
-  Estado autoritativo, jugadores, canales y procesamiento del servidor.
-</Card>
+## Jugador [#jugador]
 
-<Card title="Servidor local" href="/docs/red/v1/runtime/servidor-local">
-  Ejecutar cliente y servidor dentro del mismo proceso sin sockets.
-</Card>
+`Jugador` añade control directo mediante `ControladorEntradaJugador`. Además incorpora salto, control aéreo, fricción, pendientes y estados como suelo, deslizamiento, ascenso, descenso y salto.
+
+## Comparación [#comparación]
+
+| Característica     | Personaje                     | Jugador                      |
+| ------------------ | ----------------------------- | ---------------------------- |
+| Ruta por puntos    | Sí                            | No es su mecanismo principal |
+| Entrada humana     | No                            | Sí                           |
+| Salto              | No es el foco                 | Sí                           |
+| Control aéreo      | Básico/no específico          | Sí                           |
+| Cámara relativa    | No                            | Sí, mediante `trCamara`      |
+| Detección de techo | No                            | Sí                           |
+| Animación          | Sí                            | Sí                           |
+| Audio              | Puede reutilizar presentación | Sí, integrado en `Jugador`   |
+
+## Elección recomendada [#elección-recomendada]
+
+Usa `Jugador` para el personaje controlado directamente por el usuario. Usa `Personaje` para actores que siguen rutas o para una base sencilla de movimiento que después sea especializada por otro controlador.
 
 
-# Servidor en profundidad (/docs/red/v1/runtime/servidor-en-profundidad)
+# Entrada del jugador (/docs/personaje/v1/fundamentos/entrada-del-jugador)
 
 
 
-# Servidor en profundidad [#servidor-en-profundidad]
-
-`ServidorJuego` concentra la lógica de servidor: conexiones, jugadores, canales, RFC, persistencia, transporte y administración. La implementación actual mantiene colecciones separadas para jugadores y canales y utiliza TCP como transporte principal, con UDP opcional. fileciteturn233file0
-
-## Responsabilidades [#responsabilidades]
+`Jugador` no acopla la lógica de movimiento a una acción concreta del teclado o mando. Utiliza `ControladorEntradaJugador` como capa intermedia.
 
 ```text
-ServidorJuego
-├── Conexiones
-├── Jugadores
-├── Canales
-├── RFC / paquetes
-├── Persistencia
-├── TCP / UDP
-└── Administración
-```
-
-Esto es importante para no trasladar lógica de servidor al cliente por comodidad.
-
-## Ciclo de vida [#ciclo-de-vida]
-
-El servidor puede iniciarse mediante su API de arranque, aceptar conexiones, autenticar jugadores y permanecer activo hasta recibir una orden de parada. Los callbacks `onPlayerConnect`, `onPlayerDisconnect` y `onShutdown` permiten conectar lógica del juego al ciclo de vida. fileciteturn233file0
-
-## Jugadores y canales [#jugadores-y-canales]
-
-El servidor mantiene una lista y un diccionario de jugadores, y otra pareja para canales activos. Esto permite iteración ordenada y búsquedas por ID sin mezclar ambos conceptos. fileciteturn233file0
-
-Un jugador puede pertenecer a varios canales; por ello el servidor debe evaluar el canal concreto de cada operación.
-
-## Persistencia [#persistencia]
-
-`ServidorJuego` hereda de `ArchivoServidor` y mantiene un archivo de mundo, funciones de lectura/escritura reemplazables y un ciclo de guardado. También dispone de `Sleep(bool)` para liberar memoria de canales sin jugadores y `Wake()` para restaurarlos. fileciteturn233file0
-
-## Multihilo [#multihilo]
-
-El servidor puede ejecutarse multihilo. `isMultiThreaded` refleja la configuración de compilación. Cualquier integración que acceda directamente a estructuras del servidor debe respetar esta realidad y no asumir que todo ocurre en el hilo principal de Unity. fileciteturn233file0
-
-## Paquetes personalizados [#paquetes-personalizados]
-
-Los paquetes que no procesa el servidor por defecto pueden llegar a `onCustomPacket`. Esto permite extender el protocolo sin modificar el núcleo, siempre que la extensión mantenga un contrato claro de serialización y seguridad. fileciteturn233file0
-
-## Estado del servidor [#estado-del-servidor]
-
-El servidor también mantiene `serverData`, que es distinto de los datos de un jugador y de los datos de un canal. El ámbito debe quedar claro en el diseño:
-
-```text
-Servidor
-└── Datos globales
-
-Canal
-└── Datos del canal
-
+Input del usuario
+      ↓
+ControladorEntradaJugador
+      ↓
 Jugador
-└── Datos del jugador
-
-Objeto
-└── Datos del objeto
-```
-
-## Referencias [#referencias]
-
-<Card title="Persistencia" href="/docs/red/v1/persistencia">
-  Guardar y restaurar el estado del servidor.
-</Card>
-
-<Card title="Servidor" href="/docs/red/v1/runtime/servidor">
-  Referencia general de `ServidorJuego`.
-</Card>
-
-
-# Servidor local (/docs/red/v1/runtime/servidor-local)
-
-
-
-# Servidor local [#servidor-local]
-
-Eco permite ejecutar `ClienteJuego` y `ServidorJuego` dentro del mismo proceso. El flujo lógico de red se conserva, pero el transporte utiliza colas internas en lugar de sockets.
-
-```text
-ClienteJuego
-    │
-    │ Queue<Buffer>
-    ▼
-ServidorJuego
-```
-
-## Uso [#uso]
-
-Este modo resulta útil para pruebas, herramientas, partidas locales y escenarios donde no es necesario abrir puertos de red.
-
-```csharp
-cliente.Connect(servidor);
+      ↓
+Movimiento / salto
 ```
 
 ## Ventajas [#ventajas]
 
-El modo local permite probar el comportamiento cliente-servidor sin depender de una conexión TCP real y mantiene separadas las responsabilidades de ambos extremos.
+* permite cambiar el backend de entrada sin reescribir el controlador;
+* separa intención de resolución física;
+* facilita pruebas del movimiento sin depender directamente de UI o dispositivos.
 
-## Diferencia con una conexión remota [#diferencia-con-una-conexión-remota]
+## Movimiento relativo a cámara [#movimiento-relativo-a-cámara]
 
-| Local               | Remoto                         |
-| ------------------- | ------------------------------ |
-| Mismo proceso       | Procesos normalmente separados |
-| Colas internas      | TCP / UDP                      |
-| Sin sockets         | Sockets de red                 |
-| Mismo modelo lógico | Mismo modelo lógico            |
+`Jugador.trCamara` puede definir una referencia para calcular el movimiento respecto a la orientación de la cámara. Si no se asigna, el controlador utiliza sus propios ejes.
 
+## Salto [#salto]
 
-# Servidor (/docs/red/v1/runtime/servidor)
+`Jugador` distingue entre salto pulsado, mantenido y soltado y utiliza `velSalto` y `duracionSalto` para controlar la respuesta. Esto permite implementar saltos variables sin mezclar la lectura de entrada con la aplicación física.
 
 
+# Fundamentos (/docs/personaje/v1/fundamentos/index)
 
-# Servidor [#servidor]
 
-`ServidorJuego` concentra la lógica autoritativa de Eco: conexiones, jugadores, canales, objetos, paquetes, persistencia y servicios auxiliares.
-
-<Callout title="Principio de autoridad" type="info">
-  El cliente puede solicitar una operación, pero el servidor es quien debe decidir si esa operación modifica el estado compartido cuando las reglas del juego requieren autoridad central.
-</Callout>
-
-## Responsabilidades [#responsabilidades]
 
 <Cards>
-  <Card title="Conexiones">
-    Acepta jugadores y mantiene sus estados de sesión.
+  <Card title="Arquitectura" href="/docs/personaje/v1/fundamentos/arquitectura">
+    Cómo se separan control, locomoción, sensores y presentación.
   </Card>
 
-  <Card title="Canales">
-    Mantiene los ámbitos activos y coordina jugadores, objetos y estado.
+  <Card title="Controladores" href="/docs/personaje/v1/fundamentos/controladores">
+    Diferencias entre `Personaje` y `Jugador`.
   </Card>
 
-  <Card title="Persistencia">
-    Guarda y restaura el estado del mundo y puede dormir canales sin jugadores.
+  <Card title="Locomoción y sensores" href="/docs/personaje/v1/fundamentos/locomocion-y-sensores">
+    Movimiento físico y detección del entorno.
   </Card>
 
-  <Card title="Extensión">
-    Permite interceptar paquetes no gestionados mediante `onCustomPacket`.
+  <Card title="Entrada del jugador" href="/docs/personaje/v1/fundamentos/entrada-del-jugador">
+    Separación entre input e implementación del movimiento.
+  </Card>
+
+  <Card title="Animación y audio" href="/docs/personaje/v1/fundamentos/animacion-y-audio">
+    Presentación basada en el estado del controlador.
+  </Card>
+
+  <Card title="Suavizado" href="/docs/personaje/v1/fundamentos/suavizado">
+    Transiciones visuales de posición y rotación.
   </Card>
 </Cards>
 
-## Ciclo de vida [#ciclo-de-vida]
 
-<div className="fd-steps">
-  <div className="fd-step">
-    ### Preparación [#preparación-step]
+# Locomoción y sensores (/docs/personaje/v1/fundamentos/locomocion-y-sensores)
 
-    Configura identidad del servidor, persistencia, administración y transporte.
-  </div>
 
-  <div className="fd-step">
-    ### Arranque [#arranque-step]
 
-    `Start()` prepara TCP y el UDP opcional y activa el procesamiento de red.
-  </div>
+`Locomocion` es la capa que recibe la velocidad calculada por el controlador y se encarga de afinar y aplicar el movimiento sobre el GameObject.
 
-  <div className="fd-step">
-    ### Aceptación [#aceptación-step]
-
-    `Listen()` mantiene la escucha de nuevas conexiones TCP y crea el estado asociado al participante.
-  </div>
-
-  <div className="fd-step">
-    ### Operación [#operación-step]
-
-    El servidor procesa paquetes, actualiza jugadores y canales y ejecuta las operaciones autoritativas.
-  </div>
-
-  <div className="fd-step">
-    ### Cierre [#cierre-step]
-
-    La detención del servidor finaliza las conexiones y permite guardar el estado si la configuración lo requiere.
-  </div>
-</div>
-
-## Jugadores [#jugadores]
-
-El servidor mantiene estructuras separadas para iterar y para resolver participantes por ID o endpoint.
+## Flujo [#flujo]
 
 ```text
-Jugador
-├── ID
-├── Endpoint
-├── Nombre
-├── Datos
-└── Canales
+Controlador
+  ↓ velocidad
+Locomocion
+  ↓
+Sensor
+  ↓
+Estado físico
+  ↓
+Movimiento aplicado
 ```
 
-Esto permite que un jugador sea tratado como participante lógico independientemente de la representación física de la conexión.
+## Sensor [#sensor]
 
-## Canales [#canales]
+El sensor comprueba información del entorno necesaria para saber si el personaje está sobre una superficie, cómo responde a pendientes y cuándo deben actualizarse sus comprobaciones.
 
-Los canales activos se almacenan en listas y diccionarios para combinar iteración y acceso rápido.
+Los controladores utilizan métodos como `ComprobarSuelo`, `EnSuelo`, `RangoExtendidoSensor` y `ActualizarSensor` para coordinar estas comprobaciones con el ciclo físico.
+
+## Jugador y pendientes [#jugador-y-pendientes]
+
+`Jugador` añade `limitePendiente` y `gravedadPendiente`. El estado puede pasar a `Deslizando` cuando la superficie excede el límite configurado.
+
+## DetectorTecho [#detectortecho]
+
+`DetectorTecho` es una capa específica del jugador que registra colisiones que representan un techo y permite reaccionar ante golpes verticales durante el salto.
+
+## Por qué no mover todo a un Rigidbody [#por-qué-no-mover-todo-a-un-rigidbody]
+
+La arquitectura mantiene el cálculo de movimiento en los controladores y centraliza la aplicación física en `Locomocion`, lo que facilita reutilizar la misma infraestructura entre distintos tipos de personaje.
+
+
+# Suavizado (/docs/personaje/v1/fundamentos/suavizado)
+
+
+
+El módulo incluye `SuavizadoPosicion` y `SuavizadoRotacion` para evitar transiciones bruscas entre estados de transform.
+
+## Cuándo utilizarlo [#cuándo-utilizarlo]
+
+Es útil cuando una posición o rotación cambia por una fuente discreta: red, teletransporte, cambio de objetivo o actualización externa.
+
+## Qué no hace [#qué-no-hace]
+
+El suavizado no resuelve la autoridad, la predicción ni la sincronización. Sólo decide cómo llegar visualmente de un estado a otro.
 
 ```text
-ServidorJuego
-├── Canal 10
-│   ├── jugadores
-│   ├── objetos
-│   └── estado
-└── Canal 20
-    ├── jugadores
-    ├── objetos
-    └── estado
+Estado recibido
+     ↓
+Suavizado
+     ↓
+Transform visual
 ```
 
-El mismo jugador puede pertenecer a más de un canal.
+En un juego en red puede utilizarse junto a Eco, pero debe permanecer separado del estado autoritativo que se sincroniza.
 
-## Persistencia y memoria [#persistencia-y-memoria]
 
-`ServidorJuego` dispone de un archivo de mundo y de funciones reemplazables de lectura/escritura.
+# ActualizadorRed (/docs/red/v1/avanzado/actualizador-red)
 
-`Sleep()` reduce la memoria utilizada por canales sin jugadores y `Wake()` permite restaurarlos. El servidor también puede realizar este tipo de reducción durante procesos de guardado.
 
-<Callout title="Persistencia no significa mantener todo en RAM" type="idea">
-  Un canal persistente puede existir lógicamente aunque no todos sus datos permanezcan activos en memoria todo el tiempo.
-</Callout>
 
-## Procesamiento multihilo [#procesamiento-multihilo]
+# ActualizadorRed [#actualizadorred]
 
-La implementación contempla ejecución multihilo y expone `isMultiThreaded` según la configuración de compilación.
+`ActualizadorRed` es un scheduler centralizado utilizado por Eco para ejecutar `OnStart`, `OnUpdate`, `OnLateUpdate`, actualizaciones poco frecuentes, callbacks de una sola ejecución y pequeñas coroutines.
 
-<Tabs items="['Multihilo', 'Un solo hilo']">
-  <Tab value="Multihilo">
-    Es el comportamiento normal. El servidor puede procesar red y trabajo auxiliar fuera del hilo principal.
-  </Tab>
+## Por qué existe [#por-qué-existe]
 
-  <Tab value="Un solo hilo">
-    La directiva `SINGLE_THREADED` permite una configuración donde el procesamiento se coordina desde el ciclo de actualización.
-  </Tab>
-</Tabs>
+Unity ejecuta `Update` y `LateUpdate` de cada `MonoBehaviour` habilitado. Cuando un proyecto contiene cientos o miles de componentes pequeños, centralizar parte de esos ciclos puede reducir overhead y mejorar el control del scheduler.
 
-<Callout title="Integración con Unity" type="warn">
-  No asumas que todo callback del servidor ocurre en el hilo principal de Unity. El código que acceda a objetos de Unity debe considerar explícitamente su contexto de ejecución.
-</Callout>
+```text
+MonoBehaviour A ─┐
+MonoBehaviour B ─┼──► ActualizadorRed ─► OnUpdate()
+MonoBehaviour C ─┘
+```
 
-## Paquetes personalizados [#paquetes-personalizados]
-
-Cuando el servidor recibe un paquete que no procesa internamente puede utilizar `onCustomPacket`.
+## Contratos [#contratos]
 
 ```csharp
-servidor.onCustomPacket = (jugador, buffer, reader, request, reliable) =>
+public interface IStartable
 {
-    // Interpretar una extensión de protocolo propia.
-};
+    void OnStart();
+}
+
+public interface IUpdateable
+{
+    void OnUpdate();
+}
+
+public interface ILateUpdateable
+{
+    void OnLateUpdate();
+}
+
+public interface IInfrequentUpdateable
+{
+    void InfrequentUpdate();
+}
 ```
 
-Las extensiones deberían definir claramente versión, serialización, permisos y comportamiento ante datos inválidos.
+## Alta y baja [#alta-y-baja]
 
-## Administración y lobby [#administración-y-lobby]
+```csharp
+ActualizadorRed.AddUpdate(this);
+ActualizadorRed.AddLateUpdate(this);
+ActualizadorRed.AddInfrequentUpdate(this, 0.25f);
 
-El servidor puede mantener una lista de administradores y enlazarse con un servidor de lobby mediante `enlaceLobbyLink`.
+ActualizadorRed.RemoveUpdate(this);
+ActualizadorRed.RemoveLateUpdate(this);
+ActualizadorRed.RemoveInfrequentUpdate(this);
+```
 
-Estas funciones son servicios alrededor de la sesión, no sustitutos del modelo de canales.
+La implementación utiliza conjuntos para las actualizaciones normales y colas auxiliares cuando un objeto se elimina durante el propio recorrido.
 
-## Servidor local [#servidor-local]
+## Una sola ejecución [#una-sola-ejecución]
 
-`ServidorJuego` puede conectarse a un `ClienteJuego` local, utilizando colas internas en lugar de sockets.
+```csharp
+ActualizadorRed.AddOneShot(() =>
+{
+    Debug.Log("Ejecutado en el siguiente Update");
+});
+```
 
-Consulta [Servidor local](/docs/red/v1/runtime/servidor-local) y [la guía correspondiente](/docs/red/v1/guias/servidor-local).
+Esto es útil para diferir una operación al siguiente ciclo sin crear un `MonoBehaviour` adicional.
+
+## Invoke sin MonoBehaviour [#invoke-sin-monobehaviour]
+
+```csharp
+ActualizadorRed.Invoke(() =>
+{
+    Debug.Log("Han pasado 2 segundos");
+}, 2f);
+```
+
+## Coroutines [#coroutines]
+
+El scheduler también puede mantener coroutines basadas en `TareaParalela.EnumFunc` y procesarlas fuera del `MonoBehaviour` que las originó.
+
+## Thread safety [#thread-safety]
+
+La implementación actual permite `THREAD_SAFE_UPDATER`, protegiendo las colecciones internas con lock. Esto es especialmente importante cuando una tarea de red o worker registra callbacks desde otro hilo.
+
+<Callout title="No mezclar con Unity API desde cualquier hilo" type="warn">
+  Que el scheduler sea seguro para registrar callbacks no significa que `UnityEngine` sea thread-safe. Los callbacks que toquen objetos de Unity deben ejecutarse en el hilo de Unity.
+</Callout>
+
+## Relación con Componente [#relación-con-componente]
+
+`Componente.Awake()` registra su inicialización mediante `ActualizadorRed.AddStart(this)`. Por eso la documentación de `Componente` no debe asumir que toda la inicialización de red ocurre directamente en `Start()`.
+
+<Card title="Componente" href="/docs/red/v1/referencia/api/componente">
+  Clase base que utiliza `ActualizadorRed` durante la inicialización.
+</Card>
+
+<Card title="ActualizadorRed.cs" href="https://github.com/Nervelink/eco/blob/main/src/Assets/Pandora/Logica/Nucleo/Core/Red/Cliente/ActualizadorRed.cs">
+  Implementación actual del scheduler.
+</Card>
+
+
+# Editor y herramientas (/docs/red/v1/avanzado/editor-y-herramientas)
+
+
+
+# Editor y herramientas [#editor-y-herramientas]
+
+Eco no es sólo el runtime que ejecuta la red. El ecosistema conserva varias herramientas pensadas para acelerar la configuración, depuración, serialización y análisis del tráfico.
+
+<Callout title="Runtime y editor son cosas distintas" type="info">
+  Una herramienta de editor puede ayudar a generar, inspeccionar o preparar datos, pero no sustituye al runtime de `Eco`, `ClienteJuego` o `ServidorJuego`.
+</Callout>
+
+## Qué entra en esta categoría [#qué-entra-en-esta-categoría]
+
+El material heredado de TNet agrupa aquí varias capacidades:
+
+| Área          | Uso                                                                   |
+| ------------- | --------------------------------------------------------------------- |
+| Configuración | Preparar proyectos y requisitos de ejecución.                         |
+| Diagnóstico   | Inspeccionar estado, paquetes, ancho de banda y errores.              |
+| Serialización | Convertir datos complejos a formatos persistibles.                    |
+| Runtime Code  | Compilar código en tiempo de ejecución cuando el proyecto lo permite. |
+| Profiling     | Detectar operaciones o paquetes demasiado frecuentes.                 |
+
+## Diagnóstico desde Eco [#diagnóstico-desde-eco]
+
+La propia fachada expone información útil para herramientas internas:
+
+```csharp
+int enviados = Eco.PaquetesEnviados;
+int recibidos = Eco.PaquetesRecibidos;
+int bytesEnviados = Eco.BytesEnviados;
+int bytesRecibidos = Eco.BytesRecibidos;
+int ping = Eco.Ping;
+```
+
+Esto permite construir paneles de diagnóstico sin acceder directamente al protocolo.
+
+## Perfilado de paquetes [#perfilado-de-paquetes]
+
+El upstream incluye mecanismos de perfilado y contadores de paquetes. Eco mantiene parte de este enfoque y además expone contadores de tráfico a través de `Eco`.
+
+Un patrón útil durante desarrollo es medir:
+
+```text
+frecuencia de RFC
+      ↓
+bytes enviados / recibidos
+      ↓
+frecuencia de sincronización
+      ↓
+coste de serialización
+      ↓
+impacto en CPU
+```
+
+<Callout title="No confundas más paquetes con más rendimiento" type="warn">
+  Reducir paquetes puede disminuir tráfico, pero también puede aumentar el tamaño de cada mensaje o retrasar información. La optimización debe medirse con latencia, ancho de banda y CPU.
+</Callout>
+
+## Serialización y herramientas de datos [#serialización-y-herramientas-de-datos]
+
+El sistema `Nodo` puede utilizarse para datos jerárquicos y persistencia. El upstream también documenta formatos de texto, binario y compresión LZMA. En Eco, estas capacidades deben considerarse parte de la capa de datos, no del transporte TCP/UDP.
+
+```text
+Nodo
+ ↓
+Serialización
+ ├── texto
+ ├── binario
+ └── binario comprimido
+```
+
+## Runtime Code [#runtime-code]
+
+El soporte de `RuntimeCode` permite compilar código durante la ejecución cuando esta funcionalidad está incluida y configurada en el proyecto.
+
+No debe utilizarse como mecanismo normal para lógica de gameplay. Su utilidad está más relacionada con herramientas, extensibilidad y escenarios donde el código no puede distribuirse previamente.
+
+<Card title="Runtime Code" href="/docs/red/v1/avanzado/runtime-code">
+  Guía de integración y límites del código ejecutado dinámicamente.
+</Card>
 
 ## Relación con TNet [#relación-con-tnet]
 
-| Eco                   | TNet         | Responsabilidad   |
-| --------------------- | ------------ | ----------------- |
-| `ServidorJuego`       | `GameServer` | Runtime servidor  |
-| `Jugador` / `Entidad` | `Player`     | Participante      |
-| `Canal`               | `Channel`    | Ámbito compartido |
-| `Paquete`             | `Packet`     | Protocolo         |
+DeepWiki identifica herramientas de editor para inspeccionar `TNObject`, auto-sincronización, instancias de servidor y exportación de `DataNode`. En Eco, cada una debe considerarse según la implementación que realmente exista en el repositorio; la documentación no asume que una ventana histórica de TNet siga existiendo con el mismo nombre.
 
-## Referencias [#referencias]
-
-<Cards>
-  <Card title="Servidor en profundidad" href="/docs/red/v1/runtime/servidor-en-profundidad">
-    Detalles de implementación, persistencia y concurrencia.
-  </Card>
-
-  <Card title="Persistencia" href="/docs/red/v1/persistencia">
-    Estado y almacenamiento del servidor.
-  </Card>
-
-  <Card title="Servidor local" href="/docs/red/v1/guias/servidor-local">
-    Pruebas cliente-servidor dentro del mismo proceso.
-  </Card>
-</Cards>
+<Card title="DeepWiki · TNet" href="https://deepwiki.com/tasharen/tnet">
+  Usar como referencia histórica de las herramientas upstream.
+</Card>
 
 
-# Arquitectura (/docs/camara/v1/fundamentos/arquitectura)
+# Funciones avanzadas (/docs/red/v1/avanzado)
 
 
 
-`Camara` actúa como orquestador. Mantiene una `VistaCamara` activa, calcula posición y dirección, aplica transiciones, suavizado y cambios de proyección, y coordina el render auxiliar utilizado por el difuminado. fileciteturn412file0
+# Funciones avanzadas [#funciones-avanzadas]
+
+Esta sección reúne capacidades que no necesitas para una integración básica, pero que resultan relevantes cuando el proyecto crece o necesita integraciones específicas.
+
+<Card title="ActualizadorRed" href="/docs/red/v1/avanzado/actualizador-red">
+  Centraliza `OnStart`, `Update`, `LateUpdate`, callbacks one-shot, invocaciones y coroutines para reducir el coste de muchos `MonoBehaviour`.
+</Card>
+
+<Card title="Sincronizar Rigidbody" href="/docs/red/v1/avanzado/sincronizar-rigidbody">
+  Sincronización orientada a física de Unity y separación entre propietario y observadores.
+</Card>
+
+<Card title="Runtime Code" href="/docs/red/v1/avanzado/runtime-code">
+  Compilación y ejecución de código C# en runtime para casos de modding y extensibilidad.
+</Card>
+
+<Card title="Lobby" href="/docs/red/v1/avanzado/lobby">
+  Descubrimiento y anuncio de servidores mediante el sistema de lobby de Eco.
+</Card>
+
+<Card title="Steam y conexiones personalizadas" href="/docs/red/v1/avanzado/steam-y-conexiones">
+  Integración con Steam Networking y sustitución de sockets mediante `IConnection`.
+</Card>
+
+<Card title="UPnP y NAT" href="/docs/red/v1/avanzado/upnp">
+  Herramientas para descubrimiento de direcciones y apertura de puertos en routers compatibles.
+</Card>
+
+<Callout title="No añadas una capa avanzada por defecto" type="info">
+  Estas herramientas existen para resolver necesidades concretas. Empieza por la API normal de `Eco` y añade estas capacidades cuando el problema que intentas resolver realmente las necesite.
+</Callout>
+
+
+# Lobby y descubrimiento (/docs/red/v1/avanzado/lobby-y-discovery)
+
+
+
+# Lobby y descubrimiento [#lobby-y-descubrimiento]
+
+El lobby y el servidor de juego resuelven problemas diferentes. El lobby ayuda a encontrar o anunciar servidores; el servidor de juego mantiene la partida y su estado.
 
 ```text
-VistaCamara
+Cliente
+  │
+  ├── Lobby / Discovery ──► lista de servidores
+  │
+  └── Servidor de juego ──► conexión de gameplay
+```
+
+<Callout title="El lobby no es la partida" type="info">
+  Un servidor de lobby puede actuar como directorio o punto de descubrimiento. La autoridad sobre jugadores, canales y objetos continúa perteneciendo al servidor de juego.
+</Callout>
+
+## Flujo recomendado [#flujo-recomendado]
+
+<Steps>
+  <Step>
+    ### Descubrir servidores [#descubrir-servidores]
+
+    Consulta el servicio de lobby o el mecanismo de descubrimiento disponible.
+  </Step>
+
+  <Step>
+    ### Elegir un servidor [#elegir-un-servidor]
+
+    Selecciona el endpoint de gameplay según latencia, región, capacidad o estado anunciado.
+  </Step>
+
+  <Step>
+    ### Conectar directamente [#conectar-directamente]
+
+    Usa `Eco.Conectar(...)` contra el servidor de juego elegido.
+  </Step>
+
+  <Step>
+    ### Entrar en un canal [#entrar-en-un-canal]
+
+    Una vez conectada la sesión, la lógica de partida pasa a los canales de Eco.
+  </Step>
+</Steps>
+
+## Heartbeats y estado anunciado [#heartbeats-y-estado-anunciado]
+
+El material upstream describe mecanismos de lobby que utilizan mensajes de control, ping y actualizaciones del estado de los servidores. El objetivo es evitar que el directorio necesite replicar todo el estado de la partida.
+
+```text
+Servidor de juego
+   │
+   ├── nombre
+   ├── jugadores
+   ├── capacidad
+   ├── estado
+   └── endpoint
+          ↓
+       Lobby
+          ↓
+       Clientes
+```
+
+## Cuándo necesitas un lobby [#cuándo-necesitas-un-lobby]
+
+No todos los proyectos lo requieren.
+
+| Arquitectura               | Lobby                                 |
+| -------------------------- | ------------------------------------- |
+| Cliente → IP fija          | No                                    |
+| Servidor dedicado listado  | Normalmente sí                        |
+| Matchmaking propio         | Depende                               |
+| LAN                        | Puede sustituirse por discovery local |
+| Steam / plataforma externa | Puede recaer en la plataforma         |
+
+## Discovery no equivale a NAT traversal [#discovery-no-equivale-a-nat-traversal]
+
+Encontrar un servidor y conseguir que un cliente pueda alcanzarlo son problemas diferentes. UPnP, port forwarding, Steam Networking y otras técnicas pertenecen a la segunda parte.
+
+<Card title="UPnP y NAT" href="/docs/red/v1/avanzado/upnp">
+  Conectividad y exposición del servidor.
+</Card>
+
+<Card title="Steam y conexiones" href="/docs/red/v1/avanzado/steam-y-conexiones">
+  Transportes de plataforma y conexiones personalizadas.
+</Card>
+
+## Relación con TNet [#relación-con-tnet]
+
+DeepWiki mantiene páginas separadas para lobby cliente, lobby servidor y discovery. En Eco la documentación debe conservar esa separación conceptual, pero las APIs deben seguir las implementaciones reales disponibles en el repositorio de Eco.
+
+<Card title="DeepWiki · Lobby y discovery" href="https://deepwiki.com/tasharen/tnet">
+  Referencia upstream para arquitectura de lobby y descubrimiento.
+</Card>
+
+
+# Lobby (/docs/red/v1/avanzado/lobby)
+
+
+
+# Lobby [#lobby]
+
+La carpeta `Sala` implementa la comunicación entre servidores de juego y un servicio de lobby. Su objetivo es anunciar servidores disponibles y permitir que los clientes consulten la lista sin conocer de antemano sus endpoints.
+
+## Arquitectura [#arquitectura]
+
+```text
+ServidorJuego
+     │
+     ▼
+EnlaceLobby
+     │
+     ▼
+LobbyServidor
+     ▲
+     │
+LobbyCliente
+     │
+     ▼
+Juego
+```
+
+La implementación incluye variantes TCP y UDP para el enlace.
+
+## Cuándo utilizarlo [#cuándo-utilizarlo]
+
+Un lobby tiene sentido cuando el juego necesita:
+
+* lista pública de partidas;
+* descubrimiento de servidores;
+* actualización automática de jugadores y endpoints;
+* separación entre el servicio de descubrimiento y el servidor de gameplay.
+
+No necesitas lobby para una conexión directa a IP.
+
+## Datos publicados [#datos-publicados]
+
+El servidor puede anunciar información como nombre, número de jugadores, ID de juego y endpoints de conexión. La comunicación entre lobby y game server no debe confundirse con el canal donde sucede la partida.
+
+<Callout title="Lobby ≠ canal" type="info">
+  El lobby descubre servidores. El canal organiza jugadores y estado dentro de un servidor de juego. Son dos niveles diferentes.
+</Callout>
+
+## Componentes [#componentes]
+
+```text
+Sala/
+├── EnlaceLobby
+├── EnlaceLobbyTcp
+├── EnlaceLobbyUdp
+├── LobbyCliente
+├── LobbyClienteTcp
+├── LobbyClienteUdp
+└── LobbyServidor
+```
+
+<Card title="Sistema de lobby" href="https://github.com/Nervelink/eco/tree/main/src/Assets/Pandora/Logica/Nucleo/Core/Red/Sala">
+  Código fuente actual del subsistema.
+</Card>
+
+<Card title="ServidorJuego" href="/docs/red/v1/referencia/api/servidor-juego">
+  Integración del lobby desde el servidor.
+</Card>
+
+
+# Runtime Code (/docs/red/v1/avanzado/runtime-code)
+
+
+
+# Runtime Code [#runtime-code]
+
+Eco incluye una carpeta `RuntimeCode` para compilar y cargar código C# durante la ejecución. Es una capacidad especializada y debe tratarse como una superficie de extensibilidad, no como una forma habitual de implementar gameplay.
+
+## Arquitectura [#arquitectura]
+
+```text
+Código fuente
     ↓
-Camara
-├── posición
-├── rotación
-├── proyección
-├── transición
-├── suavizado
-└── difuminado
+CodeCompiler
+    ↓
+Compilación
+    ↓
+Assembly dinámico
+    ↓
+RuntimeBehaviour / driver
+    ↓
+Juego
 ```
 
-La arquitectura separa las decisiones de la vista de la ejecución física de la cámara. Esto permite reutilizar una misma implementación para cámara normal, minimapa, combate u otros estilos declarados por el módulo. fileciteturn411file0
+La solución incluye infraestructura para compilación, carga de assemblies y reporte de errores.
+
+## Cuándo utilizarlo [#cuándo-utilizarlo]
+
+Casos razonables:
+
+* modding;
+* herramientas internas;
+* contenido definido por usuarios;
+* scripts dinámicos que no pueden compilarse con el proyecto principal.
+
+No es una buena opción para sustituir el código normal de un sistema que conoces de antemano.
+
+<Callout title="Seguridad" type="warn">
+  Ejecutar C# generado o recibido externamente equivale a ejecutar código con los permisos del proceso. Nunca trates código de mods desconocidos como contenido de datos inocente.
+</Callout>
+
+## Flujo recomendado [#flujo-recomendado]
+
+<Steps>
+  <Step>
+    ### Validar origen [#validar-origen]
+
+    Comprueba que el código procede de una fuente de confianza.
+  </Step>
+
+  <Step>
+    ### Compilar [#compilar]
+
+    Utiliza `CodeCompiler` y registra los errores de compilación.
+  </Step>
+
+  <Step>
+    ### Cargar [#cargar]
+
+    Añade el assembly al runtime mediante el sistema de carga correspondiente.
+  </Step>
+
+  <Step>
+    ### Crear comportamiento [#crear-comportamiento]
+
+    Utiliza `RuntimeBehaviour` o el driver dinámico para asociar el código a un objeto.
+  </Step>
+</Steps>
+
+## Fuente [#fuente]
+
+<Card title="RuntimeCode" href="https://github.com/Nervelink/eco/tree/main/src/Assets/Pandora/Logica/Nucleo/Core/Red/RuntimeCode">
+  Implementación de la infraestructura de código dinámico.
+</Card>
 
 
-# Difuminado (/docs/camara/v1/fundamentos/difuminado)
+# Servidor interno (/docs/red/v1/avanzado/servidor-interno)
 
 
 
-El módulo genera una `RenderTexture` auxiliar y ejecuta un algoritmo de difuminado para ocultar o suavizar elementos de la escena cuando interfieren con la vista. `Camara` expone la textura mediante `VentanaDifuminada` y controla cuándo necesita actualizarse. fileciteturn414file0
+# Servidor interno [#servidor-interno]
 
-El flujo es:
+`Servidor` y `ServidorJuego` forman el lado servidor del runtime de Eco. El primero integra el servidor con Unity; el segundo contiene la lógica de juego y gestión de clientes, canales y estado.
+
+## Capas [#capas]
 
 ```text
-Camera
-  ↓
-RenderTexture
-  ↓
-IAlgoritmoDifuminado
-  ↓
-VentanaDifuminada
+Eco
+ │
+ └── Servidor
+       │
+       └── ServidorJuego
+             ├── Jugadores
+             ├── Canales
+             ├── Objetos
+             ├── Datos
+             ├── Persistencia
+             └── Protocolos TCP / UDP
 ```
 
-La implementación actual utiliza `AlgoritmoDifuminado.DifuminadoEscalable`, respaldado por `AlgoritmoEscalable`, y dispone de configuración específica para el algoritmo. fileciteturn418file0
+`ServidorJuego` puede funcionar como servidor local o como núcleo independiente dentro de un proceso servidor.
 
-## Coste [#coste]
+## Flujo de una conexión [#flujo-de-una-conexión]
 
-El difuminado implica renderizado adicional. `Resolucion`, `RegionDifuminada` y `actualizacionMax` permiten limitar coste de memoria y frecuencia de actualización. No conviene ejecutarlo a máxima resolución y máxima frecuencia cuando la escena no lo necesita.
+<Steps>
+  <Step>
+    ### Aceptar la conexión [#aceptar-la-conexión]
 
+    El protocolo TCP establece la conexión inicial y crea el contexto del cliente.
+  </Step>
 
-# Fundamentos (/docs/camara/v1/fundamentos/index)
+  <Step>
+    ### Verificar al jugador [#verificar-al-jugador]
 
+    Se negocian versión, identidad y datos iniciales antes de entrar en la lógica normal de juego.
+  </Step>
 
+  <Step>
+    ### Crear o recuperar la participación [#crear-o-recuperar-la-participación]
 
-En esta sección se explica cómo `Camara` combina vistas, transiciones, suavizado, proyección y difuminado.
+    El servidor representa al cliente como `Jugador` y gestiona su pertenencia a `Canal`.
+  </Step>
 
-<Cards>
-  <Card title="Arquitectura" href="/docs/camara/v1/fundamentos/arquitectura">
-    Modelo general del módulo.
-  </Card>
+  <Step>
+    ### Procesar paquetes [#procesar-paquetes]
 
-  <Card title="Vistas" href="/docs/camara/v1/fundamentos/vistas">
-    Contextos reutilizables de cámara.
-  </Card>
+    Las solicitudes se convierten en operaciones de canal, objetos, datos, RFC, archivos o control del servidor.
+  </Step>
+</Steps>
 
-  <Card title="Transiciones" href="/docs/camara/v1/fundamentos/transiciones">
-    Cambios inmediatos e interpolados.
-  </Card>
+## Canales y autoridad [#canales-y-autoridad]
 
-  <Card title="Difuminado" href="/docs/camara/v1/fundamentos/difuminado">
-    Render auxiliar para obstáculos.
-  </Card>
-</Cards>
-
-
-# Proyección y propiedades (/docs/camara/v1/fundamentos/proyeccion-y-propiedades)
-
-
-
-La vista activa determina si la cámara trabaja en proyección ortográfica o perspectiva. `Camara` aplica este dato sobre la `Camera` de Unity y actualiza `orthographicSize` o `fieldOfView` según corresponda. fileciteturn414file0
+El servidor mantiene los canales como unidades lógicas aisladas. Cada canal tiene sus propios jugadores, objetos y datos.
 
 ```text
-Vista
- ├── Ortográfica → dimension → orthographicSize
- └── Perspectiva  → FOV       → fieldOfView
+Servidor
+├── Canal 100
+│   ├── Jugadores
+│   ├── Objetos
+│   └── Datos
+│
+└── Canal 200
+    ├── Jugadores
+    ├── Objetos
+    └── Datos
 ```
 
-Durante una transición, las propiedades pueden interpolarse hasta alcanzar el valor de la vista destino. Esto evita que cambiar de perspectiva a ortográfica implique necesariamente un salto visual.
+La conexión de un jugador puede participar en varios canales, por lo que el servidor no debe modelar un jugador como perteneciente exclusivamente a una única sala.
 
+## Persistencia [#persistencia]
 
-# Suavizado (/docs/camara/v1/fundamentos/suavizado)
+El servidor puede guardar estado de canales, objetos persistentes, datos de jugadores y operaciones remotas guardadas. Esto explica por qué Eco no trata la red y la persistencia como dos sistemas completamente separados.
 
+<Callout title="Persistencia por capas" type="idea">
+  No todo lo que existe en memoria debe guardarse. La persistencia depende de si el canal, objeto, dato o RFC ha sido marcado para conservarse.
+</Callout>
 
+## Modo de baja memoria [#modo-de-baja-memoria]
 
-`Camara` admite dos estrategias de suavizado para la posición: `Lineal` y `Progresivo`. La rotación utiliza interpolación esférica. fileciteturn414file0
+El material de TNet documenta un modo de bajo consumo de memoria que descarga datos de canales vacíos para reducir el footprint del servidor. En Eco debe considerarse una característica dependiente de la implementación actual del servidor antes de habilitarse en producción.
 
-| Tipo         | Uso                                  |
-| ------------ | ------------------------------------ |
-| `Lineal`     | Interpolación basada en velocidad    |
-| `Progresivo` | `SmoothDamp` con tiempo de respuesta |
-
-Además, la cámara puede extrapolar posición y rotación cuando la configuración lo requiere. Estas opciones deben utilizarse con criterio: la extrapolación puede hacer que la cámara anticipe un objetivo que todavía no se ha confirmado.
-
-`velLineal`, `tiempoProgresivo` y `velSuavizado` controlan respectivamente la respuesta de posición lineal, posición progresiva y rotación.
-
-
-# Transiciones (/docs/camara/v1/fundamentos/transiciones)
-
-
-
-`CambiarVista(VistaCamara vista, float duracion)` permite cambiar la vista de forma instantánea o mediante una transición temporal. La clase guarda la posición y dirección iniciales y calcula la interpolación hasta el objetivo. fileciteturn414file0
+La idea es:
 
 ```text
-Vista A
-  ↓
-posición / dirección inicial
-  ↓
-transición
-  ↓
-Vista B
+Último jugador abandona
+        ↓
+Canal sin participantes
+        ↓
+Guardar estado
+        ↓
+Liberar memoria de la representación activa
+        ↓
+Recargar cuando vuelva un jugador
 ```
 
-Una duración de `0` aplica el cambio directamente. Una duración positiva utiliza interpolación de posición y rotación.
+## Servidor local [#servidor-local]
 
-La transición es independiente del suavizado posterior: primero se resuelve el cambio de vista y después la cámara puede seguir suavizando posición o rotación según la configuración.
+El servidor interno también puede ejecutarse dentro del mismo proceso de Unity. Esto permite conectar un `ClienteJuego` contra el servidor local sin depender de sockets externos.
+
+<Card title="Servidor local" href="/docs/red/v1/guias/servidor-local">
+  Workflow práctico para pruebas locales.
+</Card>
+
+## Código fuente [#código-fuente]
+
+<Card title="ServidorJuego.cs" href="https://github.com/Nervelink/eco/blob/main/src/Assets/Pandora/Logica/Nucleo/Core/Red/Servidor/ServidorJuego.cs">
+  Implementación principal del servidor de juego.
+</Card>
+
+<Card title="Servidor.cs" href="https://github.com/Nervelink/eco/blob/main/src/Assets/Pandora/Logica/Nucleo/Core/Red/Servidor/Servidor.cs">
+  Integración del servidor con el runtime de Unity.
+</Card>
 
 
-# Vistas (/docs/camara/v1/fundamentos/vistas)
+# Sincronizar Rigidbody (/docs/red/v1/avanzado/sincronizar-rigidbody)
 
 
 
-Una `VistaCamara` representa una configuración lógica de cámara. `Camara` la activa y consulta para obtener posición, dirección y propiedades de proyección.
+# Sincronizar Rigidbody [#sincronizar-rigidbody]
 
-El flujo conceptual es:
+`SincronizarRB` está orientado a objetos cuyo movimiento depende de la física de Unity. El objetivo no es transmitir cada detalle del motor físico, sino mantener una representación suficientemente próxima entre propietario y observadores.
+
+## Modelo [#modelo]
 
 ```text
-VistaCamara
+Propietario
+Rigidbody local
+    │
+    ├── posición
+    ├── rotación
+    ├── velocidad
+    └── velocidad angular
+           │
+           ▼
+       Eco / red
+           │
+     ┌─────┴─────┐
+     ▼           ▼
+ Observador A  Observador B
+```
+
+## Autoridad [#autoridad]
+
+El propietario es quien debe producir el estado físico autoritativo. Los demás clientes reciben actualizaciones y las aplican a su copia.
+
+Esto evita que dos motores de física distintos intenten corregir simultáneamente el mismo objeto.
+
+## Suavizado [#suavizado]
+
+Las actualizaciones de red llegan discretamente, mientras que Unity simula continuamente. Por ello un sincronizador físico normalmente combina:
+
+* recepción de muestras;
+* interpolación;
+* corrección cuando la diferencia supera un umbral;
+* actualización de velocidad para continuar la simulación local.
+
+## Cuándo utilizarlo [#cuándo-utilizarlo]
+
+Es adecuado para:
+
+* vehículos;
+* proyectiles físicos;
+* objetos arrastrables;
+* props dinámicos;
+* cuerpos que necesitan continuidad visual.
+
+No es la mejor solución para entidades que realmente deberían ser controladas por un estado lógico determinista.
+
+<Callout title="No sincronices física sin diseñar autoridad" type="warn">
+  Enviar posición, velocidad y rotación desde todos los clientes crea una lucha de autoridades. Decide primero quién controla el cuerpo y qué datos son realmente necesarios.
+</Callout>
+
+## Relación con TransformSuave [#relación-con-transformsuave]
+
+Para objetos sin simulación física, `TransformSuave` cubre una necesidad similar con una estrategia más sencilla de interpolación visual.
+
+<Card title="SincronizarRB.cs" href="https://github.com/Nervelink/eco/blob/main/src/Assets/Pandora/Logica/Nucleo/Core/Red/Cliente/SincronizarRB.cs">
+  Implementación actual.
+</Card>
+
+<Card title="TransformSuave" href="/docs/red/v1/avanzado/transform-suave">
+  Consulta el suavizado de transformaciones no físicas.
+</Card>
+
+
+# Steam y conexiones personalizadas (/docs/red/v1/avanzado/steam-y-conexiones)
+
+
+
+# Steam y conexiones personalizadas [#steam-y-conexiones-personalizadas]
+
+Eco separa la lógica de cliente/servidor de la implementación física de la conexión mediante `IConnection`. Esto permite integrar transportes alternativos sin reescribir el protocolo superior.
+
+## Modelo [#modelo]
+
+```text
+Eco / ClienteJuego
+        │
+        ▼
+    IConnection
+      /     \
+   TCP       Steam
+```
+
+El protocolo superior sigue trabajando con paquetes y buffers mientras cambia la capa de transporte.
+
+## Conexión personalizada [#conexión-personalizada]
+
+La fachada de Eco expone `ProtocoloPersonalizado`:
+
+```csharp
+Eco.ProtocoloPersonalizado = miConexion;
+```
+
+Al asignar una implementación, Eco pasa al estado de verificación y envía el handshake de identidad sobre la conexión proporcionada.
+
+<Callout title="La conexión personalizada no cambia el protocolo" type="info">
+  `IConnection` sustituye el transporte. No convierte automáticamente el protocolo de Eco en otro protocolo ni elimina las reglas de canales, objetos o sincronización.
+</Callout>
+
+## Steam [#steam]
+
+El repositorio incluye un módulo `Steam` y referencias a paquetes standalone de Steam Networking. La integración está diseñada para transportar la comunicación de Eco utilizando la infraestructura de Steam en lugar de depender únicamente de sockets directos.
+
+## Casos de uso [#casos-de-uso]
+
+* juegos distribuidos mediante Steam;
+* NAT traversal gestionado por Steam;
+* conexiones entre usuarios sin publicar endpoints TCP directamente;
+* integración del networking con una API de transporte existente.
+
+## Fuentes [#fuentes]
+
+<Card title="Steam" href="https://github.com/Nervelink/eco/tree/main/src/Assets/Pandora/Logica/Nucleo/Core/Red/Steam">
+  Código y material de integración Steam.
+</Card>
+
+<Card title="ClienteJuego" href="/docs/red/v1/referencia/api/cliente-juego">
+  Punto donde se integra `IConnection`.
+</Card>
+
+
+# TransformSuave (/docs/red/v1/avanzado/transform-suave)
+
+
+
+# TransformSuave [#transformsuave]
+
+`TransformSuave` está pensado para ocultar la naturaleza discreta de las actualizaciones de red. En lugar de aplicar cada muestra inmediatamente, utiliza el historial recibido para mover la representación visual de forma continua.
+
+## Problema [#problema]
+
+```text
+Red
+  muestra A──────muestra B──────muestra C
+       ↓              ↓              ↓
+gameObject ──salto───salto──────────salto
+```
+
+La interpolación convierte las muestras discretas en movimiento continuo.
+
+## Patrón [#patrón]
+
+```text
+Estado recibido
+      ↓
+Guardar muestra
+      ↓
+Calcular tiempo objetivo
+      ↓
+Interpolar
+      ↓
+Transform visual
+```
+
+## Cuándo usarlo [#cuándo-usarlo]
+
+Es apropiado para personajes remotos, proyectiles visuales, objetos decorativos y cámaras que sólo deben seguir una posición remota.
+
+Para un `Rigidbody` utiliza [Sincronizar Rigidbody](/docs/red/v1/avanzado/sincronizar-rigidbody).
+
+## Autoridad [#autoridad]
+
+`TransformSuave` no decide quién es propietario. Sólo suaviza la representación local de un estado que procede de la red.
+
+<Callout title="Interpolación no es corrección de estado" type="info">
+  El suavizado puede ocultar pequeños errores visuales, pero no corrige una discrepancia lógica. La autoridad y sincronización deben estar resueltas antes de interpolar.
+</Callout>
+
+<Card title="TransformSuave.cs" href="https://github.com/Nervelink/eco/blob/main/src/Assets/Pandora/Logica/Nucleo/Core/Red/Cliente/TransformSuave.cs">
+  Implementación actual.
+</Card>
+
+
+# Transportes personalizados (/docs/red/v1/avanzado/transportes-personalizados)
+
+
+
+# Transportes personalizados [#transportes-personalizados]
+
+Eco separa la API de alto nivel de la conexión física mediante `IConnection`. Esta abstracción es una de las ideas de TNet que conviene conservar porque permite sustituir TCP/UDP o integrar plataformas externas sin reescribir `Eco`, `Objeto` y `Componente`.
+
+## Idea general [#idea-general]
+
+```text
+Gameplay
    ↓
-ActivarVista()
+Eco / Objeto / Componente
    ↓
-ObtenerPosicion()
-ObtenerDireccion()
+Paquete / Buffer
    ↓
-Camara
+IConnection
+   ↓
+Steam Networking / transporte propio / integración externa
 ```
 
-Una vista puede representar diferentes contextos del juego: cámara normal, minimapa, combate u otros estilos. El módulo se diseñó precisamente alrededor de esta separación de estilos. fileciteturn411file0
+El gameplay no debería saber si un paquete ha viajado por una implementación concreta.
 
-La ventaja es que cambiar de vista no obliga a reemplazar el componente `Camara`; se cambia el proveedor de posición, dirección y propiedades.
+## Activación [#activación]
+
+Eco expone `ProtocoloPersonalizado` para instalar una implementación de `IConnection`.
+
+```csharp
+Eco.ProtocoloPersonalizado = miConexion;
+```
+
+La conexión personalizada debe respetar el contrato de Eco y devolver el comportamiento esperado por el cliente. Una implementación incorrecta puede parecer funcional en conexión inicial y fallar posteriormente con canales, paquetes o cierres.
+
+## Cuándo utilizarlo [#cuándo-utilizarlo]
+
+Un transporte personalizado tiene sentido cuando:
+
+* una plataforma exige una API propia de networking;
+* Steam Networking debe sustituir el socket tradicional;
+* necesitas un relay o servicio externo;
+* quieres integrar una capa de transporte corporativa o de consola;
+* necesitas controlar cómo se crean y consumen los endpoints.
+
+Para un juego estándar LAN/WAN no conviene introducir esta capa sin necesidad.
+
+## Qué no debe cambiar [#qué-no-debe-cambiar]
+
+Aunque cambies el transporte, estas abstracciones deben seguir funcionando igual:
+
+```text
+Canal
+Jugador
+Objeto
+Componente
+RFC
+Objetivo
+Nodo
+Paquete
+```
+
+Si el gameplay necesita conocer detalles de `IConnection`, probablemente la abstracción está filtrándose demasiado arriba.
+
+## Steam [#steam]
+
+La integración con Steam es un caso particular de transporte/plataforma. Steam puede aportar identidad, matchmaking o comunicación, pero no conviene mezclar automáticamente esos conceptos con el modelo de `Canal` de Eco.
+
+Un diseño limpio separa:
+
+```text
+Steam
+├── identidad de plataforma
+├── descubrimiento / sesión
+└── transporte si se utiliza
+
+Eco
+├── Jugador
+├── Canal
+├── Objeto
+├── RFC
+└── estado sincronizado
+```
+
+## Diagnóstico [#diagnóstico]
+
+Cuando una implementación personalizada conecta pero no funciona correctamente, comprueba en este orden:
+
+<Steps>
+  <Step>
+    ### Conectividad [#conectividad]
+
+    Verifica que la conexión alcanza el estado conectado de Eco.
+  </Step>
+
+  <Step>
+    ### Paquetes [#paquetes]
+
+    Verifica que un `Buffer` enviado vuelve al receptor sin truncado ni modificación.
+  </Step>
+
+  <Step>
+    ### Orden [#orden]
+
+    Comprueba que la conexión conserva las garantías esperadas por la parte fiable del protocolo.
+  </Step>
+
+  <Step>
+    ### Cierre [#cierre]
+
+    Prueba desconexión manual, pérdida de enlace, cambio de escena y cierre de aplicación.
+  </Step>
+</Steps>
+
+<Callout title="El transporte no debe reinventar Eco" type="warn">
+  `IConnection` está pensado para sustituir la capa física de comunicación, no para crear un segundo sistema de canales, objetos o RPC paralelo.
+</Callout>
+
+<Card title="Steam y conexiones" href="/docs/red/v1/avanzado/steam-y-conexiones">
+  Integración específica con Steam y plataformas externas.
+</Card>
+
+<Card title="Arquitectura" href="/docs/red/v1/fundamentos/arquitectura">
+  Dónde encaja `IConnection` dentro del sistema.
+</Card>
+
+
+# UPnP y NAT (/docs/red/v1/avanzado/upnp)
+
+
+
+# UPnP y NAT [#upnp-y-nat]
+
+`UPnP` permite a una aplicación solicitar al router la creación de un mapeo de puertos sin que el usuario tenga que configurar manualmente el forwarding.
+
+## El problema [#el-problema]
+
+Un servidor puede escuchar correctamente en su máquina y, sin embargo, no ser accesible desde Internet porque el router utiliza NAT.
+
+```text
+Internet
+   │
+Router NAT
+   │
+   └── PC / servidor
+```
+
+El puerto debe estar accesible desde el exterior para que clientes remotos puedan conectarse directamente.
+
+## Qué aporta UPnP [#qué-aporta-upnp]
+
+```text
+Servidor
+   ↓
+UPnP
+   ↓
+Router
+   ↓
+Regla NAT
+   ↓
+Puerto público → servidor local
+```
+
+No todos los routers admiten UPnP y algunas redes lo deshabilitan por seguridad.
+
+## Flujo recomendado [#flujo-recomendado]
+
+<Steps>
+  <Step>
+    ### Detectar soporte [#detectar-soporte]
+
+    Comprueba que exista un dispositivo UPnP compatible antes de intentar crear reglas.
+  </Step>
+
+  <Step>
+    ### Resolver dirección [#resolver-dirección]
+
+    Determina la dirección LAN y el puerto TCP/UDP que utilizará Eco.
+  </Step>
+
+  <Step>
+    ### Crear mapeo [#crear-mapeo]
+
+    Solicita al router el forwarding para el puerto correspondiente.
+  </Step>
+
+  <Step>
+    ### Verificar desde fuera [#verificar-desde-fuera]
+
+    La existencia de la regla no garantiza que el ISP o firewall permita el tráfico. Prueba desde otra red.
+  </Step>
+</Steps>
+
+<Callout title="UPnP no sustituye un diagnóstico de red" type="warn">
+  CGNAT, firewalls, doble NAT o políticas del router pueden impedir conexiones entrantes aunque la solicitud UPnP sea correcta.
+</Callout>
+
+<Card title="UPnP.cs" href="https://github.com/Nervelink/eco/blob/main/src/Assets/Pandora/Logica/Nucleo/Core/Red/Utilidades/UPnP.cs">
+  Implementación actual de las utilidades UPnP.
+</Card>
 
 
 # Cambiar de vista (/docs/camara/v1/guias/cambiar-vista)
@@ -15869,6 +15722,153 @@ En términos de arquitectura, la vista debe responder a:
 * si posición, rotación y propiedades deben suavizarse.
 
 Esto permite que el componente `Camara` permanezca estable mientras el contexto cambia.
+
+
+# Arquitectura (/docs/camara/v1/fundamentos/arquitectura)
+
+
+
+`Camara` actúa como orquestador. Mantiene una `VistaCamara` activa, calcula posición y dirección, aplica transiciones, suavizado y cambios de proyección, y coordina el render auxiliar utilizado por el difuminado. fileciteturn412file0
+
+```text
+VistaCamara
+    ↓
+Camara
+├── posición
+├── rotación
+├── proyección
+├── transición
+├── suavizado
+└── difuminado
+```
+
+La arquitectura separa las decisiones de la vista de la ejecución física de la cámara. Esto permite reutilizar una misma implementación para cámara normal, minimapa, combate u otros estilos declarados por el módulo. fileciteturn411file0
+
+
+# Difuminado (/docs/camara/v1/fundamentos/difuminado)
+
+
+
+El módulo genera una `RenderTexture` auxiliar y ejecuta un algoritmo de difuminado para ocultar o suavizar elementos de la escena cuando interfieren con la vista. `Camara` expone la textura mediante `VentanaDifuminada` y controla cuándo necesita actualizarse. fileciteturn414file0
+
+El flujo es:
+
+```text
+Camera
+  ↓
+RenderTexture
+  ↓
+IAlgoritmoDifuminado
+  ↓
+VentanaDifuminada
+```
+
+La implementación actual utiliza `AlgoritmoDifuminado.DifuminadoEscalable`, respaldado por `AlgoritmoEscalable`, y dispone de configuración específica para el algoritmo. fileciteturn418file0
+
+## Coste [#coste]
+
+El difuminado implica renderizado adicional. `Resolucion`, `RegionDifuminada` y `actualizacionMax` permiten limitar coste de memoria y frecuencia de actualización. No conviene ejecutarlo a máxima resolución y máxima frecuencia cuando la escena no lo necesita.
+
+
+# Fundamentos (/docs/camara/v1/fundamentos/index)
+
+
+
+En esta sección se explica cómo `Camara` combina vistas, transiciones, suavizado, proyección y difuminado.
+
+<Cards>
+  <Card title="Arquitectura" href="/docs/camara/v1/fundamentos/arquitectura">
+    Modelo general del módulo.
+  </Card>
+
+  <Card title="Vistas" href="/docs/camara/v1/fundamentos/vistas">
+    Contextos reutilizables de cámara.
+  </Card>
+
+  <Card title="Transiciones" href="/docs/camara/v1/fundamentos/transiciones">
+    Cambios inmediatos e interpolados.
+  </Card>
+
+  <Card title="Difuminado" href="/docs/camara/v1/fundamentos/difuminado">
+    Render auxiliar para obstáculos.
+  </Card>
+</Cards>
+
+
+# Proyección y propiedades (/docs/camara/v1/fundamentos/proyeccion-y-propiedades)
+
+
+
+La vista activa determina si la cámara trabaja en proyección ortográfica o perspectiva. `Camara` aplica este dato sobre la `Camera` de Unity y actualiza `orthographicSize` o `fieldOfView` según corresponda. fileciteturn414file0
+
+```text
+Vista
+ ├── Ortográfica → dimension → orthographicSize
+ └── Perspectiva  → FOV       → fieldOfView
+```
+
+Durante una transición, las propiedades pueden interpolarse hasta alcanzar el valor de la vista destino. Esto evita que cambiar de perspectiva a ortográfica implique necesariamente un salto visual.
+
+
+# Suavizado (/docs/camara/v1/fundamentos/suavizado)
+
+
+
+`Camara` admite dos estrategias de suavizado para la posición: `Lineal` y `Progresivo`. La rotación utiliza interpolación esférica. fileciteturn414file0
+
+| Tipo         | Uso                                  |
+| ------------ | ------------------------------------ |
+| `Lineal`     | Interpolación basada en velocidad    |
+| `Progresivo` | `SmoothDamp` con tiempo de respuesta |
+
+Además, la cámara puede extrapolar posición y rotación cuando la configuración lo requiere. Estas opciones deben utilizarse con criterio: la extrapolación puede hacer que la cámara anticipe un objetivo que todavía no se ha confirmado.
+
+`velLineal`, `tiempoProgresivo` y `velSuavizado` controlan respectivamente la respuesta de posición lineal, posición progresiva y rotación.
+
+
+# Transiciones (/docs/camara/v1/fundamentos/transiciones)
+
+
+
+`CambiarVista(VistaCamara vista, float duracion)` permite cambiar la vista de forma instantánea o mediante una transición temporal. La clase guarda la posición y dirección iniciales y calcula la interpolación hasta el objetivo. fileciteturn414file0
+
+```text
+Vista A
+  ↓
+posición / dirección inicial
+  ↓
+transición
+  ↓
+Vista B
+```
+
+Una duración de `0` aplica el cambio directamente. Una duración positiva utiliza interpolación de posición y rotación.
+
+La transición es independiente del suavizado posterior: primero se resuelve el cambio de vista y después la cámara puede seguir suavizando posición o rotación según la configuración.
+
+
+# Vistas (/docs/camara/v1/fundamentos/vistas)
+
+
+
+Una `VistaCamara` representa una configuración lógica de cámara. `Camara` la activa y consulta para obtener posición, dirección y propiedades de proyección.
+
+El flujo conceptual es:
+
+```text
+VistaCamara
+   ↓
+ActivarVista()
+   ↓
+ObtenerPosicion()
+ObtenerDireccion()
+   ↓
+Camara
+```
+
+Una vista puede representar diferentes contextos del juego: cámara normal, minimapa, combate u otros estilos. El módulo se diseñó precisamente alrededor de esta separación de estilos. fileciteturn411file0
+
+La ventaja es que cambiar de vista no obliga a reemplazar el componente `Camara`; se cambia el proveedor de posición, dirección y propiedades.
 
 
 # APIs de bajo nivel (/docs/red/v1/referencia/api/bajo-nivel)
