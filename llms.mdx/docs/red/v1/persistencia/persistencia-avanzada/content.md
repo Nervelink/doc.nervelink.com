@@ -41,15 +41,13 @@ Las RMR también pueden formar parte del estado persistente. Esto permite expres
 ```text
 Creación
   ↓
-RFC de configuración
+Operaciones RMR persistentes
   ↓
-RFC de estado
-  ↓
-Guardar
+Guardar estado del canal
   ↓
 Cliente nuevo
   ↓
-Reproducir estado necesario
+Reconstruir el estado necesario
 ```
 
 El objetivo `Objetivo.SoloPersistente` permite conservar la operación en el servidor sin reenviarla inmediatamente a los clientes actuales.
@@ -94,18 +92,27 @@ El tiempo de carga aumenta a cambio de reducir memoria.
 El servidor puede exportar un grupo de objetos y recuperar posteriormente la información necesaria para recrearlo.
 
 ```csharp
-Eco.ExportarObjetos(objetos, datos =>
+using Nvl.Red;
+
+Lista<Objeto> objetos = new Lista<Objeto>();
+// Añade aquí las referencias a los objetos del grupo que quieras exportar.
+
+Eco.ExportarObjetos(objetos, (byte[] datos) =>
 {
-    // Guardar los datos exportados.
+    // Guardar los bytes exportados.
 });
 ```
 
 Y posteriormente:
 
 ```csharp
-Eco.ImportarObjetos(canalId, datos, ids =>
+using System.IO;
+
+byte[] datos = File.ReadAllBytes("partida/objetos.bin");
+
+Eco.ImportarObjetos(canalId, datos, (uint[] ids) =>
 {
-    // Objetos reconstruidos.
+    // IDs de los objetos reconstruidos.
 });
 ```
 

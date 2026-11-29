@@ -60,7 +60,7 @@ cliente.SyncPlayerData();
 * `SyncPlayerData()` envía el árbol completo de datos del jugador.
 * `playerData` expone el nodo local; no es una consulta remota.
 
-Para el gameplay normal, prefiere `Eco.EstablecerDatosJugador` y `Eco.ObtenerDatosJugador<T>`.
+Para el gameplay normal, prefiere `Eco.EstablecerDatosJugador` y `Eco.ObtenerDatosJugador<T>`. El primero ya llama a `SetPlayerData` cuando existe conexión; `SyncPlayerData()` es la operación de bajo nivel para enviar el árbol completo después de modificaciones locales directas.
 
 ## Transporte y métricas [#transporte-y-métricas]
 

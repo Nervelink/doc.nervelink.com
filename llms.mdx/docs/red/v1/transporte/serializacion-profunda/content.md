@@ -12,31 +12,26 @@ La serialización es el puente entre un objeto C# y los bytes que realmente viaj
 
 `Buffer` es la representación binaria de transporte. Está orientado a escribir y leer valores en el orden exacto que espera el protocolo.
 
-```text
-C#
- │
- ├── writer.Write(...)
- └── writer.Write(...)
-        ↓
-      Buffer
-        ↓
-      bytes
+```csharp
+using System.IO;
+using Nvl.Red;
+using UnityEngine;
+
+Buffer buffer = Buffer.Create();
+
+BinaryWriter writer = buffer.BeginWriting();
+writer.Write(vida);
+writer.Write(posicion);
+buffer.EndWriting();
+
+BinaryReader reader = buffer.BeginReading();
+int vidaLeida = reader.ReadInt32();
+Vector3 posicionLeida = reader.ReadVector3();
+
+buffer.Recycle();
 ```
 
-Al recibir datos ocurre el proceso inverso:
-
-```text
-bytes
- ↓
-Buffer / BinaryReader
- ↓
-r.Read(...)
-r.Read(...)
- ↓
-C#
-```
-
-`Buffer` es apropiado para paquetes y mensajes que necesitan una representación compacta y determinista.
+El escritor y el lector son los de .NET, ampliados por las extensiones de serialización de Eco para tipos como `Vector3`. El orden y los tipos de lectura deben coincidir exactamente con los de escritura.
 
 ### Nodo [#nodo]
 
@@ -57,18 +52,34 @@ Esto resulta especialmente útil para datos de jugador, servidor, canal y estado
 
 ## Serialización de tipos propios [#serialización-de-tipos-propios]
 
-Eco admite contratos que permiten a un tipo C# convertir su estado en datos serializables y reconstruirse después. En el modo offline, `Eco.EstablecerDatosJugador` incluso fuerza el ciclo de serialización/deserialización para mantener un comportamiento equivalente al remoto en ciertos tipos.
+Eco proporciona dos contratos principales para tipos propios:
 
-La regla práctica es:
+* `IBinarySerializable`: implementa `Serialize(BinaryWriter)` y `Deserialize(BinaryReader)`.
+* `IDataNodeSerializable`: implementa `Serialize(Nodo)` y `Deserialize(Nodo)`.
 
-```text
-¿Es un dato simple?
- ├── Sí → primitivas / arrays / tipos soportados
- │
- └── No
-      ├── ¿Necesita estructura editable? → Nodo
-      └── ¿Necesita formato binario propio? → contrato de serialización
+Ejemplo binario:
+
+```csharp
+using System.IO;
+using Nvl.Red;
+
+public sealed class DatosUnidad : IBinarySerializable
+{
+    public int vida;
+
+    public void Serialize(BinaryWriter writer)
+    {
+        writer.Write(vida);
+    }
+
+    public void Deserialize(BinaryReader reader)
+    {
+        vida = reader.ReadInt32();
+    }
+}
 ```
+
+El contrato de Nodo es preferible cuando el estado debe ser jerárquico e inspeccionable; el binario ofrece control explícito sobre la representación y el orden de los datos.
 
 ## Orden y compatibilidad [#orden-y-compatibilidad]
 
@@ -148,10 +159,10 @@ Cuando un paquete falla al reconstruirse, el error puede aparecer lejos del luga
   No cambies el formato de un paquete crítico sin considerar clientes antiguos conectados, datos persistentes y cualquier punto donde Eco reenvíe o almacene el mensaje.
 </Callout>
 
-<Card title="Buffer" href="/docs/red/v1/transporte/buffers">
+<Card title="Buffer" href="/docs/red/v1/transporte/buffer-en-profundidad">
   API y conceptos básicos de Buffer.
 </Card>
 
-<Card title="Serialización avanzada" href="/docs/red/v1/transporte/serializacion-avanzada">
+<Card title="Serialización avanzada" href="/docs/red/v1/transporte/serializacion-profunda">
   Tipos propios y escenarios avanzados.
 </Card>
