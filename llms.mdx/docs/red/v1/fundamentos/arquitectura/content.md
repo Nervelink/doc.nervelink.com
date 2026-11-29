@@ -4,39 +4,49 @@
 
 # Arquitectura [#arquitectura]
 
-Eco es la capa de red utilizada por Pandora. Parte de la arquitectura de TNet, pero utiliza la nomenclatura, organización y extensiones propias de Nervelink.
+**Eco es el sistema NetCode de Nerve Link para Unity.** Parte de la arquitectura de TNet, pero utiliza la nomenclatura, organización y extensiones propias de Nerve Link. El código propio de NetCode se encuentra en `src/Assets/NerveLink/Red/`.
 
-<Callout title="Regla fundamental" type="info">
-  Piensa en Eco como un sistema por capas. `Canal`, `Objeto`, `Jugador`, `RFC`, `Paquete` y `Buffer` resuelven problemas distintos; no son sustitutos entre sí.
+<Callout title="Límite del producto" type="info">
+  El proyecto Unity también contiene Nvs, Nvh y Nix. Son sistemas externos de los que el entorno de Eco depende o con los que se integra; no forman parte de la arquitectura interna de NetCode. Esta página describe únicamente las responsabilidades de Red.
 </Callout>
 
 ## Mapa de la arquitectura [#mapa-de-la-arquitectura]
 
 ```text
-┌─────────────────────────────────────────────────────────────┐
-│                         Gameplay                            │
-└────────────────────────────┬────────────────────────────────┘
-                             │
-                    Objeto / Componente
-                             │
-              ┌──────────────┴──────────────┐
-              │                             │
-             RFC                         Estado
-              │                             │
-              └──────────────┬──────────────┘
-                             │
-                          Canal
-                             │
-                  Paquete / Protocolo
-                             │
-                           Buffer
-                             │
-                    TCP / UDP / custom
-                             │
-              ┌──────────────┴──────────────┐
-              │                             │
-           Cliente                       Servidor
+Gameplay
+   |
+Objeto / Componente
+   |
+RMR / RCR / RCL / Estado
+   |
+Canal / Jugador / Ownership
+   |
+Paquete / Protocolo
+   |
+Buffer / Serialización
+   |
+TCP / UDP / IConnection
+   |
+ClienteJuego <----> ServidorJuego
 ```
+
+## Organización del código propio [#organización-del-código-propio]
+
+| Carpeta               | Responsabilidad                                                |
+| --------------------- | -------------------------------------------------------------- |
+| `Sistemas`            | Fachada global `Eco` e integración del ciclo de vida.          |
+| `Cliente`             | Cliente, objetos, componentes, sincronización y actualización. |
+| `Servidor`            | Servidor, entidades y protocolos del lado servidor.            |
+| `Comun`               | Canales, jugadores, paquetes, buffers, nodos y serialización.  |
+| `Sala`                | Cliente y servidor de lobby.                                   |
+| `Steam`               | Integración opcional con Steamworks.                           |
+| `LZMA`                | Compresión.                                                    |
+| `RuntimeCode`         | Funcionalidad de código dinámico.                              |
+| `Utilidades`          | Utilidades de red y UPnP.                                      |
+| `Chat`                | Funcionalidad de chat incluida en Red.                         |
+| `Ejemplos` / `Editor` | Ejemplos y herramientas de desarrollo.                         |
+
+El listado describe carpetas presentes en el proyecto; no implica que todas se incluyan en cada build o distribución.
 
 ## Las cuatro capas que debes distinguir [#las-cuatro-capas-que-debes-distinguir]
 
@@ -60,40 +70,27 @@ Eco es la capa de red utilizada por Pandora. Parte de la arquitectura de TNet, p
 
 ## Modelo de red [#modelo-de-red]
 
-### Canal [#canal]
-
-Un `Canal` delimita un ámbito de jugadores y estado. Una conexión puede pertenecer a varios canales simultáneamente; esto es una propiedad del modelo de Eco, no una conexión física adicional.
-
-### Jugador [#jugador]
-
-`Jugador` representa una participación en la sesión. Su identidad es independiente de la conexión física y dispone de datos propios que pueden sincronizarse.
-
-### Objeto [#objeto]
-
-`Objeto` aporta identidad de red, ownership, canal, datos y ciclo de vida. Su `uid` combina el contexto del canal con la identidad del objeto.
-
-### Componente [#componente]
-
-`Componente` es la capa de integración con `MonoBehaviour`: permite acceder cómodamente al objeto de red y es el punto habitual desde el que se declaran RFC, datos y operaciones de instanciación.
+* **Canal:** delimita un ámbito de jugadores y estado. Una conexión puede pertenecer a varios canales simultáneamente.
+* **Jugador:** representa una participación en la sesión y dispone de datos propios.
+* **Objeto:** aporta identidad de red, ownership, canal, datos y ciclo de vida. Su `uid` combina el contexto del canal con la identidad del objeto.
+* **Componente:** integra el objeto de red con `MonoBehaviour` y proporciona el punto habitual para declarar comportamiento remoto.
 
 ## Comunicación [#comunicación]
 
-Una operación empieza en gameplay y acaba convertida en un mensaje de protocolo.
+Una operación empieza en gameplay y se convierte en un mensaje de protocolo:
 
 ```text
 Componente
-   │
-   ├── RFC ────────────────┐
-   │                       │
-   └── Set / Sync ─────────┤
-                           ▼
-                        Objeto
-                           │
-                        Paquete
-                           │
-                         Buffer
-                           │
-                      Transporte
+  +-- RMR
+  +-- Set / Sync
+        |
+      Objeto
+        |
+      Paquete
+        |
+      Buffer
+        |
+    Transporte
 ```
 
 La selección de destinatario se realiza antes de que el mensaje abandone el contexto de Eco. Por eso [Destinatarios](/docs/red/v1/comunicacion/destinatarios) pertenece conceptualmente a Comunicación y no a Transporte.
@@ -103,61 +100,23 @@ La selección de destinatario se realiza antes de que el mensaje abandone el con
 El cliente mantiene su conexión y representación local. El servidor mantiene el estado compartido, administra jugadores y canales y procesa las solicitudes que requieren autoridad del servidor.
 
 ```text
-ClienteJuego
-├── Conexión TCP
-├── UDP opcional
-├── Canales
-├── Jugador local
-└── Cola / procesamiento de paquetes
-
-ServidorJuego
-├── Listener TCP
-├── UDP opcional
-├── Jugadores
-├── Canales
-├── Persistencia
-└── Procesamiento de paquetes
+ClienteJuego                 ServidorJuego
++ Conexión TCP               + Listener TCP
++ UDP opcional               + UDP opcional
++ Canales                    + Jugadores
++ Jugador local              + Canales
++ Procesamiento              + Persistencia
+                             + Procesamiento
 ```
 
 ## Flujo de una operación [#flujo-de-una-operación]
 
-<div className="fd-steps">
-  <div className="fd-step">
-    ### Gameplay \[step] [#1-gameplay-step]
-
-    Tu código decide qué quiere hacer: cambiar estado, ejecutar una acción, crear un objeto o cambiar de canal.
-  </div>
-
-  <div className="fd-step">
-    ### Modelo de red \[step] [#2-modelo-de-red-step]
-
-    Eco determina el `Objeto`, `Canal`, propietario y contexto de la operación.
-  </div>
-
-  <div className="fd-step">
-    ### Comunicación \[step] [#3-comunicación-step]
-
-    Se selecciona RFC, sincronización o una operación de protocolo existente y se determinan sus destinatarios.
-  </div>
-
-  <div className="fd-step">
-    ### Serialización \[step] [#4-serialización-step]
-
-    Los parámetros se convierten a una representación binaria mediante `Buffer` y las herramientas de serialización.
-  </div>
-
-  <div className="fd-step">
-    ### Transporte \[step] [#5-transporte-step]
-
-    El mensaje viaja mediante TCP, UDP cuando corresponde, o una conexión personalizada.
-  </div>
-
-  <div className="fd-step">
-    ### Aplicación remota \[step] [#6-aplicación-remota-step]
-
-    El receptor procesa el paquete, actualiza el estado correspondiente y ejecuta los callbacks asociados.
-  </div>
-</div>
+1. **Gameplay:** decide qué quiere hacer: cambiar estado, ejecutar una acción, crear un objeto o cambiar de canal.
+2. **Modelo de red:** Eco determina el objeto, canal, propietario y contexto.
+3. **Comunicación:** selecciona RMR, sincronización u otra operación y determina destinatarios.
+4. **Serialización:** convierte los parámetros mediante `Buffer` y las herramientas correspondientes.
+5. **Transporte:** envía mediante TCP, UDP cuando corresponde o una conexión personalizada.
+6. **Aplicación remota:** el receptor procesa el paquete, actualiza el estado y ejecuta los callbacks asociados.
 
 ## Relación con TNet [#relación-con-tnet]
 
@@ -172,13 +131,13 @@ ServidorJuego
 | `Player`      | `Jugador`    | Participante                   |
 
 <Callout title="No copies el workflow antiguo de TNet literalmente" type="warn">
-  Los ejemplos históricos suelen asumir un único canal activo y una API distinta. En Eco debes seguir el comportamiento actual del repositorio y utilizar las páginas de [Modelo de red](/docs/red/v1/modelo) y [Guías](/docs/red/v1/guias) como referencia práctica.
+  Los ejemplos históricos suelen asumir un único canal activo y una API distinta. En Eco debes seguir el comportamiento actual del repositorio y utilizar [Modelo de red](/docs/red/v1/modelo) y [Guías](/docs/red/v1/guias) como referencia práctica.
 </Callout>
 
 ## Fuentes [#fuentes]
 
 <Cards>
-  <Card title="Eco" href="https://github.com/Nervelink/eco">
+  <Card title="Eco NetCode" href="https://github.com/Nervelink/eco">
     Implementación actual.
   </Card>
 

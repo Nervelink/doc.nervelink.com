@@ -225,18 +225,18 @@
   - Red
 
     - **Introducción**
-    - [Inicio Rápido](/docs/red/v1): Instala la base conceptual de Eco y completa tu primera integración de red.
-    - [Requisitos y limitaciones](/docs/red/v1/requisitos): Compatibilidad, dependencias, restricciones y condiciones que afectan a una integración de Eco.
-    - [Preguntas frecuentes](/docs/red/v1/preguntas-frecuentes): Respuestas rápidas a las dudas más habituales sobre la arquitectura, integración y uso de Eco.
+    - [Inicio Rápido](/docs/red/v1): Instala la base conceptual de Eco NetCode y completa tu primera integración de red.
+    - [Requisitos y limitaciones](/docs/red/v1/requisitos): Compatibilidad, dependencias, restricciones y condiciones que afectan a una integración de Eco NetCode.
+    - [Preguntas frecuentes](/docs/red/v1/preguntas-frecuentes): Respuestas rápidas a las dudas más habituales sobre Eco NetCode, su integración y sus límites.
 
     - **Contenido**
     - Fundamentos
       - [Fundamentos](/docs/red/v1/fundamentos): Los conceptos que definen la arquitectura y el modelo mental de Eco.
       - [Conceptos](/docs/red/v1/fundamentos/conceptos): Las piezas que forman el modelo de red de Eco y cómo se relacionan entre sí.
-      - [Arquitectura](/docs/red/v1/fundamentos/arquitectura): Cómo se relacionan las capas de Eco y cómo fluye la información entre ellas.
+      - [Arquitectura](/docs/red/v1/fundamentos/arquitectura): Cómo se relacionan las capas de Eco NetCode y cómo fluye la información entre ellas.
       - [Ciclo de vida](/docs/red/v1/fundamentos/ciclo-de-vida): Cómo se inicializan, actualizan y apagan los principales sistemas de Eco en Unity.
       - [Cliente y servidor](/docs/red/v1/fundamentos/cliente-y-servidor): División de responsabilidades entre ClienteJuego, ServidorJuego, Eco y las entidades compartidas.
-      - [Mapa completo del sistema](/docs/red/v1/fundamentos/mapa-completo): Mapa de subsistemas de Eco inspirado en el análisis de TNet y validado contra la implementación actual.
+      - [Mapa completo del sistema](/docs/red/v1/fundamentos/mapa-completo): Mapa de módulos propios de Eco NetCode y sus responsabilidades, contrastado con el repositorio actual.
     - Modelo de red
       - [Modelo de red](/docs/red/v1/modelo): Las entidades que forman el estado de red y sus relaciones.
       - [Canales](/docs/red/v1/modelo/canales): Ámbitos de estado compartido, pertenencia, persistencia y ciclo de vida de los canales de Eco.

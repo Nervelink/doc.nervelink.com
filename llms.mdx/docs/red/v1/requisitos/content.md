@@ -6,15 +6,40 @@
 
 Esta página define las condiciones que debes comprobar antes de construir gameplay dependiente de Eco. La implementación del repositorio `Nervelink/eco` es la fuente de verdad cuando exista una diferencia con ejemplos antiguos de TNet.
 
+<Callout title="Alcance de Eco" type="info">
+  El producto NetCode está delimitado por `src/Assets/NerveLink/Red/`. El proyecto Unity contiene también otros sistemas del ecosistema, como **Nvs, Nvh y Nix**. Son dependencias o integraciones externas: no forman parte del producto Eco ni se contabilizan como módulos de NetCode.
+</Callout>
+
 <Callout title="No asumas compatibilidad por herencia" type="warn">
   Que TNet documente una API no significa que Eco la exponga con el mismo nombre, ciclo de vida o restricciones.
 </Callout>
+
+## Versión de Unity del proyecto de referencia [#versión-de-unity-del-proyecto-de-referencia]
+
+El proyecto incluido declara **Unity 7.0.0 Alpha 20** en `src/ProjectSettings/ProjectVersion.txt`:
+
+```text
+m_EditorVersion: 7000.0.0a20
+```
+
+Esto identifica la versión del proyecto de desarrollo. No constituye por sí solo una matriz de compatibilidad para todas las versiones de Unity ni garantiza que cada distribución de Eco funcione en cualquier Editor.
+
+## Límites entre producto y entorno [#límites-entre-producto-y-entorno]
+
+| Elemento                    | Relación con Eco                                           | ¿Parte de NetCode? |
+| --------------------------- | ---------------------------------------------------------- | ------------------ |
+| `src/Assets/NerveLink/Red/` | Implementación propia de red                               | Sí                 |
+| Nvs                         | Contratos e infraestructura base utilizada por el proyecto | No                 |
+| Nix                         | Integración de comandos y diagnóstico de Eco               | No                 |
+| Nvh                         | Gestión de productos del ecosistema                        | No                 |
+
+No incluyas APIs, funcionalidades o carpetas de esos sistemas en el inventario de módulos de Eco. Si una función de Red depende de ellos, documenta la dependencia y el punto de integración.
 
 ## Matriz de integración [#matriz-de-integración]
 
 <Tabs items="['Cliente', 'Servidor', 'Modo local']">
   <Tab value="Cliente">
-    Requiere la parte cliente de Eco, sus dependencias de Unity y acceso a la fachada `Eco`/`ClienteJuego` que utilice tu proyecto.
+    Requiere la parte cliente de Eco y sus dependencias externas declaradas para la versión integrada. El punto de acceso de alto nivel es `Eco`.
   </Tab>
 
   <Tab value="Servidor">
@@ -22,25 +47,9 @@ Esta página define las condiciones que debes comprobar antes de construir gamep
   </Tab>
 
   <Tab value="Modo local">
-    Puede combinar cliente y servidor dentro del mismo proceso para pruebas sin sockets.
+    Puede combinar cliente y servidor dentro del mismo proceso para pruebas sin sockets. No sustituye una prueba de red real entre procesos.
   </Tab>
 </Tabs>
-
-## Componentes del entorno [#componentes-del-entorno]
-
-```text
-Unity
-├── Código de Eco
-├── Runtime cliente
-├── Runtime servidor (si aplica)
-└── Configuración de transporte
-```
-
-La ruta principal del código de red en el repositorio es:
-
-```text
-src/Assets/Pandora/Logica/Nucleo/Core/Red
-```
 
 ## Transporte [#transporte]
 
@@ -76,24 +85,7 @@ src/Assets/Pandora/Logica/Nucleo/Core/Red
 
 ## Rendimiento [#rendimiento]
 
-La red no debe modelarse como una extensión directa de `Update()`.
-
-```text
-Update de Unity
-   │
-   ├── ¿Cambió el dato?
-   │       │
-   │       └── no → no transmitir
-   │
-   └── sí
-        │
-        ├── ¿Necesita sincronización?
-        ├── ¿Con qué frecuencia?
-        ├── ¿Quién tiene autoridad?
-        └── ¿Debe persistir?
-```
-
-Los sistemas automáticos que utilizan reflexión, como `AutoSincronizar`, son convenientes pero deben evaluarse con el perfil real de la aplicación.
+La red no debe modelarse como una extensión directa de `Update()`. Evalúa si el dato ha cambiado, la frecuencia de envío, los destinatarios y la autoridad. Los sistemas automáticos que utilizan reflexión, como `AutoSincronizar`, deben evaluarse con el perfil real de la aplicación.
 
 ## Seguridad y autoridad [#seguridad-y-autoridad]
 
@@ -105,78 +97,28 @@ Eco proporciona infraestructura de comunicación, no reglas de confianza de tu j
 
 ## Escenas y canales [#escenas-y-canales]
 
-El estado de red y el estado de Unity no son intercambiables. Una escena puede cambiar mientras un canal conserva identidad y estado lógico.
-
-Por eso los flujos de [cambio de nivel](/docs/red/v1/guias/cambiar-nivel) y [transferencia de objetos](/docs/red/v1/guias/transferir-objeto-canal) deben tratarse como operaciones de red coordinadas.
+El estado de red y el estado de Unity no son intercambiables. Una escena puede cambiar mientras un canal conserva identidad y estado lógico. Por eso los flujos de [cambio de nivel](/docs/red/v1/guias/cambiar-nivel) y [transferencia de objetos](/docs/red/v1/guias/transferir-objeto-canal) deben tratarse como operaciones coordinadas.
 
 ## Qué debe considerarse estable [#qué-debe-considerarse-estable]
 
-| Parte                    | Recomendación                                       |
-| ------------------------ | --------------------------------------------------- |
-| API de alto nivel de Eco | Utilízala como contrato de gameplay                 |
-| Implementación interna   | Puede evolucionar sin aviso de API estable          |
-| TNet upstream            | Referencia histórica/comparativa                    |
-| Ejemplos antiguos        | No utilizarlos como fuente normativa                |
-| DeepWiki                 | Útil para explorar, pero verificar contra el código |
+| Parte                    | Recomendación                                                         |
+| ------------------------ | --------------------------------------------------------------------- |
+| API de alto nivel de Eco | Utilízala como contrato de gameplay de la versión integrada.          |
+| Implementación interna   | Puede evolucionar; comprueba el código de la versión correspondiente. |
+| Nvs, Nvh y Nix           | Dependencias/integraciones externas; no son módulos de Eco.           |
+| TNet upstream            | Referencia histórica/comparativa.                                     |
+| Ejemplos antiguos        | No utilizarlos como fuente normativa.                                 |
+| DeepWiki                 | Útil para explorar, pero verifica contra el código de Eco.            |
 
 ## Checklist [#checklist]
 
-<div className="fd-steps">
-  <div className="fd-step">
-    ### Compatibilidad [#compatibilidad-step]
-
-    Comprueba la versión de Unity y la build objetivo del proyecto que integra Eco.
-  </div>
-
-  <div className="fd-step">
-    ### Dependencias [#dependencias-step]
-
-    Verifica que cliente, servidor y paquetes de transporte requeridos estén presentes.
-  </div>
-
-  <div className="fd-step">
-    ### Autoridad [#autoridad-step]
-
-    Define quién puede modificar cada estado antes de diseñar las RFC y sincronizaciones.
-  </div>
-
-  <div className="fd-step">
-    ### Persistencia [#persistencia-step]
-
-    Decide qué estado debe sobrevivir a la salida de todos los jugadores.
-  </div>
-
-  <div className="fd-step">
-    ### Transporte [#transporte-step]
-
-    Elige TCP o UDP según las garantías que realmente necesite la operación.
-  </div>
-</div>
+1. Comprueba la versión de Unity y la build objetivo.
+2. Verifica las dependencias externas requeridas por la versión de Eco.
+3. Define quién puede modificar cada estado.
+4. Decide qué estado debe sobrevivir a la salida de todos los jugadores.
+5. Elige TCP o UDP según las garantías necesarias.
+6. Comprueba las directivas de compilación que habilitan cada extensión.
 
 ## Fuente de verdad [#fuente-de-verdad]
 
-Cuando exista una contradicción entre documentación, TNet antiguo y Eco:
-
-```text
-Código actual de Eco
-        ↑
-Implementación real
-        ↑
-Documentación de Eco
-        ↑
-TNet / DeepWiki como referencia
-```
-
-<Cards>
-  <Card title="Eco" href="https://github.com/Nervelink/eco">
-    Código fuente actual.
-  </Card>
-
-  <Card title="TNet upstream" href="https://github.com/tasharen/tnet">
-    Evolución del proyecto original.
-  </Card>
-
-  <Card title="DeepWiki · TNet" href="https://deepwiki.com/tasharen/tnet">
-    Exploración adicional del upstream.
-  </Card>
-</Cards>
+Cuando exista una contradicción entre documentación, TNet antiguo y Eco, prevalece la implementación actual de `Nervelink/eco`.

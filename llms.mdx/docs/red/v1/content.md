@@ -2,8 +2,12 @@
 
 
 
-<Callout title="Fuente de verdad" type="info">
-  Esta documentación describe el comportamiento actual del repositorio `Nervelink/eco`. TNet y DeepWiki se utilizan para contexto y equivalencias, pero no sustituyen al código de Eco.
+<Callout title="Qué es Eco" type="info">
+  **Eco (NetCode)** es el sistema de red de Nerve Link para Unity. Gestiona conexiones, jugadores, canales, objetos de red, comunicación remota y sincronización. Su implementación propia está en `src/Assets/NerveLink/Red/`.
+</Callout>
+
+<Callout title="Límite del producto" type="warn">
+  Nvs, Nvh y Nix forman parte del entorno del ecosistema Nerve Link, pero son sistemas externos a Eco. No se consideran módulos de NetCode; consulta [Requisitos y limitaciones](/docs/red/v1/requisitos) para conocer esa separación.
 </Callout>
 
 ## Qué necesitas entender [#qué-necesitas-entender]
@@ -44,62 +48,33 @@ Eco separa cuatro conceptos que conviene no mezclar:
   </Tab>
 </Tabs>
 
-Para restricciones de plataforma y comportamiento todavía dependiente del proyecto, consulta [Requisitos y limitaciones](/docs/red/v1/requisitos).
+Para conocer la versión de Unity del proyecto de referencia, las dependencias externas y las restricciones, consulta [Requisitos y limitaciones](/docs/red/v1/requisitos).
 
 ## Primer recorrido [#primer-recorrido]
 
-<div className="fd-steps">
-  <div className="fd-step">
-    ### Entender la arquitectura \[step] [#1-entender-la-arquitectura-step]
-
-    Lee [Arquitectura](/docs/red/v1/fundamentos/arquitectura) y [Conceptos](/docs/red/v1/fundamentos/conceptos). Debes distinguir conexión, canal, jugador, objeto y transporte antes de empezar a construir gameplay sobre la red.
-  </div>
-
-  <div className="fd-step">
-    ### Conectar un cliente \[step] [#2-conectar-un-cliente-step]
-
-    Sigue [Primer cliente](/docs/red/v1/guias/primer-cliente) para establecer la conexión y comprobar el estado de sesión.
-  </div>
-
-  <div className="fd-step">
-    ### Crear una entidad de red \[step] [#3-crear-una-entidad-de-red-step]
-
-    Continúa con [Primer objeto](/docs/red/v1/guias/primer-objeto) y después [Sincronizar una entidad](/docs/red/v1/guias/sincronizar-entidad).
-  </div>
-
-  <div className="fd-step">
-    ### Elegir el mecanismo de comunicación \[step] [#4-elegir-el-mecanismo-de-comunicación-step]
-
-    Consulta [Comunicación](/docs/red/v1/comunicacion). Como regla general: usa `RMR` para acciones remotas, `RCR`/`RCL` para creación y sincronización para estado.
-  </div>
-
-  <div className="fd-step">
-    ### Construir una partida real \[step] [#5-construir-una-partida-real-step]
-
-    Cuando el flujo básico funcione, sigue [Crear una partida](/docs/red/v1/guias/crear-partida) y [Varios canales simultáneos](/docs/red/v1/guias/multiples-canales).
-  </div>
-</div>
+1. Lee [Arquitectura](/docs/red/v1/fundamentos/arquitectura) y [Conceptos](/docs/red/v1/fundamentos/conceptos).
+2. Sigue [Primer cliente](/docs/red/v1/guias/primer-cliente).
+3. Continúa con [Primer objeto](/docs/red/v1/guias/primer-objeto) y [Sincronizar una entidad](/docs/red/v1/guias/sincronizar-entidad).
+4. Consulta [Comunicación](/docs/red/v1/comunicacion) para elegir entre RMR, RCR/RCL y sincronización.
+5. Sigue [Crear una partida](/docs/red/v1/guias/crear-partida) y [Varios canales simultáneos](/docs/red/v1/guias/multiples-canales).
 
 ## Modelo mental [#modelo-mental]
 
 ```text
-                 Eco
-                  │
-     ┌────────────┼────────────┐
-     │            │            │
-  Cliente      Servidor      Común
-     │            │            │
-     └───────┬────┴────┬───────┘
-             │         │
-          Canales    Transporte
-             │         │
-        ┌────┴───┐   TCP / UDP
-        │        │
-     Objetos  Jugadores
-        │
-   Componentes
-        │
- RMR / RCR / RCL / Estado
+                 Eco NetCode
+                     |
+     +---------------+---------------+
+     |               |               |
+  Cliente         Servidor          Común
+     |               |               |
+     +---------- Canales ------------+
+                     |
+             Objetos / Jugadores
+                     |
+          RMR / RCR / RCL / Estado
+                     |
+           Paquetes / Transporte
+                  TCP / UDP
 ```
 
 ## Qué leer después [#qué-leer-después]
@@ -110,7 +85,7 @@ Para restricciones de plataforma y comportamiento todavía dependiente del proye
   </Card>
 
   <Card title="Transporte" href="/docs/red/v1/transporte">
-    Comprende `Paquete`, `Buffer`, serialización y TCP/UDP.
+    Comprende Paquete, Buffer, serialización y TCP/UDP.
   </Card>
 
   <Card title="Guías" href="/docs/red/v1/guias">
