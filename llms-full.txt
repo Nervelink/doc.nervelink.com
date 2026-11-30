@@ -1,186 +1,3 @@
-# Fundamentos (/docs/camara/v1/fundamentos)
-
-
-
-Esta página será el punto de partida para explicar la arquitectura y los conceptos principales de `Cámara`.
-
-
-# Guías (/docs/camara/v1/guias)
-
-
-
-Esta página reunirá los workflows y procedimientos recomendados para trabajar con `Cámara`.
-
-
-# Inicio Rápido (/docs/camara/v1)
-
-
-
-<Callout title="Qué es Cámara" type="info">
-  `Cámara` es un módulo de Pandora Crystal orientado a controlar la posición, rotación, proyección y transición de cámaras, además de proporcionar herramientas para difuminado de obstáculos, depuración y distintos estilos de vista.
-</Callout>
-
-El núcleo del módulo gira alrededor de `Camara`: recibe una `VistaCamara`, calcula su posición y dirección, aplica transiciones y suavizado y actualiza las propiedades de la `Camera` de Unity. La implementación también integra un algoritmo de difuminado para generar una `RenderTexture` auxiliar. fileciteturn411file0
-
-## Arquitectura [#arquitectura]
-
-```text
-Camara
-├── VistaCamara
-│   └── Tipo de vista
-│       ├── Posición
-│       ├── Dirección
-│       ├── Proyección
-│       └── Dimensiones / FOV
-│
-├── Movimiento
-│   ├── Transición
-│   ├── Suavizado de posición
-│   └── Suavizado de rotación
-│
-├── Difuminado
-│   ├── Configuración
-│   ├── Algoritmo
-│   └── RenderTexture auxiliar
-│
-└── Herramientas
-    ├── Debug
-    ├── Extensiones
-    └── Editor
-```
-
-## Capacidades principales [#capacidades-principales]
-
-<Cards>
-  <Card title="Vistas" href="/docs/camara/v1/fundamentos/vistas">
-    Define dónde mira la cámara, cómo se mueve y qué propiedades de proyección utiliza.
-  </Card>
-
-  <Card title="Transiciones y suavizado" href="/docs/camara/v1/fundamentos/transiciones">
-    Cambia entre vistas de forma inmediata o interpolada.
-  </Card>
-
-  <Card title="Difuminado" href="/docs/camara/v1/fundamentos/difuminado">
-    Oculta obstáculos entre la cámara y la escena mediante una textura auxiliar y un algoritmo de difuminado.
-  </Card>
-
-  <Card title="Referencia API" href="/docs/camara/v1/referencia">
-    Consulta 
-
-    `Camara`
-
-    , algoritmos, configuraciones, estructuras y tipos auxiliares.
-  </Card>
-</Cards>
-
-## Primer recorrido [#primer-recorrido]
-
-<Steps>
-  <Step>
-    Configura la cámara de Unity y añade 
-
-    `Camara`
-
-     al mismo GameObject.
-  </Step>
-
-  <Step>
-    Asigna una 
-
-    `VistaCamara`
-
-     para definir la posición y dirección objetivo.
-  </Step>
-
-  <Step>
-    Selecciona 
-
-    `Update`
-
-     o 
-
-    `LateUpdate`
-
-     según el orden de actualización que necesite la cámara.
-  </Step>
-
-  <Step>
-    Elige el tipo de suavizado y ajusta sus parámetros de posición y rotación.
-  </Step>
-
-  <Step>
-    Activa el difuminado únicamente cuando el juego necesite resolver obstáculos entre cámara y objetivo.
-  </Step>
-</Steps>
-
-## Versión y dependencias [#versión-y-dependencias]
-
-La versión declarada actualmente por el paquete es **1.1.2.11**. Depende de `Motor 1.2.7.5` y `Núcleo 1.3.7.4`. fileciteturn411file0
-
-## Qué leer después [#qué-leer-después]
-
-[Requisitos](/docs/camara/v1/requisitos) → [Fundamentos](/docs/camara/v1/fundamentos) → [Guías](/docs/camara/v1/guias) → [Referencia](/docs/camara/v1/referencia)
-
-
-# Preguntas frecuentes (/docs/camara/v1/preguntas-frecuentes)
-
-
-
-### ¿Puedo cambiar de cámara sin reemplazar el componente? [#puedo-cambiar-de-cámara-sin-reemplazar-el-componente]
-
-Sí. La arquitectura está pensada alrededor de una `VistaCamara` activa. `CambiarVista` permite sustituirla manteniendo el mismo controlador.
-
-### ¿Qué diferencia hay entre transición y suavizado? [#qué-diferencia-hay-entre-transición-y-suavizado]
-
-La transición describe el cambio entre dos vistas durante un intervalo. El suavizado controla cómo la cámara sigue o alcanza su objetivo una vez resuelta la vista.
-
-### ¿Qué hace `LateUpdate`? [#qué-hace-lateupdate]
-
-Permite actualizar la cámara después del `Update`, útil cuando otros sistemas modifican objetivos o transforms durante `Update`.
-
-### ¿El difuminado es gratuito? [#el-difuminado-es-gratuito]
-
-No. Usa una `RenderTexture` auxiliar y procesamiento adicional. La resolución, región y frecuencia de actualización deben ajustarse al presupuesto gráfico. fileciteturn419file0
-
-### ¿Puedo usar Cámara para un minimapa o combate? [#puedo-usar-cámara-para-un-minimapa-o-combate]
-
-Sí. El manifiesto del módulo contempla distintos estilos de cámara, incluyendo cámara normal, minimapa y combate. fileciteturn411file0
-
-
-# Referencia (/docs/camara/v1/referencia)
-
-
-
-Esta página será la entrada de la referencia técnica de `Cámara`: tipos, API, propiedades y detalles de implementación.
-
-
-# Requisitos (/docs/camara/v1/requisitos)
-
-
-
-## Dependencias [#dependencias]
-
-El paquete `com.pandora.modulo.camara` declara actualmente:
-
-| Módulo | Versión mínima declarada |
-| ------ | ------------------------ |
-| Motor  | 1.2.7.5                  |
-| Núcleo | 1.3.7.4                  |
-| Cámara | 1.1.2.11                 |
-
-fileciteturn411file0
-
-## Requisitos de integración [#requisitos-de-integración]
-
-* El componente `Camara` trabaja junto a una `Camera` de Unity en el mismo `GameObject`.
-* El módulo contiene código de editor y ejecución continua (`[ExecuteAlways]`).
-* El sistema de difuminado requiere recursos de render adicionales y debe configurarse según el presupuesto gráfico.
-
-## Limitaciones a tener en cuenta [#limitaciones-a-tener-en-cuenta]
-
-El difuminado puede aumentar coste de render y memoria. `Resolucion`, `RegionDifuminada` y `actualizacionMax` existen precisamente para limitar ese coste. fileciteturn419file0
-
-
 # Fundamentos (/docs/cid/v1/fundamentos)
 
 
@@ -388,11 +205,25 @@ La estructura concreta puede evolucionar. Inspecciona el árbol actual antes de 
 
 ## Sistemas principales [#sistemas-principales]
 
+### Alexandria: ciclo de vida [#alexandria-ciclo-de-vida]
+
+Alexandria crea la raíz persistente de los sistemas antes de cargar la primera escena. Consume un proveedor de sistemas, crea las instancias en el orden de prioridad declarado, llama a Iniciar y conserva las instancias para apagarlas en orden inverso.
+
+El proveedor integrado determina la lista efectiva; no presupongas que Alexandria hace por sí solo una búsqueda ilimitada de todos los tipos del ensamblado. El evento `eventoSistemasIniciados` se emite al completar el proceso. Los suscriptores tardíos deben consultar `Inicializado` antes de esperar ese evento.
+
+Consulta [Sistemas e inicialización](/docs/dungeon-depths/v1/sistemas-de-inicializacion).
+
 ### Atenea: datos de juego [#atenea-datos-de-juego]
 
 Atenea se encuentra en `Pandora/Logica/Nucleo/Core/Atenea/`. Se inicializa como sistema y carga `Resources/Atenea/Atenea`, que contiene AteneaDatos. Expone listas de modos, mapas, torres y héroes y permite obtener definiciones por ID.
 
 Atenea no contiene toda la información serializada del juego. Algunos tipos, como las habilidades generales y los estados alterados, se resuelven desde assets propios.
+
+### Cardinal y Ordinal: estado y utilidades [#cardinal-y-ordinal-estado-y-utilidades]
+
+Cardinal mantiene estado global de juego, el registro de modos, la selección de héroe y torres, el mapeo de jugadores y ranuras, además de la abstracción de entrada. Cuando Rewired está disponible, utiliza sus mapas de entrada; en la configuración alternativa usa la entrada legacy de Unity.
+
+Ordinal concentra utilidades de cursor y herramientas de diagnóstico. No es propietario del progreso persistente ni de las reglas de combate.
 
 ### Hestia: persistencia [#hestia-persistencia]
 
@@ -410,8 +241,13 @@ Responsabilidades representativas:
 | TorreProyectil / TorreBarraca / TorreApoyo | Comportamientos específicos de defensas.                          |
 | Constructor                                | Previsualización, detección y colocación de defensas.             |
 | Tablero / Area                             | Ocupación, reservas, áreas y conectividad.                        |
-| Oleadas                                    | Enemigos y progresión del combate.                                |
+| BuscadorCaminos                            | Rutas y distancias ponderadas para las unidades.                  |
+| Oleadas                                    | Aparición, recuento y progresión del combate.                     |
+| Enemigo / Aliado                           | Movimiento, emparejamiento, daño y defensa móvil.                 |
+| MapaBase                                   | Ciclo de vida y resultado de la partida.                          |
 | SesionRed                                  | Coordinación de la sesión y operaciones autoritativas de partida. |
+
+Guías detalladas: [Tablero y rutas](/docs/dungeon-depths/v1/tablero-y-rutas), [Oleadas y unidades](/docs/dungeon-depths/v1/oleadas-y-unidades), [Combate y defensa](/docs/dungeon-depths/v1/combate-y-defensa) y [Modos, mapas y progresión](/docs/dungeon-depths/v1/modos-mapas-y-progresion).
 
 ### Eco/Red: comunicación [#ecored-comunicación]
 
@@ -441,8 +277,168 @@ No todas las acciones recorren todos los pasos. Sigue el flujo concreto antes de
 * Eco/Red gestiona red y objetos, mientras SesionRed aplica reglas específicas de la partida.
 * Hestia persiste progreso, pero no es el propietario de las estadísticas runtime de TorreBase.
 * Atenea proporciona datos; no reemplaza los componentes que ejecutan esos datos.
+* Orfeo gestiona audio; no valida las reglas de una acción de gameplay.
+* La UI presenta y solicita operaciones; el sistema responsable conserva la autoridad.
 
 Evita mover lógica a otra capa sólo para reducir el número de llamadas. Mantén un propietario claro para cada estado.
+
+## Más información [#más-información]
+
+* [Sistemas e inicialización](/docs/dungeon-depths/v1/sistemas-de-inicializacion)
+* [Integraciones y presentación](/docs/dungeon-depths/v1/integraciones-y-presentacion)
+* [Requisitos y entorno](/docs/dungeon-depths/v1/requisitos)
+
+
+# Combate, estadísticas y defensa (/docs/dungeon-depths/v1/combate-y-defensa)
+
+
+
+## Entidades de combate [#entidades-de-combate]
+
+Torres, héroes, enemigos y aliados comparten parte del modelo de atributos, estadísticas y defensa. TorreBase es la base runtime de las defensas y héroes; UnidadBase es la base de las unidades móviles que combaten en el mapa.
+
+Cada entidad inicializa sus datos a partir de su definición y crea estructuras runtime. No todas las categorías usan exactamente el mismo conjunto de estadísticas ni la misma inicialización: revisa los overloads de TorreBase y UnidadBase antes de añadir una propiedad.
+
+Referencias principales:
+
+* [TorreBase.cs](https://github.com/Nervelink/dungeon-depths/blob/master/src/Assets/Pandora/Logica/Nucleo/Core/Componentes/Torres/TorreBase.cs)
+* [UnidadBase.cs](https://github.com/Nervelink/dungeon-depths/blob/master/src/Assets/Pandora/Logica/Nucleo/Core/Componentes/Unidades/UnidadBase.cs)
+* [CalculadorDerivadas.cs](https://github.com/Nervelink/dungeon-depths/blob/master/src/Assets/Pandora/Logica/Nucleo/Core/Componentes/Utilidades/CalculadorDerivadas.cs)
+
+## Atributos y estadísticas [#atributos-y-estadísticas]
+
+Los atributos fundamentales de una entidad son:
+
+* Fuerza.
+* Vitalidad.
+* Destreza.
+* Agilidad.
+* Magia.
+
+Atributos conserva valores base y modificadores. CalculadorDerivadas transforma los atributos en estadísticas que dependen del Arquetipo. Entre los perfiles definidos están los arquetipos de héroe (rango, tanque, mago y variantes) y los perfiles de torre (rango, barraca, área, apoyo y mágico, normales o especializados).
+
+No existe una fórmula universal que deba copiarse desde una torre a un héroe. CalculadorDerivadas contiene cálculos específicos por arquetipo. Al añadir una entidad, selecciona el perfil adecuado y valida sus estadísticas derivadas dentro del juego.
+
+EstadisticasBase almacena valores numéricos y fórmulas de dados, además de modificadores de estadísticas y de propiedades. Los modificadores pueden asociarse a una fuente para retirarlos más adelante sin eliminar contribuciones de otros sistemas.
+
+## Fórmula de ataque [#fórmula-de-ataque]
+
+El ataque usa FormulaDados: número de dados, caras y bonificador. En runtime, Estadisticas.TirarAtaque genera el valor utilizado por el atacante.
+
+La clase CalculadorCombate aplica un multiplicador según el tipo de ataque y el tipo de defensa del objetivo. La tabla implementada es:
+
+| Ataque \ Defensa | Normal | Ligera | Media | Pesada | Guardiana | Divina |
+| ---------------- | -----: | -----: | ----: | -----: | --------: | -----: |
+| Normal           |      1 |      1 |   1,5 |      1 |      0,75 |    0,5 |
+| Perforante       |      1 |      2 |  0,75 |    0,5 |      0,75 |    0,5 |
+| Mágico           |      1 |   1,25 |  0,75 |      2 |       0,5 |    0,5 |
+| Guardián         |      1 |      1 |     1 |      1 |         1 |   0,75 |
+| Divino           |      1 |      1 |     1 |      1 |         1 |      1 |
+
+Los nombres del enum TipoAtaque son Normal, Perforante, Magico, Guardian y Divino. Los nombres de TipoDefensa son Normal, Ligera, Media, Pesada, Guardian y Divino. Los valores de la tabla son multiplicadores de daño, no porcentajes de reducción.
+
+## Orden de resolución del daño [#orden-de-resolución-del-daño]
+
+En UnidadBase, RecibirDps solo procesa daño cuando la entidad no está muerta, la instancia es el anfitrión y Defensa está inicializada. Primero se aplica el multiplicador de CalculadorCombate y luego DefensaEntidad resuelve el daño recibido.
+
+El flujo de DefensaEntidad.RecibirDaño es:
+
+1. Rechaza daño si la salud ya está agotada.
+2. Pasa el daño por SistemaDefensivo.ProcesarDaño.
+3. Resta el daño absorbido por las protecciones.
+4. Aplica la mitigación de armadura al daño restante.
+5. Aplica el daño final a Salud.
+6. Emite el evento alRecibirDaño con el ResultadoDaño.
+
+La armadura es una reducción porcentual acotada entre 0 y 1. Por ejemplo, 0,30 reduce un 30 % del daño que llega a la fase de armadura. No es un valor plano que se reste al ataque.
+
+## Salud, escudo y barrera [#salud-escudo-y-barrera]
+
+DefensaEntidad agrupa tres estructuras:
+
+* Salud: puntos actuales, máximos, porcentaje y estado de vida.
+* Protecciones: colección de capas que absorben daño.
+* Mitigacion: valor de armadura que reduce el daño restante.
+
+TipoProteccion define Ninguna, Escudo y Barrera. Escudo y Barrera no reciben todos los tipos de ataque:
+
+| Protección | Tipos que puede absorber |
+| ---------- | ------------------------ |
+| Escudo     | Mágico y Divino          |
+| Barrera    | Perforante y Divino      |
+
+SistemaDefensivo ordena las protecciones por prioridad; un número menor representa una prioridad mayor. Procesa cada protección activa, absorbe hasta su valor actual y pasa el daño restante a la siguiente capa.
+
+La protección almacena valor máximo, valor actual, prioridad y fuente. Puede restaurarse, actualizar su máximo o eliminarse por referencia de fuente. Esto permite que efectos temporales retiren su propia protección sin eliminar otras capas de la entidad.
+
+RecibirDañoDirecto es un flujo distinto: aplica el daño directamente a Salud y omite protecciones y mitigación. No lo uses como sustituto del daño normal salvo que la mecánica requiera explícitamente ignorar ambas defensas.
+
+## Selección de objetivos de torre [#selección-de-objetivos-de-torre]
+
+TorreProyectil selecciona enemigos vivos que se encuentran en sus áreas de alcance y cumplen el filtro de objetivo de la torre. Los tipos de objetivo disponibles son:
+
+| Tipo       | Criterio                                              |
+| ---------- | ----------------------------------------------------- |
+| MasCercano | Menor distancia entre áreas respecto a la torre.      |
+| MasLejano  | Mayor distancia entre áreas respecto a la torre.      |
+| MasVida    | Mayor salud actual.                                   |
+| MenosVida  | Menor salud actual.                                   |
+| Primero    | Menor distancia calculada hasta el objetivo del mapa. |
+| Ultimo     | Mayor distancia calculada hasta el objetivo del mapa. |
+| Barrera    | Mayor protección de tipo Barrera actual.              |
+| Escudo     | Mayor protección de tipo Escudo actual.               |
+
+Cuando hay empate, la implementación usa el ID de enemigo como segundo criterio para las opciones ordenadas. Primero y Ultimo consultan la distancia de BuscadorCaminos; no representan el orden de creación ni la distancia física a la torre.
+
+El filtro de alcance de objetivo distingue Todos, Tierra y Aire. Comprueba el enum RangoObjetivo al crear o modificar una defensa aérea/terrestre.
+
+## Proyectiles: trayectoria e impacto [#proyectiles-trayectoria-e-impacto]
+
+La trayectoria define cómo se desplaza el proyectil; el impacto define qué hace cuando alcanza un objetivo. Son dos dimensiones distintas.
+
+Trayectorias disponibles:
+
+| TipoTrayectoria | Comportamiento                                       |
+| --------------- | ---------------------------------------------------- |
+| Directa         | Viaje recto al punto objetivo.                       |
+| Parabolica      | Arco con corrección suave del destino.               |
+| Curva           | Recorrido curvado.                                   |
+| Perseguidora    | Corrige su trayectoria para perseguir al objetivo.   |
+| Instantanea     | Resuelve el impacto inmediatamente.                  |
+| RayoContinuo    | Mantiene un rayo durante un intervalo.               |
+| CaidaVertical   | Cae desde arriba siguiendo la posición del objetivo. |
+| Estatica        | Permanece en el origen y resuelve inmediatamente.    |
+
+Tipos de impacto:
+
+| TipoImpacto | Comportamiento configurado                            |
+| ----------- | ----------------------------------------------------- |
+| Unico       | Resuelve un único objetivo.                           |
+| Explosion   | Afecta a objetivos dentro del radio.                  |
+| Rebote      | Puede rebotar hacia otros objetivos.                  |
+| Penetrante  | Permite continuar después de impactar.                |
+| Cadena      | Salta entre objetivos.                                |
+| Invocacion  | Genera una entidad, efecto o proyectiles adicionales. |
+
+Proyectil también admite efectos adicionales mediante EfectoProyectil. La implementación concreta determina cómo se resuelven los objetivos golpeados y cuándo se aplica cada efecto.
+
+## Sincronización [#sincronización]
+
+El host resuelve el daño y la muerte. TorreBase y UnidadBase replican la información necesaria para mantener a los demás participantes alineados: salud, salud máxima, escudo, barrera, armadura, estadísticas derivadas, ataques, estados y presentaciones de habilidades.
+
+No implementes una segunda resolución de daño en el cliente. El cliente puede mostrar el resultado recibido, pero no debe calcular un resultado alternativo que compita con la autoridad del host.
+
+## Lista de comprobación [#lista-de-comprobación]
+
+* Revisa el Arquetipo y el cálculo de estadísticas derivadas.
+* Comprueba la fórmula de dados y sus bonificadores.
+* Valida el multiplicador ataque/defensa.
+* Prueba absorción de escudo y barrera con tipos compatibles e incompatibles.
+* Comprueba el orden de las protecciones y su retirada por fuente.
+* Comprueba armadura al 0 %, valores intermedios y 100 %.
+* Distingue daño normal de daño directo.
+* Prueba todos los objetivos y filtros tierra/aire.
+* Prueba cada combinación de trayectoria e impacto que utilice el prefab.
 
 
 # Datos y contenido (/docs/dungeon-depths/v1/datos-y-contenido)
@@ -735,75 +731,317 @@ Para crear o ampliar cualquiera de los modelos, conserva su autoridad, persisten
   Dungeon Depths es un tower defense cooperativo para **1–4 jugadores**. Combina construcción, mejora y especialización de torres, héroes, oleadas de enemigos, tablero por áreas y progresión persistente.
 </Callout>
 
-Esta sección documenta el proyecto de juego, sus sistemas principales y los flujos que conviene seguir al ampliar contenido o mecánicas. El proyecto de referencia es [Nervelink/dungeon-depths](https://github.com/Nervelink/dungeon-depths).
+Esta sección reúne la arquitectura y los procedimientos técnicos del proyecto. Está pensada tanto para comprender el juego como para modificarlo sin duplicar responsabilidades ni romper contratos entre datos, runtime, red y persistencia.
 
-## Por dónde empezar [#por-dónde-empezar]
+Proyecto de referencia: [Nervelink/dungeon-depths](https://github.com/Nervelink/dungeon-depths).
+
+## Mapa de documentación [#mapa-de-documentación]
 
 <Cards>
   <Card title="Arquitectura" href="/docs/dungeon-depths/v1/arquitectura">
-    Límites entre Pandora, Atenea, Hestia, Eco/Red, Nvs y Nix.
+    Capas del juego, propietarios de estado, sistemas y límites entre módulos.
+  </Card>
+
+  <Card title="Sistemas e inicialización" href="/docs/dungeon-depths/v1/sistemas-de-inicializacion">
+    Alexandria, Cardinal, Ordinal, Atenea y ciclo de vida de los sistemas.
   </Card>
 
   <Card title="Datos y contenido" href="/docs/dungeon-depths/v1/datos-y-contenido">
-    ScriptableObjects, catálogos, mapas, modos, oleadas y prefabs.
+    ScriptableObjects, catálogos, IDs, Resources, prefabs e inspectores.
+  </Card>
+
+  <Card title="Modos, mapas y progresión" href="/docs/dungeon-depths/v1/modos-mapas-y-progresion">
+    Registro de modos, campaña, mapas, desbloqueos y resultados.
+  </Card>
+
+  <Card title="Tablero, áreas y rutas" href="/docs/dungeon-depths/v1/tablero-y-rutas">
+    Áreas, ocupación, conectividad, Dijkstra, alcance y rutas visuales.
+  </Card>
+
+  <Card title="Oleadas y unidades" href="/docs/dungeon-depths/v1/oleadas-y-unidades">
+    Grupos, aparición por jugador, movimiento enemigo, aliados y escapes.
   </Card>
 
   <Card title="Torres y construcción" href="/docs/dungeon-depths/v1/torres-y-construccion">
-    Construcción, previsualización, mejoras, especializaciones y habilidades de torre.
+    Previsualización, construcción autoritativa, mejoras y especializaciones.
   </Card>
 
   <Card title="Héroes y habilidades" href="/docs/dungeon-depths/v1/heroes-y-habilidades">
-    Diferencias entre habilidades generales de torre y habilidades únicas de héroe.
+    Datos de héroe, mejoras personales y modelos de habilidades.
+  </Card>
+
+  <Card title="Combate y defensa" href="/docs/dungeon-depths/v1/combate-y-defensa">
+    Atributos, estadísticas derivadas, daño, protecciones, objetivos y proyectiles.
   </Card>
 
   <Card title="Estados alterados" href="/docs/dungeon-depths/v1/estados-alterados">
-    Definiciones, efectos, acumulaciones, duración y sincronización.
+    Efectos configurables, acumulaciones, duración y sincronización.
   </Card>
 
   <Card title="Persistencia y progresión" href="/docs/dungeon-depths/v1/persistencia-y-progresion">
-    Hestia, MemoryPack, ranuras, desbloqueos y mejoras del jugador.
+    Hestia, MemoryPack, ranuras, migración y progreso del jugador.
   </Card>
 
-  <Card title="Multijugador" href="/docs/dungeon-depths/v1/multijugador">
-    Eco/Red, linaje TNet 3, autoridad del host y sincronización de partida.
+  <Card title="Multijugador y autoridad" href="/docs/dungeon-depths/v1/multijugador">
+    Eco/Red, SesionRed, validación del host y replicación.
+  </Card>
+
+  <Card title="Integraciones y presentación" href="/docs/dungeon-depths/v1/integraciones-y-presentacion">
+    Orfeo, localización, analíticas, Steam y responsabilidades de UI.
   </Card>
 
   <Card title="Flujos de creación" href="/docs/dungeon-depths/v1/flujos-de-creacion">
-    Procedimientos para añadir torres, habilidades y estados alterados.
+    Procedimientos para añadir contenido y extender sistemas existentes.
+  </Card>
+
+  <Card title="Requisitos y entorno" href="/docs/dungeon-depths/v1/requisitos">
+    Versión de Unity, paquetes y repositorios relacionados.
   </Card>
 </Cards>
 
-## Modelo mental [#modelo-mental]
+## Modelo técnico [#modelo-técnico]
 
-El juego mantiene separadas varias capas. Los datos serializados describen contenido; el runtime ejecuta combate; Hestia conserva progreso; SesionRed coordina las operaciones de partida; Eco/Red transporta y replica los mensajes.
+El juego mantiene separadas varias capas. Los datos serializados describen contenido; el runtime ejecuta la simulación; el host valida las operaciones de partida; Hestia conserva el progreso; y los módulos de presentación muestran el resultado.
 
 ```text
-ScriptableObjects / Atenea
-          |
-   Contenido del juego
-          |
- TorreBase / Habilidades / Estados
-          |
-  Tablero / Oleadas / SesionRed
-          |
-       Eco / Red
-          |
- Clientes y host de la partida
+Datos / Atenea
+      |
+Contenido: mapas, torres, héroes, habilidades
+      |
+Runtime: Tablero, Oleadas, Unidades, Torres
+      |
+Reglas de partida: Cardinal / SesionRed
+      |
+Eco / Red  <---->  Host y clientes
 
-Hestia <----> Progreso persistente
+Hestia  <---->  Configuración y progreso
+Orfeo / I2 / Steam / Analíticas
+      |
+Presentación e integraciones
 ```
 
-## Documentación y código [#documentación-y-código]
+## Cómo utilizar esta documentación [#cómo-utilizar-esta-documentación]
 
-* **Código:** [Nervelink/dungeon-depths](https://github.com/Nervelink/dungeon-depths).
-* **Documentación editable:** [doc.nerve-link](https://github.com/Nervelink/doc.nerve-link/tree/master/content/docs/dungeon-depths/v1).
-* **Portal publicado:** [https://doc.nerve-link.com/docs/dungeon-depths/v1](https://doc.nerve-link.com/docs/dungeon-depths/v1).
+* Para localizar una clase o saber qué sistema posee un dato, empieza por **Arquitectura** y **Sistemas e inicialización**.
+* Para cambiar el contenido de un nivel, una torre o una habilidad, consulta **Datos y contenido** y después la guía específica del sistema.
+* Para alterar el comportamiento de enemigos, rutas o daño, consulta las páginas de **Tablero**, **Oleadas** y **Combate** antes de tocar el código.
+* Para modificar progresión, revisa conjuntamente **Modos**, **Persistencia** y los consumidores de UI.
+* Para cualquier operación multijugador, identifica primero qué valida el host y qué se replica.
 
-El repositorio documental es la fuente editable. El sitio público se genera mediante Fumadocs y el flujo de publicación configurado en doc.nerve-link.
+## Código y documentación [#código-y-documentación]
 
-## Regla principal [#regla-principal]
+* **Código del juego:** [Nervelink/dungeon-depths](https://github.com/Nervelink/dungeon-depths).
+* **Documentación editable:** [carpeta Dungeon Depths en doc.nerve-link](https://github.com/Nervelink/doc.nerve-link/tree/master/content/docs/dungeon-depths/v1).
+* **Portal:** [doc.nerve-link.com/docs/dungeon-depths/v1](https://doc.nerve-link.com/docs/dungeon-depths/v1).
 
-El código y los assets serializados de la revisión del juego determinan el comportamiento real. Los repositorios de Nvs, Nix y Eco sirven como fuentes externas de contexto, pero sus copias integradas pueden diferir. Comprueba siempre la versión que ejecuta Dungeon Depths antes de trasladar una API o un ejemplo.
+El repositorio documental es la fuente editable. El portal se genera mediante Fumadocs y el flujo de publicación configurado en doc.nerve-link.
+
+## Regla de integridad técnica [#regla-de-integridad-técnica]
+
+El código y los assets serializados de la revisión del juego determinan el comportamiento real. La documentación explica esos contratos, pero no los sustituye. Los repositorios de Nvs, Nix y Eco sirven como fuentes externas de contexto; sus revisiones pueden diferir de las copias integradas. Comprueba siempre la implementación que ejecuta Dungeon Depths antes de trasladar una API o un ejemplo.
+
+Las páginas distinguen los comportamientos confirmados en el código de las ideas o extensiones que todavía necesitan implementación. Una revisión estática tampoco equivale a una prueba ejecutada en Unity.
+
+
+# Integraciones y presentación (/docs/dungeon-depths/v1/integraciones-y-presentacion)
+
+
+
+## Audio: Orfeo [#audio-orfeo]
+
+Orfeo es la fachada de audio del proyecto. La implementación se encuentra en:
+
+[Orfeo.cs](https://github.com/Nervelink/dungeon-depths/blob/master/src/Assets/Pandora/Logica/Nucleo/Core/Orfeo/Orfeo.cs)
+
+Al inicializarse, carga su configuración desde Resources/Datos/DatosOrfeo. Esa configuración contiene referencias al mezclador y a parámetros de capacidad y simultaneidad. Orfeo coordina gestores de sonido, caché de fuentes, mezcla, control de prioridad, música y zonas de ambiente.
+
+La API pública permite:
+
+* Reproducir sonidos con o sin posición.
+* Reproducir sonidos en bucle y detener instancias.
+* Cambiar volumen por grupo de mezclador.
+* Reproducir, detener y cambiar música con transición.
+* Registrar o retirar zonas de ambiente.
+* Actualizar la posición del oyente.
+
+Cuando una entidad ya utiliza Orfeo, llama a su fachada en lugar de crear una ruta de reproducción paralela. En multijugador, sincroniza el evento de juego que corresponda; evita replicar el sonido de forma que cada cliente lo reproduzca dos veces.
+
+## Localización [#localización]
+
+El proyecto incorpora I2 Localization. Las claves forman parte del contrato de datos: un asset puede almacenar un nombre base y resolver varias etiquetas a partir de ese valor.
+
+Ejemplos observados en código:
+
+| Contenido | Prefijo o formato de clave                                        |
+| --------- | ----------------------------------------------------------------- |
+| Modos     | `MODO/{nombre}` y `MODO/{nombre}_DESC`                            |
+| Héroes    | `HEROES/{nombre}`, `HEROES/{nombre}_DESC` y claves de habilidades |
+| Mapas     | `UI/MAPAS/{id}` y `UI/MAPAS/{id}_DESC`                            |
+| Torres    | `TORRES/{nombre}` y claves derivadas de su presentación           |
+
+El CSV principal del proyecto está en Assets/Contenido/Configuraciones/Resources/Localization.csv. Comprueba también las fuentes de localización configuradas en el proyecto: no asumas que una clave existe en todos los idiomas solo porque resuelva en español.
+
+Al añadir contenido, conserva exactamente la clave base, los sufijos y el formato de los parámetros. Una diferencia de mayúsculas, guion o ID puede producir una etiqueta vacía en runtime.
+
+## Analíticas [#analíticas]
+
+Analitica es una fachada que recibe eventos y los delega en una implementación IAnalitica. En el arranque de Alexandria se configura el módulo ModuloPostHog para builds de juego; la implementación evita enviar esos eventos desde el Editor.
+
+MapaBase registra eventos de sesión, entrada, inicio, finalización, primera victoria y estadísticas de partida. Entre los datos observados se incluyen modo, número de jugadores, héroe, nivel, dificultad, duración, oleada máxima, cristales, enemigos derrotados, torres y habilidades usadas.
+
+Al añadir analíticas:
+
+1. Reutiliza el contrato de eventos y propiedades existente.
+2. No dupliques un evento desde UI y desde MapaBase.
+3. Evita enviar referencias runtime o datos que no pertenezcan al esquema.
+4. Distingue el envío de eventos de la lógica que decide una victoria o derrota.
+5. No declares una analítica validada sin comprobar el envío en una build apropiada.
+
+## Steam [#steam]
+
+SteamPuntero es el punto de entrada del juego para logros y clasificaciones. Si Steam está activo, inicializa sus módulos ILogros e IClasificaciones.
+
+En el flujo de victoria, MapaBase notifica el logro de primera partida y envía la puntuación del mapa con el ID, la dificultad de reto y el tiempo empleado. SteamPuntero también expone consultas de mejores puntuaciones para mapas.
+
+Los identificadores de logros y clasificaciones son parte del contrato con la configuración de Steam. No renombres una constante sin actualizar la configuración correspondiente en Steamworks.
+
+La integración no sustituye al registro local: Hestia conserva el progreso de campaña aunque Steam no esté disponible. Diseña los flujos de forma que el resultado de gameplay y el guardado local no dependan del éxito de una llamada externa.
+
+## UI y presentación del juego [#ui-y-presentación-del-juego]
+
+Los componentes de UI presentan el estado y solicitan operaciones a los sistemas que lo poseen:
+
+| Componente             | Responsabilidad principal                                         |
+| ---------------------- | ----------------------------------------------------------------- |
+| HUD                    | Información de partida y recursos.                                |
+| MenuConstructorUI      | Selección de defensas, coste y modo de construcción.              |
+| MenuMejoraUI           | Acciones disponibles sobre la defensa seleccionada.               |
+| HabilidadesVisual      | Presentación y sincronización visual de habilidades de entidades. |
+| EstadosAlteradosVisual | Presentación de estados activos.                                  |
+| RutaOleadaVisual       | Representación de recorridos calculados por el tablero.           |
+
+La UI no debe modificar directamente la autoridad de red, el registro de progreso ni el cálculo de daño. Debe solicitar la acción al controlador correspondiente y representar el resultado validado.
+
+## Separación de responsabilidades [#separación-de-responsabilidades]
+
+* Orfeo reproduce audio; no valida el lanzamiento de una habilidad.
+* I2 Localization resuelve texto; no define el ID de la entidad.
+* Analitica registra eventos; no determina el resultado de una partida.
+* SteamPuntero conecta logros y puntuaciones; no reemplaza Hestia.
+* La UI presenta y solicita; no debe convertirse en propietaria de las reglas runtime.
+
+
+# Modos, mapas y progresión (/docs/dungeon-depths/v1/modos-mapas-y-progresion)
+
+
+
+## Modo de juego: datos y runtime [#modo-de-juego-datos-y-runtime]
+
+Los modos tienen dos piezas separadas:
+
+* ModoDatosBase es el ScriptableObject de definición. Incluye UUID, ID público, nombre, estado de bloqueo, icono y la opción de alianza para permitir que otros jugadores modifiquen torres ajenas.
+* ModoBase es el objeto runtime que recibe los datos y conserva el modo activo y su estado de bloqueo.
+
+El catálogo de definiciones principales está expuesto por Atenea. Cardinal crea el registro runtime de modos y establece Historia como modo inicial.
+
+## Modos registrados [#modos-registrados]
+
+Cardinal.InicializarModos registra actualmente seis IDs:
+
+| ID | Definición      | Clase runtime     |
+| -: | --------------- | ----------------- |
+|  0 | Historia        | ModoHistoria      |
+|  1 | Aventura        | ModoAventura      |
+|  2 | Abismo          | ModoAbismo        |
+|  3 | Desafío         | ModoDesafio       |
+|  4 | Incursión       | ModoIncursion     |
+|  5 | Juego de Guerra | ModoJuegoDeGuerra |
+
+El registro se realiza con Modos.Registrar y el cambio de modo con Modos.CambiarModo. El evento alModoCambiado notifica el nuevo ID.
+
+Registrar un modo en esta tabla no demuestra que su contenido esté completamente implementado ni que esté desbloqueado en la configuración actual. Los datos del modo, su clase runtime, la UI y los sistemas de mapa deben revisarse por separado.
+
+## Bloqueos de modo [#bloqueos-de-modo]
+
+Modos mantiene el estado runtime de bloqueo y expone EstaBloqueado, ActualizarBloqueo y Desbloquear. ActualizarBloqueo escribe también el estado correspondiente en los campos de ProgresoJuego.
+
+Los valores por defecto de ProgresoJuego dejan Historia y Aventura sin bloqueo global y marcan Abismo, Desafío, Incursión y Juego de Guerra como bloqueados. ModoDatosBase contiene, por separado, un valor de bloqueo serializado en el asset. No confundas el estado inicial del asset con el progreso global del jugador.
+
+## Definición de mapas [#definición-de-mapas]
+
+MapaDatos es un ScriptableObject que guarda información de selección y presentación del nivel, entre ella:
+
+* ID del mapa.
+* ID del acto.
+* Imagen y vídeo.
+* Indicadores de contenido Historia y Aventura.
+* Nombre de escena.
+* Requisito de estrellas.
+
+Sus textos se resuelven mediante claves de localización bajo UI/MAPAS, usando el ID como parte de la clave. La escena real se ejecuta mediante una clase MapaBase o una derivada.
+
+## MapaBase y ciclo de partida [#mapabase-y-ciclo-de-partida]
+
+MapaBase conecta Tablero, Oleadas, HUD, cámara, secuencia de inicio, constructor y panel final. Su inicialización espera a que exista SesionRed, registra datos del mapa y espera a que los jugadores hayan cargado y enviado su información de mejoras antes de iniciar la secuencia de partida.
+
+Al iniciar:
+
+1. Ejecuta los eventos Unity de preinicio e inicio.
+2. Registra la información de sesión, modo, héroe, nivel y dificultad en analíticas.
+3. El anfitrión establece el tiempo inicial de partida.
+4. SesionRed comienza la partida del mapa.
+5. Oleadas activa el controlador de oleadas en el anfitrión.
+
+La fase de preparación del tablero registra áreas, aplica las bonificaciones recibidas y deja al host generar la distribución cuando corresponde.
+
+## Campaña de Historia [#campaña-de-historia]
+
+El modelo persistente actual de DatosPartida contiene tres actos. Cada acto mantiene dos colecciones de cinco registros de mapa:
+
+* mapasNormal.
+* mapasReto.
+
+Es decir, la estructura de guardado reserva 3 × 5 registros para cada modalidad de mapa. Esto describe el esquema actual de persistencia, no certifica que todos los assets, escenas, desbloqueos y contenidos de cada índice estén terminados.
+
+MapaBase usa idActo e idNivel para recuperar el registro de progreso normal o de reto del acto actual. Mantén esos índices coherentes con los arrays persistentes y con los datos MapaDatos que los alimentan.
+
+## Resultado de una partida [#resultado-de-una-partida]
+
+MapaBase protege el registro del resultado para que una misma instancia no contabilice varias veces la victoria o la derrota.
+
+En derrota, incrementa la cantidad de intentos del registro correspondiente y solicita a Hestia guardar los datos. En victoria:
+
+* Incrementa la cantidad de partidas completadas.
+* Actualiza mejorTiempo si es la primera marca o si el tiempo nuevo es inferior.
+* Marca el mapa como completado por primera vez cuando procede.
+* Envía las analíticas de finalización.
+* Notifica los logros y clasificaciones de Steam mediante SteamPuntero.
+* Solicita el guardado de Hestia.
+
+El nivel de desarrollo con idNivel 99 tiene un tratamiento especial: no altera los registros normales de campaña ni envía la clasificación de mapa como una victoria ordinaria.
+
+No supongas que una derrota desbloquea el siguiente mapa. El registro de progreso, el cálculo de desbloqueo en el mundo y el cambio visual de estado son responsabilidades que deben verificarse en sus propios métodos.
+
+## Mundo y transición entre actos [#mundo-y-transición-entre-actos]
+
+MundoHistoria administra la presentación del mundo de campaña, la selección de acto, mapas, héroes, defensas y mejoras. La transición de acto no se limita a activar otro GameObject: cierra la interacción actual, elimina personajes de mundo replicados, intercambia el contenido del acto y solicita a SesionRed refrescar mapas y crear o actualizar personajes.
+
+Al crear un nuevo mapa del mundo, revisa conjuntamente:
+
+* MapaDatos y su referencia a escena.
+* MapaMundoUI y sus referencias de presentación.
+* Estado persistente del acto y mapa.
+* Condiciones de desbloqueo.
+* Transiciones y personajes de mundo en red.
+* Localización, vídeo e imagen.
+
+## Añadir un modo o mapa [#añadir-un-modo-o-mapa]
+
+Para un modo, revisa al menos ModoDatosBase derivado, asset, registro en Cardinal, clase runtime, estado de bloqueo, UI, mundo y comportamiento de MapaBase.
+
+Para un mapa, comprueba el ID, acto, índice de progreso, escena, prefab del mundo, clase MapaBase, puntos de aparición, oleadas, áreas objetivo, cámara, HUD, secuencia, requisitos de estrella y localización.
+
+La documentación de [Datos y contenido](/docs/dungeon-depths/v1/datos-y-contenido) y [Persistencia y progresión](/docs/dungeon-depths/v1/persistencia-y-progresion) complementa este flujo.
 
 
 # Multijugador y autoridad (/docs/dungeon-depths/v1/multijugador)
@@ -881,6 +1119,132 @@ Para cambios de red, distingue entre revisión estática y prueba ejecutada:
 * Sincronización de habilidades, estados y estadísticas.
 
 No afirmes que una prueba multijugador pasó si no se ejecutó.
+
+
+# Oleadas y unidades (/docs/dungeon-depths/v1/oleadas-y-unidades)
+
+
+
+## Modelo de oleadas [#modelo-de-oleadas]
+
+El sistema de oleadas está implementado por Oleadas, un componente asociado al mapa. La configuración de cada oleada está separada del controlador runtime.
+
+* **DatosOleada** es un ScriptableObject que contiene grupos y un retraso previo al inicio.
+* **GrupoOleada** describe un conjunto de enemigos que comparten prefab, cantidad, intervalo de aparición, retraso inicial y punto de aparición.
+* **Oleadas** mantiene el índice de la siguiente oleada, las oleadas activas, los enemigos vivos y los temporizadores.
+
+Código principal:
+
+* [Oleadas.cs](https://github.com/Nervelink/dungeon-depths/blob/master/src/Assets/Pandora/Logica/Nucleo/Core/Componentes/Oleadas/Oleadas.cs)
+* [DatosOleada.cs](https://github.com/Nervelink/dungeon-depths/blob/master/src/Assets/Pandora/Logica/Nucleo/Core/Componentes/Oleadas/DatosOleada.cs)
+* [GrupoOleada.cs](https://github.com/Nervelink/dungeon-depths/blob/master/src/Assets/Pandora/Logica/Nucleo/Core/Componentes/Oleadas/GrupoOleada.cs)
+
+## Configurar una oleada [#configurar-una-oleada]
+
+Cada GrupoOleada contiene:
+
+| Campo                   | Función                                                    |
+| ----------------------- | ---------------------------------------------------------- |
+| prefabEnemigo           | Nombre/ruta del prefab que se solicita a la sesión de red. |
+| cantidad                | Número de unidades del grupo.                              |
+| intervaloEntreAparicion | Espera entre apariciones del mismo grupo.                  |
+| retrasoInicial          | Espera antes de empezar a generar el grupo.                |
+| indicePuntoAparicion    | Índice local del punto de aparición del jugador.           |
+
+DatosOleada añade retrasoAntesDeOleada. Este tiempo se espera antes de iniciar los trabajos de aparición de los grupos.
+
+No confundas el índice local de un punto con el índice global de la lista aplanada. Oleadas conserva los puntos de cada jugador y calcula offsets para traducir el índice local al global.
+
+## Puntos de aparición por jugador [#puntos-de-aparición-por-jugador]
+
+El componente admite cuatro colecciones configurables: puntosAparicionJugador1, puntosAparicionJugador2, puntosAparicionJugador3 y puntosAparicionJugador4. Durante Awake las colecciones se concatenan en puntosAparicion y se registra el offset de cada jugador.
+
+Si no hay ningún conjunto individual configurado, el componente utiliza puntosAparicion como colección del primer jugador. Esta compatibilidad no significa que una única colección global defina automáticamente los puntos válidos de todos los participantes.
+
+Al preparar una oleada, el host recorre los jugadores presentes y los grupos configurados. Para cada jugador intenta resolver el índice local pedido por el grupo. Si falta el punto o la referencia es nula, registra un error y omite ese trabajo de aparición.
+
+Antes de añadir un mapa, comprueba todos los índices de GrupoOleada contra la colección del jugador correspondiente. Un grupo válido para el jugador anfitrión puede ser inválido para otro participante si sus puntos no están configurados.
+
+## Quién inicia las oleadas [#quién-inicia-las-oleadas]
+
+IniciarSistema solo activa el controlador en el anfitrión y si existe una configuración de oleadas válida. Las llamadas de clientes se envían a SesionRed mediante SolicitarSiguienteOleada.
+
+El flujo de inicio impide iniciar una oleada manual cuando el botón aún no está disponible. Cuando se inicia una oleada:
+
+1. Se cancela el temporizador anterior.
+2. Se desactiva el botón sincronizado.
+3. Se asigna un índice a la nueva instancia de oleada.
+4. Se notifica el estado de oleada a SesionRed.
+5. Se inicia la corutina de aparición.
+6. Cada grupo comienza después de su retraso inicial y genera sus unidades usando el intervalo definido.
+
+La configuración actual del componente contiene estos valores por defecto para el ciclo entre oleadas:
+
+| Parámetro               | Valor inicial |
+| ----------------------- | ------------: |
+| retrasoBotonOleada      |    5 segundos |
+| tiempoEntreOleadas      |   30 segundos |
+| oroPorLlamadoAnticipado |            50 |
+
+Son valores serializados del componente y pueden cambiarse en el Inspector. El temporizador permite que el botón vuelva a estar disponible antes del inicio automático de la siguiente oleada.
+
+## Llamado anticipado y finalización [#llamado-anticipado-y-finalización]
+
+Una oleada puede solicitarse manualmente mientras todavía existe otra activa. En ese caso se considera llamada anticipada y SesionRed aplica la recompensa configurada mediante RecompensaOleadaAnticipada.
+
+Una instancia de oleada termina cuando se cumplen las dos condiciones:
+
+* Ya no quedan enemigos por generar.
+* No quedan enemigos vivos asociados a esa oleada.
+
+El fin de una oleada dispara alOleadaFinalizada. Cuando no quedan oleadas activas y todavía existen oleadas por comenzar, el sistema mantiene el temporizador general. Cuando se han completado todas, MapaBase recibe la victoria y se invoca alTodasOleadasCompletadas.
+
+Los eventos públicos del controlador son alOleadaIniciada, alOleadaFinalizada, alTodasOleadasCompletadas y alLlamadoAnticipado.
+
+## Enemigos: movimiento y autoridad [#enemigos-movimiento-y-autoridad]
+
+Enemigo deriva de UnidadBase. Su inicialización recibe índice de oleada, área inicial e ID de instancia. Registra la presencia del enemigo en el área inicial y resuelve el siguiente paso con Tablero.I.BuscadorCaminos.
+
+El anfitrión ejecuta la lógica de movimiento, emparejamiento con defensores y combate. Los clientes reciben actualizaciones de posición y aplican correcciones visuales. En el código actual la posición se envía en intervalos de 0,4 segundos y el cliente solo inicia una corrección cuando la diferencia supera 0,35 unidades.
+
+Cuando el enemigo llega a la siguiente área, actualiza los contadores de presencia y pide el siguiente paso al buscador. Si no existe un siguiente paso, alcanza el objetivo: el host descuenta una vida mediante SesionRed y notifica la salida de la oleada.
+
+## Muerte frente a salida [#muerte-frente-a-salida]
+
+La muerte y la llegada al objetivo son desenlaces diferentes:
+
+| Desenlace                 | Efectos                                                                                                      |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| Enemigo derrotado         | Notifica la muerte a Oleadas, concede recompensa de oro y destruye la entidad mediante SesionRed.            |
+| Enemigo llega al objetivo | Descuenta una vida, notifica la salida de la oleada y destruye la entidad. No cuenta como enemigo derrotado. |
+
+Esta distinción afecta a estadísticas de partida, recompensas y condiciones de finalización. No registres una salida como muerte ni concedas oro por el simple hecho de alcanzar el objetivo.
+
+## Aliados y emparejamiento [#aliados-y-emparejamiento]
+
+Aliado es la unidad defensora creada por una TorreBarraca. Se desplaza desde su punto de salida hasta el área asignada y pasa a estado de guardia. Cuando un enemigo está cerca, el anfitrión busca defensores disponibles y reserva una pareja de combate.
+
+El emparejamiento considera primero los defensores del área de destino del enemigo. Si no encuentra uno, busca aliados disponibles dentro de su rango. La reserva evita que dos enemigos asignen simultáneamente el mismo aliado.
+
+Los estados runtime de Aliado son movimiento, guardia y combate. Durante el combate, el aliado se acerca a su enemigo y ejecuta ataques cuando está dentro del alcance. Al morir o retirarse, libera la pareja y elimina sus referencias de las colecciones correspondientes.
+
+Las mejoras particulares de barraca también afectan a los aliados creados por ella. La lógica actual consulta posiciones concretas de mejoras desbloqueadas para modificar vitalidad, defensa, probabilidad de protección y contraataque. No cambies esos índices sin revisar el árbol de mejoras que los alimenta.
+
+## Rutas visuales [#rutas-visuales]
+
+RutaOleadaVisual obtiene las rutas desde los mismos puntos de aparición y el buscador del tablero. Genera líneas con splines y anima un parámetro de desplazamiento del material. Se regenera cuando cambia la ruta del tablero o se sincroniza el índice visual de la oleada.
+
+La ruta visible no es la ruta de navegación independiente: es una representación del resultado que calcula Tablero.
+
+## Comprobaciones al crear un mapa [#comprobaciones-al-crear-un-mapa]
+
+* Los grupos tienen prefabs válidos y cantidades coherentes.
+* Los índices de aparición existen para todos los jugadores que admite el mapa.
+* El punto de aparición tiene un componente Area.
+* Cada punto alcanza una ruta válida al objetivo.
+* Las oleadas pueden terminar tanto con enemigos derrotados como con enemigos que escapan.
+* La recompensa por muerte y la penalización por salida se prueban por separado.
+* Las rutas visibles coinciden con la ruta que calcula el tablero.
 
 
 # Persistencia y progresión (/docs/dungeon-depths/v1/persistencia-y-progresion)
@@ -991,6 +1355,198 @@ Que un sistema esté dentro del mismo proyecto Unity no significa que pertenezca
 * [TNet upstream](https://github.com/tasharen/tnet): origen de la arquitectura base de Eco/Red.
 
 **La implementación integrada en Dungeon Depths es la referencia para el comportamiento del juego.** Los repositorios Nvs, Nix y Eco pueden tener diferencias respecto a las copias incluidas. Contrasta las revisiones antes de sincronizar código.
+
+
+# Sistemas e inicialización (/docs/dungeon-depths/v1/sistemas-de-inicializacion)
+
+
+
+## Alexandria: ciclo de vida del proyecto [#alexandria-ciclo-de-vida-del-proyecto]
+
+Alexandria es el punto de arranque y ciclo de vida de los sistemas del proyecto. La clase está en:
+
+[Alexandria.cs](https://github.com/Nervelink/dungeon-depths/blob/master/src/Assets/Pandora/Logica/Nucleo/Core/Sistemas/Alexandria.cs)
+
+La carga inicial se ejecuta antes de cargar la primera escena mediante RuntimeInitializeOnLoadMethod(BeforeSceneLoad). Crea el objeto de Alexandria y lo mantiene entre escenas con DontDestroyOnLoad.
+
+Durante Init:
+
+1. Solicita al proveedor la lista de sistemas disponibles.
+2. Recorre los sistemas entregados en orden de prioridad.
+3. Crea un GameObject por sistema como hijo de Alexandria.
+4. Añade el componente indicado.
+5. Invoca Iniciar si implementa ISistema.
+6. Conserva las instancias activas para apagarlas después.
+7. Marca el arranque como completado y notifica eventoSistemasIniciados.
+
+Al apagarse, llama Apagar en orden inverso al de inicialización. No inicialices manualmente una segunda instancia de un sistema registrado por Alexandria.
+
+El proveedor es una dependencia explícita de Alexandria. La clase consume ISistemaProveedor.Obtener; no presupongas que el proyecto actual realiza una búsqueda ilimitada de tipos en cada inicio. La lista y el orden efectivos dependen del proveedor integrado.
+
+## Orden y dependencias [#orden-y-dependencias]
+
+Los sistemas llevan SistemaAttribute con una prioridad y un nombre. La prioridad permite establecer relaciones de inicialización: un sistema debe iniciarse después de los servicios que necesita.
+
+Entre los sistemas relevantes para el juego se encuentran Atenea, Cardinal, Orfeo y Hestia. Sus prioridades y nombres deben leerse en los atributos del código de la revisión actual; evita mantener un listado de números duplicado en esta página cuando cambien.
+
+Alexandria expone `ObtenerSistema<T>` y `ObtenerSistemaPorNombre` para recuperar sistemas ya inicializados. También publica eventoSistemasIniciados. Si un suscriptor puede registrarse tarde, primero debe comprobar la propiedad Inicializado: el evento no se reproduce automáticamente para suscriptores posteriores.
+
+## Atenea: datos disponibles [#atenea-datos-disponibles]
+
+Atenea inicializa una instancia y carga Resources/Atenea/Atenea. Su asset principal, AteneaDatos, contiene listas de modos, mapas, torres y héroes. La API expone las listas y métodos de búsqueda por ID.
+
+Atenea proporciona definiciones. No crea instancias runtime de torres, no ejecuta oleadas y no reemplaza el sistema de persistencia.
+
+## Cardinal: estado global de juego y entrada [#cardinal-estado-global-de-juego-y-entrada]
+
+Cardinal coordina estado compartido de gameplay y la entrada del jugador. Mantiene, entre otras cosas:
+
+* El modo actual y el registro de modos.
+* El héroe seleccionado y la selección de torres.
+* El mapeo entre jugadores y ranuras de sesión.
+* Referencias a personajes del mundo.
+* Categorías de entrada y control activo.
+* Eventos de cambio de control y entorno.
+
+Inicializa Rewired cuando el símbolo de compilación correspondiente está disponible. En una compilación sin esa integración utiliza la entrada legacy de Unity. La UI debe consultar Cardinal para obtener los ejes y botones y para iniciar un proceso de reasignación, en vez de asumir que todos los jugadores usan la misma entrada física.
+
+Cardinal también cambia entre mapas de entrada exclusivos y conserva la categoría anterior para poder restaurarla. Revisa ese ciclo al añadir nuevas pantallas o controles.
+
+## Ordinal: utilidades y estado de cursor [#ordinal-utilidades-y-estado-de-cursor]
+
+Ordinal se registra como sistema y ofrece funciones para normalizar el cursor y presentar el estado visual de entrada. También incorpora comandos de diagnóstico y utilidades para inspeccionar sistemas y datos durante desarrollo.
+
+No es el propietario del progreso de campaña ni del estado de combate. Mantén los cambios de gameplay en sus sistemas responsables y utiliza Ordinal para las utilidades que realmente expone.
+
+## Nix y comandos del juego [#nix-y-comandos-del-juego]
+
+Nix proporciona la terminal. Los sistemas del juego registran comandos con atributos como Nix y NixDescripcion. Por ejemplo, Modos registra comandos para consultar el modo actual y el estado de los modos.
+
+La presencia de un comando en terminal no convierte ese comando en una API de gameplay. Los comandos de diagnóstico deben llamar al sistema propietario y no duplicar sus reglas.
+
+## Añadir un sistema [#añadir-un-sistema]
+
+1. Define qué responsabilidad necesita el sistema y qué otro componente ya posee ese estado.
+2. Implementa ISistema si debe formar parte del ciclo de Alexandria.
+3. Añade SistemaAttribute con una prioridad coherente.
+4. Comprueba que el proveedor integrado lo incluya.
+5. Implementa Iniciar y Apagar, incluida la retirada de eventos.
+6. Evita depender de un sistema con prioridad posterior.
+7. Si expones una instancia estática, asegúrate de limpiarla en Apagar.
+8. Prueba el arranque, el apagado y una segunda sesión de Play Mode.
+
+No introduzcas otro singleton que duplique Cardinal, Atenea o Hestia.
+
+
+# Tablero, áreas y rutas (/docs/dungeon-depths/v1/tablero-y-rutas)
+
+
+
+## Responsabilidad del tablero [#responsabilidad-del-tablero]
+
+El tablero es la estructura espacial sobre la que se construyen defensas, se desplazan enemigos y se calculan alcances. No es solamente una cuadrícula visual: mantiene las áreas registradas, sus coordenadas, su estado de ocupación y la información necesaria para resolver rutas.
+
+Las clases centrales se encuentran en:
+
+* [Area.cs](https://github.com/Nervelink/dungeon-depths/blob/master/src/Assets/Pandora/Logica/Nucleo/Core/TD/Tablero/Areas/Area.cs)
+* [TableroBase.cs](https://github.com/Nervelink/dungeon-depths/blob/master/src/Assets/Pandora/Logica/Nucleo/Core/TD/Tablero/Tablero/TableroBase.cs)
+* [Tablero.cs](https://github.com/Nervelink/dungeon-depths/blob/master/src/Assets/Pandora/Logica/Nucleo/Core/TD/Tablero/Tablero/Tablero.cs)
+* [BuscadorCaminos.cs](https://github.com/Nervelink/dungeon-depths/blob/master/src/Assets/Pandora/Logica/Nucleo/Core/Componentes/Utilidades/BuscadorCaminos.cs)
+
+## Área: unidad espacial [#área-unidad-espacial]
+
+Area implementa IArea y concentra el estado espacial de una casilla. Entre los datos expuestos están:
+
+| Dato              | Uso                                                                                     |
+| ----------------- | --------------------------------------------------------------------------------------- |
+| Coordenadas       | Identidad espacial del área dentro del tablero.                                         |
+| Altura y posición | Ajuste de superficie y posición en mundo.                                               |
+| Ocupada           | Bloquea el paso en los cálculos de ruta.                                                |
+| Reservada         | Marca un área que no debe aceptarse en determinadas validaciones de colocación.         |
+| CosteMovimiento   | Coste que se suma al recorrer el área.                                                  |
+| nucleo            | Identifica un área especial del objetivo; no es una posición de construcción ordinaria. |
+| EnemigosPresentes | Contador dinámico de enemigos que atraviesan la zona.                                   |
+| Defensores        | Aliados que están asignados a defender el área.                                         |
+| Bonificaciones    | Datos adicionales asociados al área.                                                    |
+
+Las áreas también reciben eventos de resaltado, desresaltado y clic. El tablero registra esos eventos para que el mapa pueda reaccionar a la interacción.
+
+### Ocupada y Reservada no significan lo mismo [#ocupada-y-reservada-no-significan-lo-mismo]
+
+No intercambies ambos estados:
+
+* **Ocupada** forma parte de la búsqueda de caminos: BuscadorCaminos no atraviesa una vecina ocupada, salvo la excepción de liberación que recibe durante una validación temporal.
+* **Reservada** se consulta explícitamente en las validaciones de movimiento de construcción fantasma. No debe suponerse que todo cálculo de ruta interpreta Reservada como un bloqueo equivalente a Ocupada.
+
+La presencia de enemigos o defensores tampoco sustituye automáticamente a Ocupada. Son contadores y colecciones con finalidades distintas.
+
+## Inicialización del tablero [#inicialización-del-tablero]
+
+Tablero.Iniciar recibe el mapa, recoge sus componentes Area y construye el índice espacial. Después crea los buscadores de caminos y calcula las rutas hacia las áreas objetivo.
+
+La API común se expone mediante TableroBase. El tablero concreto también mantiene eventos, entre ellos el evento de recálculo de caminos, al que se suscriben sistemas como Oleadas para regenerar la visualización de rutas.
+
+## Búsqueda de caminos [#búsqueda-de-caminos]
+
+BuscadorCaminos utiliza Dijkstra con múltiples destinos. En lugar de calcular una ruta independiente desde cada punto de aparición hacia el objetivo, inicia el cálculo desde las áreas objetivo y propaga los costes hacia las áreas alcanzables.
+
+El coste acumulado de un paso incorpora CosteMovimiento de la casilla vecina. Para cada área se conserva el siguiente paso que acerca a un objetivo. La API ofrece:
+
+| Método               | Resultado                                                                                      |
+| -------------------- | ---------------------------------------------------------------------------------------------- |
+| ObtenerSiguientePaso | Siguiente área de la ruta desde el área indicada.                                              |
+| ObtenerRuta          | Lista ordenada de áreas desde el origen siguiendo los siguientes pasos.                        |
+| TieneRuta            | Indica si existe una ruta calculada.                                                           |
+| ObtenerDistancia     | Coste acumulado hasta el objetivo; devuelve float.MaxValue cuando no hay distancia registrada. |
+
+El cálculo descarta las áreas bloqueadas y las que están ocupadas, respetando la excepción temporal de liberación. Por eso las propiedades de las áreas y la topología de vecinos afectan directamente al movimiento enemigo.
+
+## Validación de construcción y conectividad [#validación-de-construcción-y-conectividad]
+
+Colocar una torre puede bloquear una ruta que los enemigos necesitan. El host no debe limitarse a comprobar que el área esté visualmente libre: también tiene que conservar la conectividad.
+
+Tablero contiene validaciones específicas para escenarios temporales:
+
+* **ValidarConectividadSinArea** comprueba si el tablero conserva rutas al tratar un área como bloqueada. Se comprueban los puntos de aparición y las rutas de enemigos activos.
+* **ValidarMovimientoFantasma** simula el movimiento de una construcción fantasma. Rechaza destinos nulos, reservados o marcados como núcleo; bloquea temporalmente la nueva posición y libera la anterior al recalcular.
+
+Estas comprobaciones son distintas de la presentación de la previsualización. El cliente puede mostrar feedback inmediato, pero la aceptación definitiva depende de la validación autoritativa del host.
+
+Consulta [Torres y construcción](/docs/dungeon-depths/v1/torres-y-construccion) y [Multijugador](/docs/dungeon-depths/v1/multijugador) para el ciclo completo de construcción.
+
+## Rango de ataque: cálculo independiente [#rango-de-ataque-cálculo-independiente]
+
+La ruta de los enemigos y el alcance de una defensa son cálculos distintos. CalculadorRango genera las áreas que una torre puede alcanzar a partir del tipo de rango, la distancia y la orientación.
+
+Los tipos definidos en RangoAtaque son:
+
+| Tipo            | Significado funcional                                                                  |
+| --------------- | -------------------------------------------------------------------------------------- |
+| EsfericoCurvo   | Alcance que se propaga por vecinos.                                                    |
+| EsfericoDirecto | Alcance por distancia con comprobación de línea de visión.                             |
+| RectoCurvo      | Líneas cardinales que pueden atravesar obstáculos intermedios según la implementación. |
+| RectoDirecto    | Líneas rectas con sus restricciones de visión.                                         |
+| Cono            | Área orientada en una dirección.                                                       |
+| Cruz            | Brazos cardinales desde el origen.                                                     |
+| Anillo          | Corona alrededor del origen.                                                           |
+| Barraca         | Área de asignación de defensores según su orientación.                                 |
+
+Las áreas ocupadas o el núcleo se excluyen del conjunto de destinos válidos en los algoritmos que así lo especifican. No generalices una regla de una forma de rango a todas las demás: CalculadorRango implementa cada forma por separado.
+
+## Visualización de rutas de oleada [#visualización-de-rutas-de-oleada]
+
+RutaOleadaVisual consulta el mismo buscador del tablero para obtener el recorrido que seguirán los enemigos desde cada punto de aparición. Simplifica la lista de áreas en cambios de dirección y genera splines con LineRenderer.
+
+Esta ruta es una representación visual. No mueve enemigos ni reemplaza el cálculo de movimiento de Enemigo. Si cambia el tablero, se recalcula la ruta lógica y Oleadas puede regenerar la presentación.
+
+## Reglas al ampliar el sistema [#reglas-al-ampliar-el-sistema]
+
+1. Conserva la igualdad de áreas basada en sus coordenadas y revisa el tipo de tablero al introducir otra geometría.
+2. Distingue ocupación, reserva, presencia de enemigos y defensores.
+3. Actualiza los caminos después de construir, vender o retirar una defensa si cambia el espacio transitable.
+4. Valida puntos de aparición y enemigos vivos, no solo el camino inicial.
+5. Mantén separado el cálculo lógico de rutas de sus efectos visuales.
+6. Prueba las validaciones con varias rutas, bifurcaciones, casillas de coste diferente y enemigos en movimiento.
 
 
 # Torres y construcción (/docs/dungeon-depths/v1/torres-y-construccion)
@@ -2923,195 +3479,102 @@ Esta página establecerá los requisitos, dependencias, versiones compatibles y 
 Texto aquí.
 
 
-# Arquitectura (/docs/camara/v1/fundamentos/arquitectura)
+# Fundamentos (/docs/camara/v1/fundamentos)
 
 
 
-`Camara` actúa como orquestador. Mantiene una `VistaCamara` activa, calcula posición y dirección, aplica transiciones, suavizado y cambios de proyección, y coordina el render auxiliar utilizado por el difuminado. fileciteturn412file0
+Esta página será el punto de partida para explicar la arquitectura y los conceptos principales de `Cámara`.
+
+
+# Guías (/docs/camara/v1/guias)
+
+
+
+Esta página reunirá los workflows y procedimientos recomendados para trabajar con `Cámara`.
+
+
+# Inicio Rápido (/docs/camara/v1)
+
+
+
+<Callout title="Qué es Cámara" type="info">
+  `Cámara` es un módulo de Pandora Crystal orientado a controlar la posición, rotación, proyección y transición de cámaras, además de proporcionar herramientas para difuminado de obstáculos, depuración y distintos estilos de vista.
+</Callout>
+
+El núcleo del módulo gira alrededor de `Camara`: recibe una `VistaCamara`, calcula su posición y dirección, aplica transiciones y suavizado y actualiza las propiedades de la `Camera` de Unity. La implementación también integra un algoritmo de difuminado para generar una `RenderTexture` auxiliar. fileciteturn411file0
+
+## Arquitectura [#arquitectura]
 
 ```text
-VistaCamara
-    ↓
 Camara
-├── posición
-├── rotación
-├── proyección
-├── transición
-├── suavizado
-└── difuminado
+├── VistaCamara
+│   └── Tipo de vista
+│       ├── Posición
+│       ├── Dirección
+│       ├── Proyección
+│       └── Dimensiones / FOV
+│
+├── Movimiento
+│   ├── Transición
+│   ├── Suavizado de posición
+│   └── Suavizado de rotación
+│
+├── Difuminado
+│   ├── Configuración
+│   ├── Algoritmo
+│   └── RenderTexture auxiliar
+│
+└── Herramientas
+    ├── Debug
+    ├── Extensiones
+    └── Editor
 ```
 
-La arquitectura separa las decisiones de la vista de la ejecución física de la cámara. Esto permite reutilizar una misma implementación para cámara normal, minimapa, combate u otros estilos declarados por el módulo. fileciteturn411file0
-
-
-# Difuminado (/docs/camara/v1/fundamentos/difuminado)
-
-
-
-El módulo genera una `RenderTexture` auxiliar y ejecuta un algoritmo de difuminado para ocultar o suavizar elementos de la escena cuando interfieren con la vista. `Camara` expone la textura mediante `VentanaDifuminada` y controla cuándo necesita actualizarse. fileciteturn414file0
-
-El flujo es:
-
-```text
-Camera
-  ↓
-RenderTexture
-  ↓
-IAlgoritmoDifuminado
-  ↓
-VentanaDifuminada
-```
-
-La implementación actual utiliza `AlgoritmoDifuminado.DifuminadoEscalable`, respaldado por `AlgoritmoEscalable`, y dispone de configuración específica para el algoritmo. fileciteturn418file0
-
-## Coste [#coste]
-
-El difuminado implica renderizado adicional. `Resolucion`, `RegionDifuminada` y `actualizacionMax` permiten limitar coste de memoria y frecuencia de actualización. No conviene ejecutarlo a máxima resolución y máxima frecuencia cuando la escena no lo necesita.
-
-
-# Fundamentos (/docs/camara/v1/fundamentos/index)
-
-
-
-En esta sección se explica cómo `Camara` combina vistas, transiciones, suavizado, proyección y difuminado.
+## Capacidades principales [#capacidades-principales]
 
 <Cards>
-  <Card title="Arquitectura" href="/docs/camara/v1/fundamentos/arquitectura">
-    Modelo general del módulo.
-  </Card>
-
   <Card title="Vistas" href="/docs/camara/v1/fundamentos/vistas">
-    Contextos reutilizables de cámara.
+    Define dónde mira la cámara, cómo se mueve y qué propiedades de proyección utiliza.
   </Card>
 
-  <Card title="Transiciones" href="/docs/camara/v1/fundamentos/transiciones">
-    Cambios inmediatos e interpolados.
+  <Card title="Transiciones y suavizado" href="/docs/camara/v1/fundamentos/transiciones">
+    Cambia entre vistas de forma inmediata o interpolada.
   </Card>
 
   <Card title="Difuminado" href="/docs/camara/v1/fundamentos/difuminado">
-    Render auxiliar para obstáculos.
+    Oculta obstáculos entre la cámara y la escena mediante una textura auxiliar y un algoritmo de difuminado.
+  </Card>
+
+  <Card title="Referencia API" href="/docs/camara/v1/referencia">
+    Consulta 
+
+    `Camara`
+
+    , algoritmos, configuraciones, estructuras y tipos auxiliares.
   </Card>
 </Cards>
 
-
-# Proyección y propiedades (/docs/camara/v1/fundamentos/proyeccion-y-propiedades)
-
-
-
-La vista activa determina si la cámara trabaja en proyección ortográfica o perspectiva. `Camara` aplica este dato sobre la `Camera` de Unity y actualiza `orthographicSize` o `fieldOfView` según corresponda. fileciteturn414file0
-
-```text
-Vista
- ├── Ortográfica → dimension → orthographicSize
- └── Perspectiva  → FOV       → fieldOfView
-```
-
-Durante una transición, las propiedades pueden interpolarse hasta alcanzar el valor de la vista destino. Esto evita que cambiar de perspectiva a ortográfica implique necesariamente un salto visual.
-
-
-# Suavizado (/docs/camara/v1/fundamentos/suavizado)
-
-
-
-`Camara` admite dos estrategias de suavizado para la posición: `Lineal` y `Progresivo`. La rotación utiliza interpolación esférica. fileciteturn414file0
-
-| Tipo         | Uso                                  |
-| ------------ | ------------------------------------ |
-| `Lineal`     | Interpolación basada en velocidad    |
-| `Progresivo` | `SmoothDamp` con tiempo de respuesta |
-
-Además, la cámara puede extrapolar posición y rotación cuando la configuración lo requiere. Estas opciones deben utilizarse con criterio: la extrapolación puede hacer que la cámara anticipe un objetivo que todavía no se ha confirmado.
-
-`velLineal`, `tiempoProgresivo` y `velSuavizado` controlan respectivamente la respuesta de posición lineal, posición progresiva y rotación.
-
-
-# Transiciones (/docs/camara/v1/fundamentos/transiciones)
-
-
-
-`CambiarVista(VistaCamara vista, float duracion)` permite cambiar la vista de forma instantánea o mediante una transición temporal. La clase guarda la posición y dirección iniciales y calcula la interpolación hasta el objetivo. fileciteturn414file0
-
-```text
-Vista A
-  ↓
-posición / dirección inicial
-  ↓
-transición
-  ↓
-Vista B
-```
-
-Una duración de `0` aplica el cambio directamente. Una duración positiva utiliza interpolación de posición y rotación.
-
-La transición es independiente del suavizado posterior: primero se resuelve el cambio de vista y después la cámara puede seguir suavizando posición o rotación según la configuración.
-
-
-# Vistas (/docs/camara/v1/fundamentos/vistas)
-
-
-
-Una `VistaCamara` representa una configuración lógica de cámara. `Camara` la activa y consulta para obtener posición, dirección y propiedades de proyección.
-
-El flujo conceptual es:
-
-```text
-VistaCamara
-   ↓
-ActivarVista()
-   ↓
-ObtenerPosicion()
-ObtenerDireccion()
-   ↓
-Camara
-```
-
-Una vista puede representar diferentes contextos del juego: cámara normal, minimapa, combate u otros estilos. El módulo se diseñó precisamente alrededor de esta separación de estilos. fileciteturn411file0
-
-La ventaja es que cambiar de vista no obliga a reemplazar el componente `Camara`; se cambia el proveedor de posición, dirección y propiedades.
-
-
-# Cambiar de vista (/docs/camara/v1/guias/cambiar-vista)
-
-
-
-La API central es `CambiarVista`.
-
-```csharp
-camara.CambiarVista(vistaCombate, 0.35f);
-```
-
-Una duración de `0` hace el cambio inmediatamente. Una duración positiva conserva la posición y dirección de la vista anterior y realiza una transición hacia la nueva. fileciteturn414file0
-
-Para una transición de juego, la decisión recomendable es separar el evento que cambia el contexto de la cámara de la propia lógica de interpolación.
-
-```text
-Entrar en combate
-       ↓
-Seleccionar vista combate
-       ↓
-CambiarVista(..., duración)
-       ↓
-Camara resuelve transición
-```
-
-
-# Configurar una cámara (/docs/camara/v1/guias/configurar-camara)
-
-
-
-Añade `Camara` al mismo `GameObject` que la `Camera` de Unity.
+## Primer recorrido [#primer-recorrido]
 
 <Steps>
+  <Step>
+    Configura la cámara de Unity y añade 
+
+    `Camara`
+
+     al mismo GameObject.
+  </Step>
+
   <Step>
     Asigna una 
 
     `VistaCamara`
 
-     inicial si quieres que la cámara arranque vinculada a una vista.
+     para definir la posición y dirección objetivo.
   </Step>
 
   <Step>
-    Elige 
+    Selecciona 
 
     `Update`
 
@@ -3119,260 +3582,84 @@ Añade `Camara` al mismo `GameObject` que la `Camera` de Unity.
 
     `LateUpdate`
 
-     en 
-
-    `tipoActualizador`
-
-     según el orden que necesite el resto del juego.
+     según el orden de actualización que necesite la cámara.
   </Step>
 
   <Step>
-    Selecciona el tipo de suavizado y ajusta velocidad de posición y rotación.
+    Elige el tipo de suavizado y ajusta sus parámetros de posición y rotación.
   </Step>
 
   <Step>
-    Configura proyección y propiedades desde la vista activa.
-  </Step>
-
-  <Step>
-    Activa 
-
-    `previsualizar`
-
-     sólo mientras estés ajustando la cámara en el editor.
+    Activa el difuminado únicamente cuando el juego necesite resolver obstáculos entre cámara y objetivo.
   </Step>
 </Steps>
 
-`Camara` está marcado con `[ExecuteAlways]`, por lo que parte de su comportamiento también puede ejecutarse fuera del modo Play. fileciteturn414file0
+## Versión y dependencias [#versión-y-dependencias]
 
+La versión declarada actualmente por el paquete es **1.1.2.11**. Depende de `Motor 1.2.7.5` y `Núcleo 1.3.7.4`. fileciteturn411file0
 
-# Configurar el difuminado (/docs/camara/v1/guias/configurar-difuminado)
+## Qué leer después [#qué-leer-después]
 
+[Requisitos](/docs/camara/v1/requisitos) → [Fundamentos](/docs/camara/v1/fundamentos) → [Guías](/docs/camara/v1/guias) → [Referencia](/docs/camara/v1/referencia)
 
 
-El difuminado utiliza una `RenderTexture` auxiliar y el algoritmo escalable disponible actualmente. fileciteturn414file0
+# Preguntas frecuentes (/docs/camara/v1/preguntas-frecuentes)
 
-Los controles principales son:
 
-| Propiedad                 | Objetivo                                |
-| ------------------------- | --------------------------------------- |
-| `Algoritmo`               | Selecciona la estrategia de difuminado  |
-| `ConfiguracionDifuminado` | Define los parámetros del algoritmo     |
-| `Resolucion`              | Reduce el tamaño de la textura auxiliar |
-| `RegionDifuminada`        | Limita la zona procesada                |
-| `actualizacionMax`        | Limita la frecuencia de actualización   |
 
-Para una cámara de gameplay, empieza con la región estrictamente necesaria y una resolución reducida. Aumenta el coste sólo cuando el resultado visual lo justifique.
+### ¿Puedo cambiar de cámara sin reemplazar el componente? [#puedo-cambiar-de-cámara-sin-reemplazar-el-componente]
 
-<Callout title="Rendimiento" type="warn">
-  El difuminado añade trabajo de renderizado. No debe tratarse como una propiedad gratuita de la cámara.
-</Callout>
+Sí. La arquitectura está pensada alrededor de una `VistaCamara` activa. `CambiarVista` permite sustituirla manteniendo el mismo controlador.
 
+### ¿Qué diferencia hay entre transición y suavizado? [#qué-diferencia-hay-entre-transición-y-suavizado]
 
-# Crear una vista (/docs/camara/v1/guias/crear-vista)
+La transición describe el cambio entre dos vistas durante un intervalo. El suavizado controla cómo la cámara sigue o alcanza su objetivo una vez resuelta la vista.
 
+### ¿Qué hace `LateUpdate`? [#qué-hace-lateupdate]
 
+Permite actualizar la cámara después del `Update`, útil cuando otros sistemas modifican objetivos o transforms durante `Update`.
 
-Una vista debe encapsular la decisión de cámara y no la lógica general del componente `Camara`.
+### ¿El difuminado es gratuito? [#el-difuminado-es-gratuito]
 
-```text
-Contexto del juego
-      ↓
-VistaCamara
-      ├── posición
-      ├── dirección
-      ├── proyección
-      └── propiedades
-            ↓
-          Camara
-```
+No. Usa una `RenderTexture` auxiliar y procesamiento adicional. La resolución, región y frecuencia de actualización deben ajustarse al presupuesto gráfico. fileciteturn419file0
 
-Esto permite tener varias vistas para un mismo `Camara`, por ejemplo gameplay, combate, minimapa o una vista especial para una habilidad.
+### ¿Puedo usar Cámara para un minimapa o combate? [#puedo-usar-cámara-para-un-minimapa-o-combate]
 
-La implementación de `Camara` activa y desactiva la vista anterior cuando se cambia de una a otra. fileciteturn414file0
+Sí. El manifiesto del módulo contempla distintos estilos de cámara, incluyendo cámara normal, minimapa y combate. fileciteturn411file0
 
 
-# Depurar una cámara (/docs/camara/v1/guias/depurar-camara)
+# Referencia (/docs/camara/v1/referencia)
 
 
 
-Cuando una cámara no responde como esperas, comprueba primero la vista activa y después el ciclo de actualización.
+Esta página será la entrada de la referencia técnica de `Cámara`: tipos, API, propiedades y detalles de implementación.
 
-```text
-¿Hay VistaCamara?
-   ↓ sí
-¿Está activa?
-   ↓ sí
-¿Update o LateUpdate?
-   ↓
-¿La posición cambia?
-   ↓
-¿El suavizado está alterando el resultado?
-   ↓
-¿El problema aparece sólo con difuminado?
-```
 
-`previsualizar` permite visualizar la región del difuminado y modificarla desde el editor. `DebugCamaraExtension` y las utilidades del módulo están diseñadas para facilitar inspección y diagnóstico. fileciteturn413file0
+# Requisitos (/docs/camara/v1/requisitos)
 
 
-# Guías (/docs/camara/v1/guias/index)
 
+## Dependencias [#dependencias]
 
+El paquete `com.pandora.modulo.camara` declara actualmente:
 
-<Cards>
-  <Card title="Configurar una cámara" href="/docs/camara/v1/guias/configurar-camara">
-    Configuración inicial.
-  </Card>
+| Módulo | Versión mínima declarada |
+| ------ | ------------------------ |
+| Motor  | 1.2.7.5                  |
+| Núcleo | 1.3.7.4                  |
+| Cámara | 1.1.2.11                 |
 
-  <Card title="Crear una vista" href="/docs/camara/v1/guias/crear-vista">
-    Vistas reutilizables.
-  </Card>
+fileciteturn411file0
 
-  <Card title="Cambiar de vista" href="/docs/camara/v1/guias/cambiar-vista">
-    Transiciones entre contextos.
-  </Card>
+## Requisitos de integración [#requisitos-de-integración]
 
-  <Card title="Configurar el difuminado" href="/docs/camara/v1/guias/configurar-difuminado">
-    Ajuste de coste y calidad.
-  </Card>
+* El componente `Camara` trabaja junto a una `Camera` de Unity en el mismo `GameObject`.
+* El módulo contiene código de editor y ejecución continua (`[ExecuteAlways]`).
+* El sistema de difuminado requiere recursos de render adicionales y debe configurarse según el presupuesto gráfico.
 
-  <Card title="Depurar una cámara" href="/docs/camara/v1/guias/depurar-camara">
-    Diagnóstico.
-  </Card>
-</Cards>
+## Limitaciones a tener en cuenta [#limitaciones-a-tener-en-cuenta]
 
-
-# AlgoritmoEscalable (/docs/camara/v1/referencia/algoritmo-escalable)
-
-
-
-`AlgoritmoEscalable` implementa la estrategia `DifuminadoEscalable` utilizada por `Camara`. El árbol de clases incluye también los tipos de comparación y configuración que necesita el algoritmo. fileciteturn418file0
-
-Su responsabilidad es producir la textura auxiliar que representa la región de escena procesada para el difuminado. La selección del algoritmo se realiza mediante `Camara.Algoritmo` y la configuración se inyecta mediante `Camara.ConfiguracionDifuminado`.
-
-
-# Camara (/docs/camara/v1/referencia/camara)
-
-
-
-`Pandora.Camara.Camara` es el componente central del módulo. Está marcado con `[ExecuteAlways]` y mantiene la vista activa, la actualización, el suavizado y el sistema de difuminado. fileciteturn419file0
-
-## Propiedades principales [#propiedades-principales]
-
-| Propiedad          | Función                                     |
-| ------------------ | ------------------------------------------- |
-| `vista`            | Vista activa                                |
-| `tipoActualizador` | `Update` o `LateUpdate`                     |
-| `tipoSuavizado`    | `Lineal` o `Progresivo`                     |
-| `velLineal`        | Velocidad de suavizado lineal               |
-| `tiempoProgresivo` | Tiempo de `SmoothDamp`                      |
-| `velSuavizado`     | Velocidad de rotación                       |
-| `extrapolarPos`    | Extrapolación de posición                   |
-| `extrapolarRot`    | Extrapolación de rotación                   |
-| `actualizacionMax` | Límite de actualización del difuminado      |
-| `previsualizar`    | Previsualización de la región de difuminado |
-
-## API [#api]
-
-```csharp
-void CambiarVista(VistaCamara vista, float duracion = 0f)
-void CambiarVista(GameObject go)
-void ResetearPosActual()
-void ResetearRotActual()
-bool ActualizacionDifuminadoNecesario()
-```
-
-`VentanaDifuminada`, `Resolucion`, `RegionDifuminada` y `RegionNormalizada` exponen el estado de render auxiliar y su región de procesamiento. fileciteturn419file0
-
-
-# ConfiguracionDifuminado (/docs/camara/v1/referencia/configuracion-difuminado)
-
-
-
-`ConfiguracionDifuminado` representa la configuración que recibe el algoritmo seleccionado por `Camara`.
-
-La arquitectura permite que el componente de cámara no dependa de parámetros concretos de cada algoritmo: `Camara` selecciona una estrategia y entrega la configuración a `IAlgoritmoDifuminado`. fileciteturn419file0
-
-Para la implementación actual, la estrategia disponible es `DifuminadoEscalable`.
-
-
-# ConfiguracionDifuminadoAlgoritmoEscalable (/docs/camara/v1/referencia/configuracion-escalable)
-
-
-
-La configuración específica permite ajustar el algoritmo sin introducir esos parámetros directamente en `Camara`. El árbol del módulo mantiene separadas `ConfiguracionDifuminado` y `ConfiguracionDifuminadoAlgoritmoEscalable`, siguiendo esa separación de responsabilidades. fileciteturn418file0
-
-La recomendación es mantener estos valores asociados al perfil de cámara o al contexto visual, no modificarlos continuamente desde gameplay salvo que exista una razón concreta.
-
-
-# Enums y tipos (/docs/camara/v1/referencia/enum-y-tipos)
-
-
-
-El módulo mantiene sus enums separados de las clases de comportamiento. Entre los tipos presentes están:
-
-| Tipo                  | Propósito                                             |
-| --------------------- | ----------------------------------------------------- |
-| `AlgoritmoDifuminado` | Estrategia de difuminado                              |
-| `DatosAuxiliares`     | Datos auxiliares de cálculo                           |
-| `EjesCamara`          | Ejes utilizados por la cámara                         |
-| `EstadoBtn`           | Estado de controles asociados                         |
-| `EstadoCamara`        | Estado lógico de la cámara                            |
-| `TipoAlgoritmoCamara` | Clasificación del algoritmo de cámara                 |
-| `TipoEntrada`         | Tipo de entrada utilizado por herramientas del módulo |
-
-Estos tipos permiten separar configuración y estado de la lógica ejecutora y aparecen agrupados bajo `Mono/Enums`. fileciteturn415file0
-
-
-# Referencia (/docs/camara/v1/referencia/index)
-
-
-
-La referencia describe la superficie pública y las piezas internas que determinan el comportamiento del módulo.
-
-<Cards>
-  <Card title="Camara" href="/docs/camara/v1/referencia/camara">
-    Controlador principal.
-  </Card>
-
-  <Card title="VistaCamara" href="/docs/camara/v1/referencia/vista-camara">
-    Contrato de vista.
-  </Card>
-
-  <Card title="Difuminado" href="/docs/camara/v1/referencia/algoritmo-escalable">
-    Algoritmo y configuración.
-  </Card>
-
-  <Card title="Tipos" href="/docs/camara/v1/referencia/enum-y-tipos">
-    Enums y estructuras.
-  </Card>
-</Cards>
-
-
-# PosicionCamara (/docs/camara/v1/referencia/posicion-camara)
-
-
-
-`PosicionCamara` forma parte de las estructuras auxiliares del módulo. Se utiliza para transportar información de posición de forma separada de la lógica de render y del controlador principal. El proyecto mantiene estas estructuras bajo `Mono/Estructuras`, junto a `CajaDebugCamara`. fileciteturn415file0
-
-Separar los datos de posición de la implementación permite reutilizar configuraciones y herramientas de editor sin acoplarlas al componente `Camara`.
-
-
-# VistaCamara (/docs/camara/v1/referencia/vista-camara)
-
-
-
-`VistaCamara` representa el contexto lógico que `Camara` utiliza para determinar posición, dirección y propiedades. La implementación central activa y desactiva la vista y consulta su tipo durante cada actualización. fileciteturn414file0
-
-En términos de arquitectura, la vista debe responder a:
-
-* posición objetivo;
-* dirección objetivo;
-* tipo de proyección;
-* dimensiones o FOV;
-* si posición, rotación y propiedades deben suavizarse.
-
-Esto permite que el componente `Camara` permanezca estable mientras el contexto cambia.
+El difuminado puede aumentar coste de render y memoria. `Resolucion`, `RegionDifuminada` y `actualizacionMax` existen precisamente para limitar ese coste. fileciteturn419file0
 
 
 # Arquitectura (/docs/misiones/v1/fundamentos/arquitectura)
@@ -19062,6 +19349,458 @@ El modelo corresponde al de los protocolos TCP y UDP de TNet, pero Eco utiliza `
 <Card title="TNet" href="https://github.com/tasharen/tnet">
   Repositorio upstream.
 </Card>
+
+
+# Arquitectura (/docs/camara/v1/fundamentos/arquitectura)
+
+
+
+`Camara` actúa como orquestador. Mantiene una `VistaCamara` activa, calcula posición y dirección, aplica transiciones, suavizado y cambios de proyección, y coordina el render auxiliar utilizado por el difuminado. fileciteturn412file0
+
+```text
+VistaCamara
+    ↓
+Camara
+├── posición
+├── rotación
+├── proyección
+├── transición
+├── suavizado
+└── difuminado
+```
+
+La arquitectura separa las decisiones de la vista de la ejecución física de la cámara. Esto permite reutilizar una misma implementación para cámara normal, minimapa, combate u otros estilos declarados por el módulo. fileciteturn411file0
+
+
+# Difuminado (/docs/camara/v1/fundamentos/difuminado)
+
+
+
+El módulo genera una `RenderTexture` auxiliar y ejecuta un algoritmo de difuminado para ocultar o suavizar elementos de la escena cuando interfieren con la vista. `Camara` expone la textura mediante `VentanaDifuminada` y controla cuándo necesita actualizarse. fileciteturn414file0
+
+El flujo es:
+
+```text
+Camera
+  ↓
+RenderTexture
+  ↓
+IAlgoritmoDifuminado
+  ↓
+VentanaDifuminada
+```
+
+La implementación actual utiliza `AlgoritmoDifuminado.DifuminadoEscalable`, respaldado por `AlgoritmoEscalable`, y dispone de configuración específica para el algoritmo. fileciteturn418file0
+
+## Coste [#coste]
+
+El difuminado implica renderizado adicional. `Resolucion`, `RegionDifuminada` y `actualizacionMax` permiten limitar coste de memoria y frecuencia de actualización. No conviene ejecutarlo a máxima resolución y máxima frecuencia cuando la escena no lo necesita.
+
+
+# Fundamentos (/docs/camara/v1/fundamentos/index)
+
+
+
+En esta sección se explica cómo `Camara` combina vistas, transiciones, suavizado, proyección y difuminado.
+
+<Cards>
+  <Card title="Arquitectura" href="/docs/camara/v1/fundamentos/arquitectura">
+    Modelo general del módulo.
+  </Card>
+
+  <Card title="Vistas" href="/docs/camara/v1/fundamentos/vistas">
+    Contextos reutilizables de cámara.
+  </Card>
+
+  <Card title="Transiciones" href="/docs/camara/v1/fundamentos/transiciones">
+    Cambios inmediatos e interpolados.
+  </Card>
+
+  <Card title="Difuminado" href="/docs/camara/v1/fundamentos/difuminado">
+    Render auxiliar para obstáculos.
+  </Card>
+</Cards>
+
+
+# Proyección y propiedades (/docs/camara/v1/fundamentos/proyeccion-y-propiedades)
+
+
+
+La vista activa determina si la cámara trabaja en proyección ortográfica o perspectiva. `Camara` aplica este dato sobre la `Camera` de Unity y actualiza `orthographicSize` o `fieldOfView` según corresponda. fileciteturn414file0
+
+```text
+Vista
+ ├── Ortográfica → dimension → orthographicSize
+ └── Perspectiva  → FOV       → fieldOfView
+```
+
+Durante una transición, las propiedades pueden interpolarse hasta alcanzar el valor de la vista destino. Esto evita que cambiar de perspectiva a ortográfica implique necesariamente un salto visual.
+
+
+# Suavizado (/docs/camara/v1/fundamentos/suavizado)
+
+
+
+`Camara` admite dos estrategias de suavizado para la posición: `Lineal` y `Progresivo`. La rotación utiliza interpolación esférica. fileciteturn414file0
+
+| Tipo         | Uso                                  |
+| ------------ | ------------------------------------ |
+| `Lineal`     | Interpolación basada en velocidad    |
+| `Progresivo` | `SmoothDamp` con tiempo de respuesta |
+
+Además, la cámara puede extrapolar posición y rotación cuando la configuración lo requiere. Estas opciones deben utilizarse con criterio: la extrapolación puede hacer que la cámara anticipe un objetivo que todavía no se ha confirmado.
+
+`velLineal`, `tiempoProgresivo` y `velSuavizado` controlan respectivamente la respuesta de posición lineal, posición progresiva y rotación.
+
+
+# Transiciones (/docs/camara/v1/fundamentos/transiciones)
+
+
+
+`CambiarVista(VistaCamara vista, float duracion)` permite cambiar la vista de forma instantánea o mediante una transición temporal. La clase guarda la posición y dirección iniciales y calcula la interpolación hasta el objetivo. fileciteturn414file0
+
+```text
+Vista A
+  ↓
+posición / dirección inicial
+  ↓
+transición
+  ↓
+Vista B
+```
+
+Una duración de `0` aplica el cambio directamente. Una duración positiva utiliza interpolación de posición y rotación.
+
+La transición es independiente del suavizado posterior: primero se resuelve el cambio de vista y después la cámara puede seguir suavizando posición o rotación según la configuración.
+
+
+# Vistas (/docs/camara/v1/fundamentos/vistas)
+
+
+
+Una `VistaCamara` representa una configuración lógica de cámara. `Camara` la activa y consulta para obtener posición, dirección y propiedades de proyección.
+
+El flujo conceptual es:
+
+```text
+VistaCamara
+   ↓
+ActivarVista()
+   ↓
+ObtenerPosicion()
+ObtenerDireccion()
+   ↓
+Camara
+```
+
+Una vista puede representar diferentes contextos del juego: cámara normal, minimapa, combate u otros estilos. El módulo se diseñó precisamente alrededor de esta separación de estilos. fileciteturn411file0
+
+La ventaja es que cambiar de vista no obliga a reemplazar el componente `Camara`; se cambia el proveedor de posición, dirección y propiedades.
+
+
+# Cambiar de vista (/docs/camara/v1/guias/cambiar-vista)
+
+
+
+La API central es `CambiarVista`.
+
+```csharp
+camara.CambiarVista(vistaCombate, 0.35f);
+```
+
+Una duración de `0` hace el cambio inmediatamente. Una duración positiva conserva la posición y dirección de la vista anterior y realiza una transición hacia la nueva. fileciteturn414file0
+
+Para una transición de juego, la decisión recomendable es separar el evento que cambia el contexto de la cámara de la propia lógica de interpolación.
+
+```text
+Entrar en combate
+       ↓
+Seleccionar vista combate
+       ↓
+CambiarVista(..., duración)
+       ↓
+Camara resuelve transición
+```
+
+
+# Configurar una cámara (/docs/camara/v1/guias/configurar-camara)
+
+
+
+Añade `Camara` al mismo `GameObject` que la `Camera` de Unity.
+
+<Steps>
+  <Step>
+    Asigna una 
+
+    `VistaCamara`
+
+     inicial si quieres que la cámara arranque vinculada a una vista.
+  </Step>
+
+  <Step>
+    Elige 
+
+    `Update`
+
+     o 
+
+    `LateUpdate`
+
+     en 
+
+    `tipoActualizador`
+
+     según el orden que necesite el resto del juego.
+  </Step>
+
+  <Step>
+    Selecciona el tipo de suavizado y ajusta velocidad de posición y rotación.
+  </Step>
+
+  <Step>
+    Configura proyección y propiedades desde la vista activa.
+  </Step>
+
+  <Step>
+    Activa 
+
+    `previsualizar`
+
+     sólo mientras estés ajustando la cámara en el editor.
+  </Step>
+</Steps>
+
+`Camara` está marcado con `[ExecuteAlways]`, por lo que parte de su comportamiento también puede ejecutarse fuera del modo Play. fileciteturn414file0
+
+
+# Configurar el difuminado (/docs/camara/v1/guias/configurar-difuminado)
+
+
+
+El difuminado utiliza una `RenderTexture` auxiliar y el algoritmo escalable disponible actualmente. fileciteturn414file0
+
+Los controles principales son:
+
+| Propiedad                 | Objetivo                                |
+| ------------------------- | --------------------------------------- |
+| `Algoritmo`               | Selecciona la estrategia de difuminado  |
+| `ConfiguracionDifuminado` | Define los parámetros del algoritmo     |
+| `Resolucion`              | Reduce el tamaño de la textura auxiliar |
+| `RegionDifuminada`        | Limita la zona procesada                |
+| `actualizacionMax`        | Limita la frecuencia de actualización   |
+
+Para una cámara de gameplay, empieza con la región estrictamente necesaria y una resolución reducida. Aumenta el coste sólo cuando el resultado visual lo justifique.
+
+<Callout title="Rendimiento" type="warn">
+  El difuminado añade trabajo de renderizado. No debe tratarse como una propiedad gratuita de la cámara.
+</Callout>
+
+
+# Crear una vista (/docs/camara/v1/guias/crear-vista)
+
+
+
+Una vista debe encapsular la decisión de cámara y no la lógica general del componente `Camara`.
+
+```text
+Contexto del juego
+      ↓
+VistaCamara
+      ├── posición
+      ├── dirección
+      ├── proyección
+      └── propiedades
+            ↓
+          Camara
+```
+
+Esto permite tener varias vistas para un mismo `Camara`, por ejemplo gameplay, combate, minimapa o una vista especial para una habilidad.
+
+La implementación de `Camara` activa y desactiva la vista anterior cuando se cambia de una a otra. fileciteturn414file0
+
+
+# Depurar una cámara (/docs/camara/v1/guias/depurar-camara)
+
+
+
+Cuando una cámara no responde como esperas, comprueba primero la vista activa y después el ciclo de actualización.
+
+```text
+¿Hay VistaCamara?
+   ↓ sí
+¿Está activa?
+   ↓ sí
+¿Update o LateUpdate?
+   ↓
+¿La posición cambia?
+   ↓
+¿El suavizado está alterando el resultado?
+   ↓
+¿El problema aparece sólo con difuminado?
+```
+
+`previsualizar` permite visualizar la región del difuminado y modificarla desde el editor. `DebugCamaraExtension` y las utilidades del módulo están diseñadas para facilitar inspección y diagnóstico. fileciteturn413file0
+
+
+# Guías (/docs/camara/v1/guias/index)
+
+
+
+<Cards>
+  <Card title="Configurar una cámara" href="/docs/camara/v1/guias/configurar-camara">
+    Configuración inicial.
+  </Card>
+
+  <Card title="Crear una vista" href="/docs/camara/v1/guias/crear-vista">
+    Vistas reutilizables.
+  </Card>
+
+  <Card title="Cambiar de vista" href="/docs/camara/v1/guias/cambiar-vista">
+    Transiciones entre contextos.
+  </Card>
+
+  <Card title="Configurar el difuminado" href="/docs/camara/v1/guias/configurar-difuminado">
+    Ajuste de coste y calidad.
+  </Card>
+
+  <Card title="Depurar una cámara" href="/docs/camara/v1/guias/depurar-camara">
+    Diagnóstico.
+  </Card>
+</Cards>
+
+
+# AlgoritmoEscalable (/docs/camara/v1/referencia/algoritmo-escalable)
+
+
+
+`AlgoritmoEscalable` implementa la estrategia `DifuminadoEscalable` utilizada por `Camara`. El árbol de clases incluye también los tipos de comparación y configuración que necesita el algoritmo. fileciteturn418file0
+
+Su responsabilidad es producir la textura auxiliar que representa la región de escena procesada para el difuminado. La selección del algoritmo se realiza mediante `Camara.Algoritmo` y la configuración se inyecta mediante `Camara.ConfiguracionDifuminado`.
+
+
+# Camara (/docs/camara/v1/referencia/camara)
+
+
+
+`Pandora.Camara.Camara` es el componente central del módulo. Está marcado con `[ExecuteAlways]` y mantiene la vista activa, la actualización, el suavizado y el sistema de difuminado. fileciteturn419file0
+
+## Propiedades principales [#propiedades-principales]
+
+| Propiedad          | Función                                     |
+| ------------------ | ------------------------------------------- |
+| `vista`            | Vista activa                                |
+| `tipoActualizador` | `Update` o `LateUpdate`                     |
+| `tipoSuavizado`    | `Lineal` o `Progresivo`                     |
+| `velLineal`        | Velocidad de suavizado lineal               |
+| `tiempoProgresivo` | Tiempo de `SmoothDamp`                      |
+| `velSuavizado`     | Velocidad de rotación                       |
+| `extrapolarPos`    | Extrapolación de posición                   |
+| `extrapolarRot`    | Extrapolación de rotación                   |
+| `actualizacionMax` | Límite de actualización del difuminado      |
+| `previsualizar`    | Previsualización de la región de difuminado |
+
+## API [#api]
+
+```csharp
+void CambiarVista(VistaCamara vista, float duracion = 0f)
+void CambiarVista(GameObject go)
+void ResetearPosActual()
+void ResetearRotActual()
+bool ActualizacionDifuminadoNecesario()
+```
+
+`VentanaDifuminada`, `Resolucion`, `RegionDifuminada` y `RegionNormalizada` exponen el estado de render auxiliar y su región de procesamiento. fileciteturn419file0
+
+
+# ConfiguracionDifuminado (/docs/camara/v1/referencia/configuracion-difuminado)
+
+
+
+`ConfiguracionDifuminado` representa la configuración que recibe el algoritmo seleccionado por `Camara`.
+
+La arquitectura permite que el componente de cámara no dependa de parámetros concretos de cada algoritmo: `Camara` selecciona una estrategia y entrega la configuración a `IAlgoritmoDifuminado`. fileciteturn419file0
+
+Para la implementación actual, la estrategia disponible es `DifuminadoEscalable`.
+
+
+# ConfiguracionDifuminadoAlgoritmoEscalable (/docs/camara/v1/referencia/configuracion-escalable)
+
+
+
+La configuración específica permite ajustar el algoritmo sin introducir esos parámetros directamente en `Camara`. El árbol del módulo mantiene separadas `ConfiguracionDifuminado` y `ConfiguracionDifuminadoAlgoritmoEscalable`, siguiendo esa separación de responsabilidades. fileciteturn418file0
+
+La recomendación es mantener estos valores asociados al perfil de cámara o al contexto visual, no modificarlos continuamente desde gameplay salvo que exista una razón concreta.
+
+
+# Enums y tipos (/docs/camara/v1/referencia/enum-y-tipos)
+
+
+
+El módulo mantiene sus enums separados de las clases de comportamiento. Entre los tipos presentes están:
+
+| Tipo                  | Propósito                                             |
+| --------------------- | ----------------------------------------------------- |
+| `AlgoritmoDifuminado` | Estrategia de difuminado                              |
+| `DatosAuxiliares`     | Datos auxiliares de cálculo                           |
+| `EjesCamara`          | Ejes utilizados por la cámara                         |
+| `EstadoBtn`           | Estado de controles asociados                         |
+| `EstadoCamara`        | Estado lógico de la cámara                            |
+| `TipoAlgoritmoCamara` | Clasificación del algoritmo de cámara                 |
+| `TipoEntrada`         | Tipo de entrada utilizado por herramientas del módulo |
+
+Estos tipos permiten separar configuración y estado de la lógica ejecutora y aparecen agrupados bajo `Mono/Enums`. fileciteturn415file0
+
+
+# Referencia (/docs/camara/v1/referencia/index)
+
+
+
+La referencia describe la superficie pública y las piezas internas que determinan el comportamiento del módulo.
+
+<Cards>
+  <Card title="Camara" href="/docs/camara/v1/referencia/camara">
+    Controlador principal.
+  </Card>
+
+  <Card title="VistaCamara" href="/docs/camara/v1/referencia/vista-camara">
+    Contrato de vista.
+  </Card>
+
+  <Card title="Difuminado" href="/docs/camara/v1/referencia/algoritmo-escalable">
+    Algoritmo y configuración.
+  </Card>
+
+  <Card title="Tipos" href="/docs/camara/v1/referencia/enum-y-tipos">
+    Enums y estructuras.
+  </Card>
+</Cards>
+
+
+# PosicionCamara (/docs/camara/v1/referencia/posicion-camara)
+
+
+
+`PosicionCamara` forma parte de las estructuras auxiliares del módulo. Se utiliza para transportar información de posición de forma separada de la lógica de render y del controlador principal. El proyecto mantiene estas estructuras bajo `Mono/Estructuras`, junto a `CajaDebugCamara`. fileciteturn415file0
+
+Separar los datos de posición de la implementación permite reutilizar configuraciones y herramientas de editor sin acoplarlas al componente `Camara`.
+
+
+# VistaCamara (/docs/camara/v1/referencia/vista-camara)
+
+
+
+`VistaCamara` representa el contexto lógico que `Camara` utiliza para determinar posición, dirección y propiedades. La implementación central activa y desactiva la vista y consulta su tipo durante cada actualización. fileciteturn414file0
+
+En términos de arquitectura, la vista debe responder a:
+
+* posición objetivo;
+* dirección objetivo;
+* tipo de proyección;
+* dimensiones o FOV;
+* si posición, rotación y propiedades deben suavizarse.
+
+Esto permite que el componente `Camara` permanezca estable mientras el contexto cambia.
 
 
 # APIs de bajo nivel (/docs/red/v1/referencia/api/bajo-nivel)

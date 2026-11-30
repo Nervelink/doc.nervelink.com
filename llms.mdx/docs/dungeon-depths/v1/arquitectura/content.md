@@ -31,11 +31,25 @@ La estructura concreta puede evolucionar. Inspecciona el árbol actual antes de 
 
 ## Sistemas principales [#sistemas-principales]
 
+### Alexandria: ciclo de vida [#alexandria-ciclo-de-vida]
+
+Alexandria crea la raíz persistente de los sistemas antes de cargar la primera escena. Consume un proveedor de sistemas, crea las instancias en el orden de prioridad declarado, llama a Iniciar y conserva las instancias para apagarlas en orden inverso.
+
+El proveedor integrado determina la lista efectiva; no presupongas que Alexandria hace por sí solo una búsqueda ilimitada de todos los tipos del ensamblado. El evento `eventoSistemasIniciados` se emite al completar el proceso. Los suscriptores tardíos deben consultar `Inicializado` antes de esperar ese evento.
+
+Consulta [Sistemas e inicialización](/docs/dungeon-depths/v1/sistemas-de-inicializacion).
+
 ### Atenea: datos de juego [#atenea-datos-de-juego]
 
 Atenea se encuentra en `Pandora/Logica/Nucleo/Core/Atenea/`. Se inicializa como sistema y carga `Resources/Atenea/Atenea`, que contiene AteneaDatos. Expone listas de modos, mapas, torres y héroes y permite obtener definiciones por ID.
 
 Atenea no contiene toda la información serializada del juego. Algunos tipos, como las habilidades generales y los estados alterados, se resuelven desde assets propios.
+
+### Cardinal y Ordinal: estado y utilidades [#cardinal-y-ordinal-estado-y-utilidades]
+
+Cardinal mantiene estado global de juego, el registro de modos, la selección de héroe y torres, el mapeo de jugadores y ranuras, además de la abstracción de entrada. Cuando Rewired está disponible, utiliza sus mapas de entrada; en la configuración alternativa usa la entrada legacy de Unity.
+
+Ordinal concentra utilidades de cursor y herramientas de diagnóstico. No es propietario del progreso persistente ni de las reglas de combate.
 
 ### Hestia: persistencia [#hestia-persistencia]
 
@@ -53,8 +67,13 @@ Responsabilidades representativas:
 | TorreProyectil / TorreBarraca / TorreApoyo | Comportamientos específicos de defensas.                          |
 | Constructor                                | Previsualización, detección y colocación de defensas.             |
 | Tablero / Area                             | Ocupación, reservas, áreas y conectividad.                        |
-| Oleadas                                    | Enemigos y progresión del combate.                                |
+| BuscadorCaminos                            | Rutas y distancias ponderadas para las unidades.                  |
+| Oleadas                                    | Aparición, recuento y progresión del combate.                     |
+| Enemigo / Aliado                           | Movimiento, emparejamiento, daño y defensa móvil.                 |
+| MapaBase                                   | Ciclo de vida y resultado de la partida.                          |
 | SesionRed                                  | Coordinación de la sesión y operaciones autoritativas de partida. |
+
+Guías detalladas: [Tablero y rutas](/docs/dungeon-depths/v1/tablero-y-rutas), [Oleadas y unidades](/docs/dungeon-depths/v1/oleadas-y-unidades), [Combate y defensa](/docs/dungeon-depths/v1/combate-y-defensa) y [Modos, mapas y progresión](/docs/dungeon-depths/v1/modos-mapas-y-progresion).
 
 ### Eco/Red: comunicación [#ecored-comunicación]
 
@@ -84,5 +103,13 @@ No todas las acciones recorren todos los pasos. Sigue el flujo concreto antes de
 * Eco/Red gestiona red y objetos, mientras SesionRed aplica reglas específicas de la partida.
 * Hestia persiste progreso, pero no es el propietario de las estadísticas runtime de TorreBase.
 * Atenea proporciona datos; no reemplaza los componentes que ejecutan esos datos.
+* Orfeo gestiona audio; no valida las reglas de una acción de gameplay.
+* La UI presenta y solicita operaciones; el sistema responsable conserva la autoridad.
 
 Evita mover lógica a otra capa sólo para reducir el número de llamadas. Mantén un propietario claro para cada estado.
+
+## Más información [#más-información]
+
+* [Sistemas e inicialización](/docs/dungeon-depths/v1/sistemas-de-inicializacion)
+* [Integraciones y presentación](/docs/dungeon-depths/v1/integraciones-y-presentacion)
+* [Requisitos y entorno](/docs/dungeon-depths/v1/requisitos)

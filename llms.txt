@@ -73,19 +73,27 @@
   - Dungeon Depths
 
     - **Introducción**
-    - [Dungeon Depths](/docs/dungeon-depths/v1): Arquitectura y guía técnica del tower defense cooperativo de Nerve Link.
+    - [Dungeon Depths](/docs/dungeon-depths/v1): Documentación técnica del tower defense cooperativo de Nerve Link: arquitectura, simulación, contenido, progresión e integraciones.
     - [Requisitos y entorno](/docs/dungeon-depths/v1/requisitos): Versión del proyecto Unity, organización de dependencias y límites del entorno de Dungeon Depths.
 
     - **Arquitectura**
     - [Arquitectura](/docs/dungeon-depths/v1/arquitectura): Límites y responsabilidades de los sistemas principales de Dungeon Depths.
+    - [Sistemas e inicialización](/docs/dungeon-depths/v1/sistemas-de-inicializacion): Arranque de Alexandria, coordinación de Cardinal, Ordinal y registro de sistemas.
     - [Datos y contenido](/docs/dungeon-depths/v1/datos-y-contenido): Cómo se definen, descubren y consumen los datos de juego en Dungeon Depths.
 
     - **Sistemas de juego**
+    - [Modos, mapas y progresión](/docs/dungeon-depths/v1/modos-mapas-y-progresion): Registro de modos, definición de mapas, estructura de campaña y resultados de partida.
+    - [Tablero, áreas y rutas](/docs/dungeon-depths/v1/tablero-y-rutas): Modelo de áreas, ocupación, conectividad, búsqueda de caminos y rangos de ataque.
+    - [Oleadas y unidades](/docs/dungeon-depths/v1/oleadas-y-unidades): Configuración de oleadas, aparición por jugador, movimiento enemigo, aliados y finalización.
     - [Torres y construcción](/docs/dungeon-depths/v1/torres-y-construccion): Definición de torres, colocación en tablero, mejoras, especializaciones y habilidades generales.
     - [Héroes y habilidades](/docs/dungeon-depths/v1/heroes-y-habilidades): Datos de héroe, mejoras personales y la diferencia entre habilidades de torre y habilidades únicas de héroe.
+    - [Combate, estadísticas y defensa](/docs/dungeon-depths/v1/combate-y-defensa): Atributos, estadísticas derivadas, tipos de ataque, protecciones, armadura y proyectiles.
     - [Estados alterados](/docs/dungeon-depths/v1/estados-alterados): Definiciones ScriptableObject, efectos configurables y ciclo de vida de estados alterados.
+
+    - **Plataformas e integraciones**
     - [Persistencia y progresión](/docs/dungeon-depths/v1/persistencia-y-progresion): Hestia, MemoryPack, ranuras, progreso global, desbloqueos y datos de partida.
     - [Multijugador y autoridad](/docs/dungeon-depths/v1/multijugador): Eco/Red, origen TNet 3, SesionRed, operaciones remotas y simulación autoritativa.
+    - [Integraciones y presentación](/docs/dungeon-depths/v1/integraciones-y-presentacion): Audio, localización, analíticas y servicios de Steam integrados en Dungeon Depths.
 
     - **Guías**
     - [Flujos de creación](/docs/dungeon-depths/v1/flujos-de-creacion): Procedimientos prácticos para añadir torres, habilidades de torre, habilidades de héroe y estados alterados.
