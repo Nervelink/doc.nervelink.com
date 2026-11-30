@@ -19,8 +19,8 @@ Los mensajes de error se emiten incluso si el canal está desactivado o el nivel
 
 Los métodos `Cardinal` y `Ordinal` tienen atributos `Conditional` para Editor y Development Build. No generalices esa condición al resto de métodos: comprueba los atributos de cada API.
 
-<Callout title="Discrepancia en comentarios" type="warn">
-  El comentario XML general de `Log` dice que todos los métodos se eliminan en Release, pero no todos los métodos públicos tienen atributo `Conditional`. El comportamiento real depende de cada método y de los símbolos de compilación.
+<Callout title="Discrepancia entre documentación y compilación" type="warn">
+  El comentario XML general y el de varios métodos afirman que sus llamadas se eliminan en builds Release. En el código actual, únicamente `Cardinal` y `Ordinal` tienen `[Conditional("UNITY_EDITOR")]` y `[Conditional("DEVELOPMENT_BUILD")]`. `Debug`, `Info`, `Ok`, `Advertencia` y `Error` no llevan esos atributos; sus llamadas no desaparecen al compilar Release. El filtrado de visibilidad es independiente: `Error` se emite siempre, mientras que los otros niveles dependen del estado del canal y de `NivelMinimo`.
 </Callout>
 
 ## SesionLog [#sesionlog]
