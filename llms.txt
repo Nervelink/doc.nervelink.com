@@ -69,6 +69,26 @@
     - [Fundamentos](/docs/dialogo/v1/fundamentos): Conceptos fundamentales de Diálogo.
     - [Guías](/docs/dialogo/v1/guias): Flujos de trabajo de Diálogo.
     - [Referencia](/docs/dialogo/v1/referencia): Referencia técnica y API de Diálogo.
+- Dungeon depths
+  - Dungeon Depths
+
+    - **Introducción**
+    - [Dungeon Depths](/docs/dungeon-depths/v1): Arquitectura y guía técnica del tower defense cooperativo de Nerve Link.
+    - [Requisitos y entorno](/docs/dungeon-depths/v1/requisitos): Versión del proyecto Unity, organización de dependencias y límites del entorno de Dungeon Depths.
+
+    - **Arquitectura**
+    - [Arquitectura](/docs/dungeon-depths/v1/arquitectura): Límites y responsabilidades de los sistemas principales de Dungeon Depths.
+    - [Datos y contenido](/docs/dungeon-depths/v1/datos-y-contenido): Cómo se definen, descubren y consumen los datos de juego en Dungeon Depths.
+
+    - **Sistemas de juego**
+    - [Torres y construcción](/docs/dungeon-depths/v1/torres-y-construccion): Definición de torres, colocación en tablero, mejoras, especializaciones y habilidades generales.
+    - [Héroes y habilidades](/docs/dungeon-depths/v1/heroes-y-habilidades): Datos de héroe, mejoras personales y la diferencia entre habilidades de torre y habilidades únicas de héroe.
+    - [Estados alterados](/docs/dungeon-depths/v1/estados-alterados): Definiciones ScriptableObject, efectos configurables y ciclo de vida de estados alterados.
+    - [Persistencia y progresión](/docs/dungeon-depths/v1/persistencia-y-progresion): Hestia, MemoryPack, ranuras, progreso global, desbloqueos y datos de partida.
+    - [Multijugador y autoridad](/docs/dungeon-depths/v1/multijugador): Eco/Red, origen TNet 3, SesionRed, operaciones remotas y simulación autoritativa.
+
+    - **Guías**
+    - [Flujos de creación](/docs/dungeon-depths/v1/flujos-de-creacion): Procedimientos prácticos para añadir torres, habilidades de torre, habilidades de héroe y estados alterados.
 - Inventario
   - Inventario
 

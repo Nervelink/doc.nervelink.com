@@ -1,3 +1,186 @@
+# Fundamentos (/docs/camara/v1/fundamentos)
+
+
+
+Esta página será el punto de partida para explicar la arquitectura y los conceptos principales de `Cámara`.
+
+
+# Guías (/docs/camara/v1/guias)
+
+
+
+Esta página reunirá los workflows y procedimientos recomendados para trabajar con `Cámara`.
+
+
+# Inicio Rápido (/docs/camara/v1)
+
+
+
+<Callout title="Qué es Cámara" type="info">
+  `Cámara` es un módulo de Pandora Crystal orientado a controlar la posición, rotación, proyección y transición de cámaras, además de proporcionar herramientas para difuminado de obstáculos, depuración y distintos estilos de vista.
+</Callout>
+
+El núcleo del módulo gira alrededor de `Camara`: recibe una `VistaCamara`, calcula su posición y dirección, aplica transiciones y suavizado y actualiza las propiedades de la `Camera` de Unity. La implementación también integra un algoritmo de difuminado para generar una `RenderTexture` auxiliar. fileciteturn411file0
+
+## Arquitectura [#arquitectura]
+
+```text
+Camara
+├── VistaCamara
+│   └── Tipo de vista
+│       ├── Posición
+│       ├── Dirección
+│       ├── Proyección
+│       └── Dimensiones / FOV
+│
+├── Movimiento
+│   ├── Transición
+│   ├── Suavizado de posición
+│   └── Suavizado de rotación
+│
+├── Difuminado
+│   ├── Configuración
+│   ├── Algoritmo
+│   └── RenderTexture auxiliar
+│
+└── Herramientas
+    ├── Debug
+    ├── Extensiones
+    └── Editor
+```
+
+## Capacidades principales [#capacidades-principales]
+
+<Cards>
+  <Card title="Vistas" href="/docs/camara/v1/fundamentos/vistas">
+    Define dónde mira la cámara, cómo se mueve y qué propiedades de proyección utiliza.
+  </Card>
+
+  <Card title="Transiciones y suavizado" href="/docs/camara/v1/fundamentos/transiciones">
+    Cambia entre vistas de forma inmediata o interpolada.
+  </Card>
+
+  <Card title="Difuminado" href="/docs/camara/v1/fundamentos/difuminado">
+    Oculta obstáculos entre la cámara y la escena mediante una textura auxiliar y un algoritmo de difuminado.
+  </Card>
+
+  <Card title="Referencia API" href="/docs/camara/v1/referencia">
+    Consulta 
+
+    `Camara`
+
+    , algoritmos, configuraciones, estructuras y tipos auxiliares.
+  </Card>
+</Cards>
+
+## Primer recorrido [#primer-recorrido]
+
+<Steps>
+  <Step>
+    Configura la cámara de Unity y añade 
+
+    `Camara`
+
+     al mismo GameObject.
+  </Step>
+
+  <Step>
+    Asigna una 
+
+    `VistaCamara`
+
+     para definir la posición y dirección objetivo.
+  </Step>
+
+  <Step>
+    Selecciona 
+
+    `Update`
+
+     o 
+
+    `LateUpdate`
+
+     según el orden de actualización que necesite la cámara.
+  </Step>
+
+  <Step>
+    Elige el tipo de suavizado y ajusta sus parámetros de posición y rotación.
+  </Step>
+
+  <Step>
+    Activa el difuminado únicamente cuando el juego necesite resolver obstáculos entre cámara y objetivo.
+  </Step>
+</Steps>
+
+## Versión y dependencias [#versión-y-dependencias]
+
+La versión declarada actualmente por el paquete es **1.1.2.11**. Depende de `Motor 1.2.7.5` y `Núcleo 1.3.7.4`. fileciteturn411file0
+
+## Qué leer después [#qué-leer-después]
+
+[Requisitos](/docs/camara/v1/requisitos) → [Fundamentos](/docs/camara/v1/fundamentos) → [Guías](/docs/camara/v1/guias) → [Referencia](/docs/camara/v1/referencia)
+
+
+# Preguntas frecuentes (/docs/camara/v1/preguntas-frecuentes)
+
+
+
+### ¿Puedo cambiar de cámara sin reemplazar el componente? [#puedo-cambiar-de-cámara-sin-reemplazar-el-componente]
+
+Sí. La arquitectura está pensada alrededor de una `VistaCamara` activa. `CambiarVista` permite sustituirla manteniendo el mismo controlador.
+
+### ¿Qué diferencia hay entre transición y suavizado? [#qué-diferencia-hay-entre-transición-y-suavizado]
+
+La transición describe el cambio entre dos vistas durante un intervalo. El suavizado controla cómo la cámara sigue o alcanza su objetivo una vez resuelta la vista.
+
+### ¿Qué hace `LateUpdate`? [#qué-hace-lateupdate]
+
+Permite actualizar la cámara después del `Update`, útil cuando otros sistemas modifican objetivos o transforms durante `Update`.
+
+### ¿El difuminado es gratuito? [#el-difuminado-es-gratuito]
+
+No. Usa una `RenderTexture` auxiliar y procesamiento adicional. La resolución, región y frecuencia de actualización deben ajustarse al presupuesto gráfico. fileciteturn419file0
+
+### ¿Puedo usar Cámara para un minimapa o combate? [#puedo-usar-cámara-para-un-minimapa-o-combate]
+
+Sí. El manifiesto del módulo contempla distintos estilos de cámara, incluyendo cámara normal, minimapa y combate. fileciteturn411file0
+
+
+# Referencia (/docs/camara/v1/referencia)
+
+
+
+Esta página será la entrada de la referencia técnica de `Cámara`: tipos, API, propiedades y detalles de implementación.
+
+
+# Requisitos (/docs/camara/v1/requisitos)
+
+
+
+## Dependencias [#dependencias]
+
+El paquete `com.pandora.modulo.camara` declara actualmente:
+
+| Módulo | Versión mínima declarada |
+| ------ | ------------------------ |
+| Motor  | 1.2.7.5                  |
+| Núcleo | 1.3.7.4                  |
+| Cámara | 1.1.2.11                 |
+
+fileciteturn411file0
+
+## Requisitos de integración [#requisitos-de-integración]
+
+* El componente `Camara` trabaja junto a una `Camera` de Unity en el mismo `GameObject`.
+* El módulo contiene código de editor y ejecución continua (`[ExecuteAlways]`).
+* El sistema de difuminado requiere recursos de render adicionales y debe configurarse según el presupuesto gráfico.
+
+## Limitaciones a tener en cuenta [#limitaciones-a-tener-en-cuenta]
+
+El difuminado puede aumentar coste de render y memoria. `Resolucion`, `RegionDifuminada` y `actualizacionMax` existen precisamente para limitar ese coste. fileciteturn419file0
+
+
 # Fundamentos (/docs/cid/v1/fundamentos)
 
 
@@ -170,6 +353,716 @@ Esta página será la entrada de la referencia técnica de `Diálogo`: tipos, AP
 
 
 Esta página establecerá los requisitos, dependencias, versiones compatibles y limitaciones conocidas de `Diálogo`.
+
+
+# Arquitectura (/docs/dungeon-depths/v1/arquitectura)
+
+
+
+## Estructura general [#estructura-general]
+
+Dungeon Depths se organiza alrededor de Pandora y sus módulos de lógica. El proyecto también incluye infraestructura compartida de Nerve Link, recursos externos y herramientas de desarrollo.
+
+```text
+src/
+├── Assets/
+│   ├── Pandora/
+│   │   ├── Datos/
+│   │   ├── Logica/
+│   │   │   ├── Motor/
+│   │   │   └── Nucleo/
+│   │   │       ├── Core/
+│   │   │       ├── Editor/
+│   │   │       └── Tests/
+│   │   └── Recursos/
+│   ├── NerveLink/
+│   │   ├── Nvs/
+│   │   ├── Nix/
+│   │   └── Red/
+│   ├── Contenido/
+│   └── Plugins/
+└── Packages/
+```
+
+La estructura concreta puede evolucionar. Inspecciona el árbol actual antes de asumir que una clase o carpeta sigue existiendo.
+
+## Sistemas principales [#sistemas-principales]
+
+### Atenea: datos de juego [#atenea-datos-de-juego]
+
+Atenea se encuentra en `Pandora/Logica/Nucleo/Core/Atenea/`. Se inicializa como sistema y carga `Resources/Atenea/Atenea`, que contiene AteneaDatos. Expone listas de modos, mapas, torres y héroes y permite obtener definiciones por ID.
+
+Atenea no contiene toda la información serializada del juego. Algunos tipos, como las habilidades generales y los estados alterados, se resuelven desde assets propios.
+
+### Hestia: persistencia [#hestia-persistencia]
+
+Hestia gestiona configuración, progreso global y datos de la ranura activa. Guarda y carga de forma asíncrona con UniTask y MemoryPack. Su modelo persistente se describe en [Persistencia y progresión](/docs/dungeon-depths/v1/persistencia-y-progresion).
+
+### Núcleo de gameplay [#núcleo-de-gameplay]
+
+El núcleo contiene, entre otros, tablero, áreas, torres, héroes, enemigos, oleadas, habilidades, estados alterados, secuencias, datos de partida y componentes de HUD.
+
+Responsabilidades representativas:
+
+| Componente                                 | Responsabilidad                                                   |
+| ------------------------------------------ | ----------------------------------------------------------------- |
+| TorreBase                                  | Runtime común de torres y héroes.                                 |
+| TorreProyectil / TorreBarraca / TorreApoyo | Comportamientos específicos de defensas.                          |
+| Constructor                                | Previsualización, detección y colocación de defensas.             |
+| Tablero / Area                             | Ocupación, reservas, áreas y conectividad.                        |
+| Oleadas                                    | Enemigos y progresión del combate.                                |
+| SesionRed                                  | Coordinación de la sesión y operaciones autoritativas de partida. |
+
+### Eco/Red: comunicación [#ecored-comunicación]
+
+El código integrado de red está en `src/Assets/NerveLink/Red/`. La lógica de juego que usa esa infraestructura se encuentra principalmente en `SesionRed`, además de los métodos de sincronización de entidades.
+
+Eco/Red nació como fork de TNet 3 y ha evolucionado de forma sustancial. TNet upstream sigue teniendo actividad; el origen no define la API actual. La copia integrada de Dungeon Depths es la fuente de verdad para el comportamiento que ejecuta el juego. Consulta [Multijugador](/docs/dungeon-depths/v1/multijugador).
+
+## Ciclo de una acción de juego [#ciclo-de-una-acción-de-juego]
+
+Una acción puede recorrer varias capas:
+
+1. La UI recibe una selección o entrada.
+2. El componente de gameplay valida el contexto local y prepara la solicitud.
+3. SesionRed envía la operación mediante Eco cuando la acción requiere autoridad o sincronización.
+4. El host valida propietario, entidad, área y condiciones de partida.
+5. La lógica runtime aplica el resultado.
+6. Eco replica los cambios relevantes a los participantes.
+7. La UI y los componentes visuales presentan el nuevo estado.
+8. Hestia guarda el progreso persistente cuando corresponde.
+
+No todas las acciones recorren todos los pasos. Sigue el flujo concreto antes de añadir eventos, sincronización o guardado.
+
+## Sistemas externos y límites [#sistemas-externos-y-límites]
+
+* Nvs aporta infraestructura compartida, no reglas específicas de torres.
+* Nix aporta terminal y comandos de desarrollo, no el runtime de combate.
+* Eco/Red gestiona red y objetos, mientras SesionRed aplica reglas específicas de la partida.
+* Hestia persiste progreso, pero no es el propietario de las estadísticas runtime de TorreBase.
+* Atenea proporciona datos; no reemplaza los componentes que ejecutan esos datos.
+
+Evita mover lógica a otra capa sólo para reducir el número de llamadas. Mantén un propietario claro para cada estado.
+
+
+# Datos y contenido (/docs/dungeon-depths/v1/datos-y-contenido)
+
+
+
+## Atenea y sus referencias [#atenea-y-sus-referencias]
+
+Las clases principales están en:
+
+* `Pandora/Logica/Nucleo/Core/Atenea/Atenea.cs`
+* `Pandora/Logica/Nucleo/Core/Atenea/AteneaDatos.cs`
+* `Pandora/Datos/Nucleo/Resources/Atenea/Atenea.asset`
+
+Atenea carga el asset principal desde Resources y expone las listas de modos, mapas, torres y héroes. Antes de crear un ScriptableObject, determina cómo se descubre: referencia directa, lista de Atenea, Resources.Load o Resources.LoadAll.
+
+No presupongas que todos los datos nuevos se registran en AteneaDatos. EstadoAlteradoDatos, por ejemplo, tiene búsqueda propia por ID dentro de Resources/EstadosAlterados.
+
+## Tipos de contenido habituales [#tipos-de-contenido-habituales]
+
+| Contenido             | Definición / carpeta                              |
+| --------------------- | ------------------------------------------------- |
+| Torres                | TorreDatos y Resources/Torres/                    |
+| Héroes                | HeroeDatos y Resources/Heroes/                    |
+| Habilidades generales | HabilidadDatos y Resources/Habilidades/           |
+| Estados alterados     | EstadoAlteradoDatos y Resources/EstadosAlterados/ |
+| Modos                 | ModoDatosBase y derivados, Resources/Modos/       |
+| Mapas                 | MapaDatos, Resources/Mapas/                       |
+| Oleadas               | DatosOleada y Resources/Oleadas/                  |
+| Secuencias            | SecuenciaDatos y Resources/Secuencias/            |
+
+La tabla indica el modelo de contenido observado; comprueba el árbol y el mecanismo de carga antes de crear assets.
+
+## IDs, rutas y nombres [#ids-rutas-y-nombres]
+
+Los IDs y las rutas pueden ser utilizados por datos serializados, UI, localización y mensajes de red. Antes de añadir contenido:
+
+1. Busca el ID y comprueba que no esté utilizado.
+2. Identifica si el ID es local a la colección o se usa en red/persistencia.
+3. Comprueba las referencias de progresión y desbloqueo.
+4. Verifica los nombres de Resources que consume el runtime.
+5. Comprueba que las claves de I2 Localization existen en los idiomas soportados.
+6. Conserva .meta y GUID de todos los assets enlazados.
+
+No renombres un asset de Resources suponiendo que Unity actualiza rutas almacenadas como string.
+
+## Prefabs y componentes [#prefabs-y-componentes]
+
+Distingue:
+
+* Prefab final de torre/héroe.
+* Prefab de plantilla utilizado en la previsualización.
+* Prefab de proyectil.
+* Prefab de unidad de barraca o aliado.
+* Recursos de presentación: VFX, audio, animación e iconos.
+
+Comprueba los componentes requeridos por el código, especialmente TorreBase o su derivado, y las referencias serializadas del prefab.
+
+## Modo de trabajo recomendado [#modo-de-trabajo-recomendado]
+
+Utiliza los inspectores personalizados existentes cuando estén disponibles. TorreDatosInspector, HeroeDatosInspector y HabilidadDatosEditor incorporan lógica de presentación y edición que no debe duplicarse en scripts auxiliares.
+
+Un asset creado no está integrado hasta que Atenea o el mecanismo de carga correspondiente lo encuentre, sus referencias sean válidas y el runtime pueda construir su instancia.
+
+
+# Estados alterados (/docs/dungeon-depths/v1/estados-alterados)
+
+
+
+## Definición y runtime [#definición-y-runtime]
+
+Los estados alterados separan configuración y ejecución:
+
+* `EstadoAlteradoDatos`: ScriptableObject con ID, icono, nombre, duración, máximo de acumulaciones, efectos y presentaciones.
+* `EfectoEstadoDatos`: base serializable de las definiciones de efectos.
+* `EstadoAlterado`: instancia runtime con duración restante, acumulaciones, fuente y efectos activos.
+* `EfectoEstado`: comportamiento runtime de cada efecto.
+* `EstadosAlterados`: colección de estados activos de una entidad.
+* `EstadosAlteradosVisual`: representación visual de los estados.
+
+Los assets de datos se encuentran en:
+
+`Pandora/Datos/Nucleo/Resources/EstadosAlterados/`
+
+EstadoAlteradoDatos.Crear construye la instancia runtime y crea cada efecto configurado. Los efectos se serializan por referencia mediante SerializeReference.
+
+## Efectos existentes [#efectos-existentes]
+
+Entre las clases de datos observadas se encuentran:
+
+* EfectoDañoDatos.
+* EfectoCuracionDatos.
+* EfectoAplicarEstadoDatos.
+* EfectoModificadorEstadisticaDatos.
+* EfectoModificadorPropiedadDatos.
+
+Los efectos runtime correspondientes aplican, actualizan y retiran sus cambios del contexto de la entidad. Por ejemplo, EfectoDañoDatos puede definir una fórmula, una fórmula por nivel, intervalo, tipo de ataque y escalado por acumulaciones.
+
+## Ciclo de vida [#ciclo-de-vida]
+
+Un EstadoAlterado puede:
+
+1. Crearse desde EstadoAlteradoDatos.
+2. Aplicarse a una entidad mediante EstadosAlterados.
+3. Activar sus efectos.
+4. Actualizar efectos durante el tiempo transcurrido.
+5. Recibir una acumulación o renovación.
+6. Expirar o eliminarse y retirar sus modificadores.
+
+Revisa tanto la aplicación como la retirada. Un efecto que aumenta una estadística debe restaurar correctamente su contribución cuando el estado expira o se elimina.
+
+## Añadir un estado alterado [#añadir-un-estado-alterado]
+
+1. Crea un asset en Resources/EstadosAlterados.
+2. Asigna un ID que no exista y comprueba cómo se busca por ID.
+3. Define duración y acumulaciones máximas.
+4. Configura los efectos y las presentaciones.
+5. Revisa localización, iconos y prefab visual.
+6. Comprueba cómo se aplica desde torres, héroes, habilidades o proyectiles.
+7. Comprueba su ciclo de vida y sincronización multijugador.
+
+## Añadir un nuevo tipo de efecto [#añadir-un-nuevo-tipo-de-efecto]
+
+Un tipo nuevo normalmente requiere dos partes:
+
+* Una clase serializable derivada de EfectoEstadoDatos.
+* Una clase runtime derivada de EfectoEstado.
+
+La clase de datos debe construir la instancia runtime. Si el efecto varía por nivel, conserva el contrato de Crear(nivel). La clase runtime debe definir aplicación, actualización, acumulaciones y retirada según su función.
+
+El drawer EfectoEstadoDatosDrawer utiliza TypeCache para descubrir tipos disponibles. No crees un segundo registro ni un editor paralelo si el drawer ya permite editar el nuevo tipo.
+
+## Sincronización [#sincronización]
+
+TorreBase sincroniza estados aplicados y renovados mediante ID, duración restante y acumulaciones, y sincroniza su expiración. El receptor debe poder resolver el mismo EstadoAlteradoDatos por ID.
+
+Por tanto, el ID debe ser estable y existir en todos los participantes. El host conserva la autoridad del estado lógico; los efectos visuales no sustituyen esa autoridad.
+
+
+# Flujos de creación (/docs/dungeon-depths/v1/flujos-de-creacion)
+
+
+
+Esta página reúne los pasos de creación más habituales. Cada flujo remite al sistema que posee la lógica para evitar duplicar validaciones o editores.
+
+## Crear una torre [#crear-una-torre]
+
+1. Define la nueva torre en TorreDatos y crea su asset en Resources/Torres.
+2. Comprueba que su ID esté libre y añádela a la colección de AteneaDatos.
+3. Configura prefab final, plantilla, proyectiles, icono, localización, categoría, raza, atributos y coste.
+4. Si pertenece a una progresión, conecta las referencias inicial, mejora y especializaciones.
+5. Asegúrate de que el prefab contiene TorreBase o el derivado adecuado.
+6. Verifica la ruta que resuelve Eco para el prefab y su uso durante RCR.
+7. Comprueba el inspector TorreDatosInspector y todas las referencias serializadas.
+8. Prueba selección, preview, confirmación, cancelación, construcción y mejora en el tablero.
+
+No basta con crear el ScriptableObject: Atenea debe encontrarlo y el prefab debe poder inicializarse.
+
+## Añadir una habilidad general de torre [#añadir-una-habilidad-general-de-torre]
+
+1. Crea un asset HabilidadDatos.
+2. Configura nombre, ID, icono, niveles, costes, disparador, intervalo y objetivo.
+3. Añade acciones configurables existentes o implementa una clase nueva derivada de AccionHabilidadDatos y su acción runtime.
+4. Comprueba el descubrimiento por HabilidadDatosEditor y AccionHabilidadDatosDrawer.
+5. Asigna la habilidad al array habilidades de la TorreDatos correspondiente.
+6. Asegúrate de que aparece en el menú cuando la torre está especializada.
+7. Verifica adquisición de nivel, activación runtime, presentación y sincronización host/cliente.
+
+## Crear una habilidad única de héroe [#crear-una-habilidad-única-de-héroe]
+
+1. Revisa HeroeDatos y el prefab del héroe.
+2. Añade o adapta el componente controlador HabilidadesHeroeBase.
+3. Implementa cada comportamiento como un componente derivado de HabilidadHeroeBase.
+4. Valida selección, cancelación, objetivo, enfriamiento y mejoras personales.
+5. Implementa la solicitud mediante SesionRed.
+6. Comprueba la validación del host y el método de ejecución de servidor.
+7. Sincroniza los efectos visuales y estados necesarios.
+8. Prueba uso, enfriamiento, cancelación y selección de objetivo en host y clientes.
+
+No conviertas el comportamiento único en una HabilidadDatos genérica si su contrato necesita un componente específico del héroe.
+
+## Crear un estado alterado [#crear-un-estado-alterado]
+
+1. Crea EstadoAlteradoDatos en Resources/EstadosAlterados.
+2. Asigna un ID único y configura icono, nombre, duración y acumulaciones máximas.
+3. Añade los efectos disponibles mediante SerializeReference.
+4. Configura las presentaciones de aplicación, actividad, renovación o eliminación.
+5. Comprueba búsqueda por ID y aplicación runtime.
+6. Verifica duración, acumulaciones, renovación y expiración.
+7. Comprueba sincronización por red y representación visual.
+
+Todos los clientes deben resolver el mismo ID para que el estado pueda sincronizarse.
+
+## Crear un efecto nuevo de estado [#crear-un-efecto-nuevo-de-estado]
+
+1. Estudia EfectoEstadoDatos y un efecto existente con un comportamiento cercano.
+2. Implementa la clase de datos derivada.
+3. Implementa la clase runtime derivada de EfectoEstado.
+4. Define aplicación, actualización y retirada; revisa acumulaciones cuando corresponda.
+5. Expón los parámetros serializables necesarios.
+6. Comprueba que EfectoEstadoDatosDrawer descubre y dibuja el nuevo tipo.
+7. Prueba serialización, aplicación, renovación y expiración.
+
+Evita añadir registros manuales si el drawer ya descubre tipos mediante TypeCache.
+
+## Antes de dar por terminado un flujo [#antes-de-dar-por-terminado-un-flujo]
+
+Comprueba datos, prefab, recursos, UI, autoridad, sincronización y persistencia que realmente afecten al caso. Declara por separado las pruebas realizadas y las comprobaciones que todavía requieren ejecutar Unity.
+
+
+# Héroes y habilidades (/docs/dungeon-depths/v1/heroes-y-habilidades)
+
+
+
+## Héroes: definición y runtime [#héroes-definición-y-runtime]
+
+`HeroeDatos` define los datos del héroe: ID, prefabs, nombre, icono, atributos, arquetipo, estadísticas de ataque, iconos de habilidades y enfriamientos.
+
+En runtime, el héroe también usa `TorreBase`, pero el overload de inicialización recibe HeroeDatos y las mejoras generales/personales por separado. El héroe puede tener un componente HabilidadesHeroeBase que controla sus dos habilidades únicas.
+
+## Dos sistemas de habilidades [#dos-sistemas-de-habilidades]
+
+<Callout title="No son el mismo modelo" type="warn">
+  Las habilidades generales de torre se construyen desde ScriptableObjects y acciones configurables. Las habilidades únicas de héroe son componentes de Unity con lógica propia. No las mezcles ni fuerces una migración entre ambos modelos sin una razón de diseño demostrada.
+</Callout>
+
+### Habilidades generales de torre [#habilidades-generales-de-torre]
+
+`HabilidadDatos` es un ScriptableObject con ID, nombre, icono, niveles y costes, disparador, intervalo, tipo/radio de objetivo, lista de acciones y presentaciones.
+
+Las acciones se almacenan mediante `SerializeReference` como tipos derivados de `AccionHabilidadDatos`. Cada acción crea su pareja runtime derivada de `AccionHabilidad`. HabilidadDatos.Crear construye la instancia Habilidad y su SelectorObjetivoHabilidad.
+
+El runtime se reparte entre:
+
+* HabilidadDatos: definición y niveles.
+* AccionHabilidadDatos: configuración serializada de una acción.
+* Habilidad: instancia runtime.
+* AccionHabilidad: comportamiento de ejecución.
+* Habilidades: conjunto y actualización de las habilidades del propietario.
+* HabilidadesVisual: presentación y reproducción sincronizada.
+
+HabilidadDatosEditor y AccionHabilidadDatosDrawer permiten elegir y editar los tipos concretos de acción desde el Editor.
+
+### Habilidades únicas de héroe [#habilidades-únicas-de-héroe]
+
+`HabilidadesHeroeBase` coordina las habilidades A y B del héroe. Cada una es un componente concreto que deriva de `HabilidadHeroeBase`.
+
+La clase base gestiona:
+
+* Disponibilidad y enfriamiento.
+* Selección y actualización del objetivo.
+* Confirmación, cancelación y finalización.
+* Solicitud del lanzamiento.
+* Punto de entrada para la ejecución de servidor.
+
+Las implementaciones específicas se encuentran bajo `Pandora/Logica/Nucleo/Core/Componentes/Habilidades/HabilidadesHeroes/`. Pueden necesitar dianas, invocaciones, proyectiles, efectos, audio y animaciones concretas.
+
+SesionRed recibe solicitudes de uso y preparación, comprueba el héroe y su propietario, valida disponibilidad y ejecuta la habilidad en el host. La sincronización comunica a los demás participantes el evento de habilidad y su presentación.
+
+## Mejoras generales y personales [#mejoras-generales-y-personales]
+
+No confundas las dos colecciones runtime que recibe TorreBase:
+
+* `mejorasDesbloqueadas`: mejoras generales del jugador, aplicables según categoría y reglas de la torre/héroe.
+* `mejorasPersonales`: mejoras concretas del héroe.
+
+`CalculadorHabilidadesHeroe.CalcularHeroe` aplica modificadores de atributos según el ID del héroe y las mejoras personales. `HabilidadHeroeBase.TieneMejoraPersonal` consulta esas banderas para habilitar o modificar comportamientos de la habilidad.
+
+DatosPartida también contiene ProgresoHeroe y ProgresoHabilidad con nivelMejora. No asumas que esa estructura persistente equivale directamente al array bool\[] de mejoras personales; sigue el código que realiza la conversión antes de cambiarlo.
+
+## Guía para elegir el modelo [#guía-para-elegir-el-modelo]
+
+| Necesidad                                | Modelo apropiado                                      |
+| ---------------------------------------- | ----------------------------------------------------- |
+| Habilidad configurable de una torre      | HabilidadDatos y AccionHabilidadDatos                 |
+| Efecto que depende de nivel de habilidad | Acción de datos + acción runtime                      |
+| Habilidad apuntada y única de un héroe   | HabilidadHeroeBase                                    |
+| Control A/B del héroe                    | HabilidadesHeroeBase                                  |
+| Mejora de estadísticas por héroe         | Mejoras personales y CalculadorHabilidadesHeroe       |
+| Presentación replicada de una habilidad  | HabilidadesVisual o flujo visual específico del héroe |
+
+Para crear o ampliar cualquiera de los modelos, conserva su autoridad, persistencia y sincronización actuales.
+
+
+# Dungeon Depths (/docs/dungeon-depths/v1)
+
+
+
+<Callout title="Qué es Dungeon Depths" type="info">
+  Dungeon Depths es un tower defense cooperativo para **1–4 jugadores**. Combina construcción, mejora y especialización de torres, héroes, oleadas de enemigos, tablero por áreas y progresión persistente.
+</Callout>
+
+Esta sección documenta el proyecto de juego, sus sistemas principales y los flujos que conviene seguir al ampliar contenido o mecánicas. El proyecto de referencia es [Nervelink/dungeon-depths](https://github.com/Nervelink/dungeon-depths).
+
+## Por dónde empezar [#por-dónde-empezar]
+
+<Cards>
+  <Card title="Arquitectura" href="/docs/dungeon-depths/v1/arquitectura">
+    Límites entre Pandora, Atenea, Hestia, Eco/Red, Nvs y Nix.
+  </Card>
+
+  <Card title="Datos y contenido" href="/docs/dungeon-depths/v1/datos-y-contenido">
+    ScriptableObjects, catálogos, mapas, modos, oleadas y prefabs.
+  </Card>
+
+  <Card title="Torres y construcción" href="/docs/dungeon-depths/v1/torres-y-construccion">
+    Construcción, previsualización, mejoras, especializaciones y habilidades de torre.
+  </Card>
+
+  <Card title="Héroes y habilidades" href="/docs/dungeon-depths/v1/heroes-y-habilidades">
+    Diferencias entre habilidades generales de torre y habilidades únicas de héroe.
+  </Card>
+
+  <Card title="Estados alterados" href="/docs/dungeon-depths/v1/estados-alterados">
+    Definiciones, efectos, acumulaciones, duración y sincronización.
+  </Card>
+
+  <Card title="Persistencia y progresión" href="/docs/dungeon-depths/v1/persistencia-y-progresion">
+    Hestia, MemoryPack, ranuras, desbloqueos y mejoras del jugador.
+  </Card>
+
+  <Card title="Multijugador" href="/docs/dungeon-depths/v1/multijugador">
+    Eco/Red, linaje TNet 3, autoridad del host y sincronización de partida.
+  </Card>
+
+  <Card title="Flujos de creación" href="/docs/dungeon-depths/v1/flujos-de-creacion">
+    Procedimientos para añadir torres, habilidades y estados alterados.
+  </Card>
+</Cards>
+
+## Modelo mental [#modelo-mental]
+
+El juego mantiene separadas varias capas. Los datos serializados describen contenido; el runtime ejecuta combate; Hestia conserva progreso; SesionRed coordina las operaciones de partida; Eco/Red transporta y replica los mensajes.
+
+```text
+ScriptableObjects / Atenea
+          |
+   Contenido del juego
+          |
+ TorreBase / Habilidades / Estados
+          |
+  Tablero / Oleadas / SesionRed
+          |
+       Eco / Red
+          |
+ Clientes y host de la partida
+
+Hestia <----> Progreso persistente
+```
+
+## Documentación y código [#documentación-y-código]
+
+* **Código:** [Nervelink/dungeon-depths](https://github.com/Nervelink/dungeon-depths).
+* **Documentación editable:** [doc.nerve-link](https://github.com/Nervelink/doc.nerve-link/tree/master/content/docs/dungeon-depths/v1).
+* **Portal publicado:** [https://doc.nerve-link.com/docs/dungeon-depths/v1](https://doc.nerve-link.com/docs/dungeon-depths/v1).
+
+El repositorio documental es la fuente editable. El sitio público se genera mediante Fumadocs y el flujo de publicación configurado en doc.nerve-link.
+
+## Regla principal [#regla-principal]
+
+El código y los assets serializados de la revisión del juego determinan el comportamiento real. Los repositorios de Nvs, Nix y Eco sirven como fuentes externas de contexto, pero sus copias integradas pueden diferir. Comprueba siempre la versión que ejecuta Dungeon Depths antes de trasladar una API o un ejemplo.
+
+
+# Multijugador y autoridad (/docs/dungeon-depths/v1/multijugador)
+
+
+
+## Eco/Red y su linaje [#ecored-y-su-linaje]
+
+El código integrado de red se encuentra en `src/Assets/NerveLink/Red/`. Eco/Red nació como fork de TNet 3 y ha evolucionado durante años con cambios propios de organización, contratos y comportamiento.
+
+TNet upstream sigue activo. No debe describirse como abandonado ni como una referencia normativa para la API de Eco. Sirve para comprender el origen y comparar conceptos. El código integrado en Dungeon Depths determina el comportamiento que ejecuta el juego.
+
+* [Eco de Nerve Link](https://github.com/Nervelink/eco)
+* [TNet upstream](https://github.com/tasharen/tnet)
+
+La copia integrada puede diferir tanto del repositorio de Eco como del upstream. Comprueba las revisiones antes de trasladar cambios.
+
+## SesionRed [#sesionred]
+
+La lógica específica de la partida vive en:
+
+`Pandora/Logica/Nucleo/Core/Componentes/Red/SesionRed.cs`
+
+SesionRed coordina solicitudes, validaciones, construcción, mejoras, habilidades, sincronizaciones, oleadas, creación de unidades, dianas y efectos visuales. No debe confundirse con Eco: Eco proporciona la infraestructura de red y SesionRed aplica reglas del juego.
+
+## Autoridad del host [#autoridad-del-host]
+
+El host ejecuta operaciones que necesitan autoridad de partida. La implementación utiliza comprobaciones como:
+
+```csharp
+Eco.EstaAlojando(Partida.CANAL_SALA)
+```
+
+Antes de aceptar una operación, comprueba la entidad, el jugador propietario, el estado de construcción, los datos necesarios y las condiciones del tablero. Que una solicitud haya llegado por red no la hace válida.
+
+## RMR y RCR [#rmr-y-rcr]
+
+La integración usa las operaciones de Eco:
+
+* **RMR:** invoca un método remoto registrado.
+* **RCR:** crea un objeto de red en los participantes del canal.
+* **Set/Sync:** replica cambios de estado mediante el contrato del objeto.
+
+No uses las siglas históricas de TNet como si fueran los nombres de la API actual. Tampoco copies ejemplos de TNet por sustitución mecánica de nombres.
+
+## Ejemplo: construcción [#ejemplo-construcción]
+
+La construcción ilustra la diferencia entre petición, autoridad y creación replicada:
+
+1. Constructor inicia la previsualización y solicita un fantasma.
+2. El host comprueba el área, ocupación, reservas, núcleo, presencia de enemigos/aliados y conectividad.
+3. Al confirmar, registra la construcción pendiente, retira el fantasma y la añade a la cola.
+4. La creación se distribuye mediante RCR.
+5. CrearConstruccion resuelve el prefab, comprueba TorreBase, inicializa la entidad y registra su área.
+6. El tablero recalcula los caminos.
+
+No omitas el fantasma ni invoques directamente Instantiate desde el cliente para reemplazar el flujo de creación de red.
+
+## Habilidades y estados [#habilidades-y-estados]
+
+Las habilidades únicas de héroe solicitan el lanzamiento a SesionRed. El host comprueba el propietario, la existencia de la habilidad y su disponibilidad antes de ejecutar el comportamiento de servidor y sincronizar a los participantes.
+
+TorreBase sincroniza defensa, estadísticas y estados alterados. Estos últimos se replican con su ID, duración restante y acumulaciones. Consulta [Héroes y habilidades](/docs/dungeon-depths/v1/heroes-y-habilidades) y [Estados alterados](/docs/dungeon-depths/v1/estados-alterados).
+
+## Pruebas necesarias [#pruebas-necesarias]
+
+Para cambios de red, distingue entre revisión estática y prueba ejecutada:
+
+* Compilación del proyecto.
+* Host local.
+* Dos clientes.
+* Rechazo de solicitudes inválidas.
+* Desconexión y transición de canal.
+* Creación y destrucción de objetos persistentes.
+* Sincronización de habilidades, estados y estadísticas.
+
+No afirmes que una prueba multijugador pasó si no se ejecutó.
+
+
+# Persistencia y progresión (/docs/dungeon-depths/v1/persistencia-y-progresion)
+
+
+
+## Hestia [#hestia]
+
+Hestia es el sistema de guardado y carga de Dungeon Depths. Su implementación está en `Pandora/Logica/Nucleo/Core/Hestia/`.
+
+La clase Hestia mantiene configuración, progreso global y datos de la ranura activa. Ofrece operaciones asíncronas con UniTask y utiliza MemoryPack para serializar los datos de partida.
+
+Separa:
+
+* Configuración del juego.
+* Progreso global, que puede sobrevivir a cambios de ranura.
+* Datos de la ranura activa.
+* Metadatos de ranura.
+
+## DatosPartida [#datospartida]
+
+`DatosPartida` es el modelo persistente de la partida. Incluye datos de nombre, estrellas, héroe seleccionado, torres seleccionadas y progreso de actos, héroes, torres y mejoras.
+
+Tipos auxiliares actuales:
+
+| Tipo              | Información                                                 |
+| ----------------- | ----------------------------------------------------------- |
+| ProgresoActo      | Desbloqueo del acto y progreso de mapas normales y de reto. |
+| ProgresoMapa      | Completado, mejor tiempo y cantidad.                        |
+| ProgresoHeroe     | Desbloqueo, nivel y progreso de habilidades.                |
+| ProgresoHabilidad | Nivel de mejora de la habilidad.                            |
+| ProgresoTorre     | Desbloqueo de la torre.                                     |
+| ProgresoCristal   | Estado de desbloqueo de la mejora general.                  |
+
+Los valores por defecto y la normalización de arrays se encuentran en DatosPartida.PorDefecto y MigrarDatos. Consulta el código actual antes de asumir cantidades o índices.
+
+## Mejoras generales del jugador [#mejoras-generales-del-jugador]
+
+DatosPartida.mejoras contiene ProgresoCristal. MenuConstructorUI lee Hestia.I.Datos.mejoras y proyecta los valores desbloqueados a un array bool\[] que se usa para los costes de construcción.
+
+TorreBase recibe las mejoras generales y las aplica según sus reglas. No dupliques esa lógica en los menús.
+
+## Mejoras personales de héroe [#mejoras-personales-de-héroe]
+
+TorreBase mantiene mejorasDesbloqueadas y mejorasPersonales como colecciones diferentes. CalculadorHabilidadesHeroe consume las mejoras personales para modificar atributos del héroe, y las habilidades únicas pueden consultar las mismas banderas.
+
+DatosPartida también conserva ProgresoHeroe y ProgresoHabilidad. No des por hecho que la estructura persistente y el array personal runtime tienen correspondencia directa sin localizar el código que los convierte.
+
+## Guardado, carga y migración [#guardado-carga-y-migración]
+
+Hestia serializa DatosPartida, escribe los datos de ranura y mantiene metadatos. DatosPartida normaliza los arrays de actos, mapas, héroes, torres y mejoras cuando carga datos que no contienen el esquema completo.
+
+Al modificar progresión persistente:
+
+1. Añade o cambia el dato en el modelo correspondiente.
+2. Actualiza PorDefecto.
+3. Actualiza MigrarDatos para partidas anteriores.
+4. Revisa los consumidores y los índices.
+5. Comprueba MemoryPack y el orden del contrato serializado.
+6. Prueba guardar, cerrar, cargar y cambiar de ranura.
+7. Conserva el progreso antiguo salvo que se haya definido explícitamente una migración destructiva.
+
+No cambies los datos serializados sólo para simplificar un componente runtime.
+
+
+# Requisitos y entorno (/docs/dungeon-depths/v1/requisitos)
+
+
+
+## Versión del proyecto [#versión-del-proyecto]
+
+La revisión de referencia declara **Unity 6000.4.9f1** en:
+
+`src/ProjectSettings/ProjectVersion.txt`
+
+Comprueba siempre ese archivo antes de actualizar la documentación o recomendar una versión distinta. No deduzcas la versión instalada a partir de documentación antigua, capturas o metadatos de paquetes.
+
+## Proyecto Unity [#proyecto-unity]
+
+La raíz del proyecto Unity está en `src/`. Para trabajar con el código, abre esa carpeta con la versión declarada en ProjectVersion.txt.
+
+El proyecto utiliza paquetes oficiales de Unity y dependencias de terceros. La lista vigente se encuentra en:
+
+* `src/Packages/manifest.json`
+* `src/Packages/packages-lock.json`
+
+Consulta ambos archivos cuando una tarea dependa de la versión exacta de UniTask, Steamworks.NET, URP, Input System u otra biblioteca. No mantengas una lista paralela de versiones que pueda quedarse obsoleta.
+
+## Sistemas del ecosistema [#sistemas-del-ecosistema]
+
+| Sistema | Función en el proyecto                                    |
+| ------- | --------------------------------------------------------- |
+| Pandora | Juego y módulos de lógica, datos, recursos y Editor.      |
+| Nvs     | Infraestructura compartida del ecosistema Nerve Link.     |
+| Nix     | Terminal integrada y herramientas de comandos.            |
+| Eco/Red | NetCode integrado para sesiones y objetos de red.         |
+| Hestia  | Persistencia de configuración, progreso y ranuras.        |
+| Atenea  | Acceso runtime a las bases de datos principales de juego. |
+
+Que un sistema esté dentro del mismo proyecto Unity no significa que pertenezca a la lógica de Dungeon Depths. Revisa la frontera y el namespace antes de modificarlo.
+
+## Repositorios relacionados [#repositorios-relacionados]
+
+* [Dungeon Depths](https://github.com/Nervelink/dungeon-depths): proyecto de juego y revisión integrada.
+* [Nvs](https://github.com/Nervelink/nvs): infraestructura común.
+* [Nix](https://github.com/Nervelink/nix): terminal.
+* [Eco](https://github.com/Nervelink/eco): repositorio propio del sistema NetCode.
+* [TNet upstream](https://github.com/tasharen/tnet): origen de la arquitectura base de Eco/Red.
+
+**La implementación integrada en Dungeon Depths es la referencia para el comportamiento del juego.** Los repositorios Nvs, Nix y Eco pueden tener diferencias respecto a las copias incluidas. Contrasta las revisiones antes de sincronizar código.
+
+
+# Torres y construcción (/docs/dungeon-depths/v1/torres-y-construccion)
+
+
+
+## Definición de una torre [#definición-de-una-torre]
+
+`TorreDatos` es un ScriptableObject que describe una defensa: ID, prefabs, plantilla, nombre localizado, icono, categoría, raza, tipo de ataque, selección de objetivo, dados, alcance, velocidad, coste, datos de barraca, atributos y habilidades.
+
+Su progresión se enlaza mediante referencias:
+
+* `inicial`: referencia a la torre de origen.
+* `mejora`: siguiente mejora directa.
+* `especializaciones`: ramas disponibles.
+* `idMejoraNecesaria`: requisito de desbloqueo general.
+* `habilidades`: conjunto de HabilidadDatos que puede utilizar la torre especializada.
+
+No construyas la cadena de progresión calculando IDs consecutivos. Las referencias de los assets definen las relaciones.
+
+## Runtime: TorreBase [#runtime-torrebase]
+
+`TorreBase` es la clase común de torres y héroes. Mantiene IDs, propietario, estado de construcción, nivel, especialización, datos asociados, estadísticas, defensa, habilidades, estados alterados y mejoras recibidas.
+
+Tiene overloads distintos para inicializar una torre (`TorreDatos`) y un héroe (`HeroeDatos`). La inicialización crea atributos y estadísticas, conecta los sistemas de defensa y efectos, registra la entidad en el mapa y aplica las mejoras que correspondan.
+
+Los prefabs de torre deben incorporar TorreBase o un derivado coherente con su comportamiento: proyectil, barraca o apoyo.
+
+## Flujo de construcción [#flujo-de-construcción]
+
+El jugador no crea la defensa final directamente desde el menú:
+
+1. **Selección:** MenuConstructorUI muestra las torres desbloqueadas y actualiza sus costes con las mejoras generales.
+2. **Modo construcción:** Constructor.Construyendo prepara la plantilla visual.
+3. **Previsualización:** Constructor detecta el área, posiciona la plantilla y permite rotarla.
+4. **Fantasma de red:** SesionRed solicita al host crear o mover la construcción fantasma.
+5. **Validación del host:** se comprueban área, ocupación, reservas, núcleo, enemigos, aliados y conectividad del tablero.
+6. **Confirmación:** el host registra la construcción pendiente, retira el fantasma y encola la creación definitiva.
+7. **Creación RCR:** CrearConstruccion obtiene el prefab, comprueba TorreBase, inicializa la instancia y registra la defensa en el área.
+8. **Actualización:** se recalculan los caminos y la UI puede mostrar la nueva torre.
+
+El fantasma no es una torre construida: no debe atacar, recibir mejoras ni incorporarse a la simulación. El área sí puede permanecer ocupada durante la transición para evitar colocaciones incompatibles.
+
+## Mejoras generales del jugador [#mejoras-generales-del-jugador]
+
+Las mejoras generales se guardan en `Hestia.I.Datos.mejoras` como ProgresoCristal. MenuConstructorUI lee esos datos y genera una copia bool\[] que utiliza para calcular los costes de construcción. TorreBase consume el array para aplicar bonificaciones a la entidad.
+
+Los métodos centrales son:
+
+* `TorreBase.CalcularCosteEfectivo`
+* `TorreBase.AplicarMejorasTorre`
+* `MenuConstructorUI.ActualizarMejorasGenerales`
+* `SesionRed.Construir` y `SesionRed.CrearConstruccion`
+
+Al añadir una mejora nueva, sigue su recorrido completo: desbloqueo persistente, proyección a bool\[], coste y efecto runtime, además de las validaciones del host. No dupliques reglas de coste en la UI.
+
+## Mejoras y especializaciones de una torre [#mejoras-y-especializaciones-de-una-torre]
+
+MenuMejoraUI ofrece las acciones según el estado de la torre:
+
+* Mejorar: utiliza TorreDatos.mejora y el flujo de aportación de cristales.
+* Especializar: selecciona una referencia dentro de especializaciones y reemplaza la instancia por el prefab de esa rama.
+* Habilidad: después de especializar, permite subir los niveles de las habilidades asociadas.
+* Vender: solicita el flujo autoritativo de devolución y retirada.
+
+La especialización conserva datos relevantes de la instancia anterior y vuelve a inicializar la nueva definición. No sustituyas prefabs o datos sin revisar ID de instancia, área, propietario, mejoras y referencias serializadas.
+
+## Habilidades generales [#habilidades-generales]
+
+Las habilidades de una torre especializada se definen mediante HabilidadDatos. TorreBase mantiene niveles runtime, inicialmente en -1, y las activa al recibir un nivel. SesionRed valida la solicitud de mejora y sincroniza el nivel alcanzado.
+
+Consulta [Héroes y habilidades](/docs/dungeon-depths/v1/heroes-y-habilidades) para la estructura de HabilidadDatos y su diferencia frente a las habilidades únicas de héroe.
 
 
 # Fundamentos (/docs/inventario/v1/fundamentos)
@@ -2030,102 +2923,195 @@ Esta página establecerá los requisitos, dependencias, versiones compatibles y 
 Texto aquí.
 
 
-# Fundamentos (/docs/camara/v1/fundamentos)
+# Arquitectura (/docs/camara/v1/fundamentos/arquitectura)
 
 
 
-Esta página será el punto de partida para explicar la arquitectura y los conceptos principales de `Cámara`.
-
-
-# Guías (/docs/camara/v1/guias)
-
-
-
-Esta página reunirá los workflows y procedimientos recomendados para trabajar con `Cámara`.
-
-
-# Inicio Rápido (/docs/camara/v1)
-
-
-
-<Callout title="Qué es Cámara" type="info">
-  `Cámara` es un módulo de Pandora Crystal orientado a controlar la posición, rotación, proyección y transición de cámaras, además de proporcionar herramientas para difuminado de obstáculos, depuración y distintos estilos de vista.
-</Callout>
-
-El núcleo del módulo gira alrededor de `Camara`: recibe una `VistaCamara`, calcula su posición y dirección, aplica transiciones y suavizado y actualiza las propiedades de la `Camera` de Unity. La implementación también integra un algoritmo de difuminado para generar una `RenderTexture` auxiliar. fileciteturn411file0
-
-## Arquitectura [#arquitectura]
+`Camara` actúa como orquestador. Mantiene una `VistaCamara` activa, calcula posición y dirección, aplica transiciones, suavizado y cambios de proyección, y coordina el render auxiliar utilizado por el difuminado. fileciteturn412file0
 
 ```text
+VistaCamara
+    ↓
 Camara
-├── VistaCamara
-│   └── Tipo de vista
-│       ├── Posición
-│       ├── Dirección
-│       ├── Proyección
-│       └── Dimensiones / FOV
-│
-├── Movimiento
-│   ├── Transición
-│   ├── Suavizado de posición
-│   └── Suavizado de rotación
-│
-├── Difuminado
-│   ├── Configuración
-│   ├── Algoritmo
-│   └── RenderTexture auxiliar
-│
-└── Herramientas
-    ├── Debug
-    ├── Extensiones
-    └── Editor
+├── posición
+├── rotación
+├── proyección
+├── transición
+├── suavizado
+└── difuminado
 ```
 
-## Capacidades principales [#capacidades-principales]
+La arquitectura separa las decisiones de la vista de la ejecución física de la cámara. Esto permite reutilizar una misma implementación para cámara normal, minimapa, combate u otros estilos declarados por el módulo. fileciteturn411file0
+
+
+# Difuminado (/docs/camara/v1/fundamentos/difuminado)
+
+
+
+El módulo genera una `RenderTexture` auxiliar y ejecuta un algoritmo de difuminado para ocultar o suavizar elementos de la escena cuando interfieren con la vista. `Camara` expone la textura mediante `VentanaDifuminada` y controla cuándo necesita actualizarse. fileciteturn414file0
+
+El flujo es:
+
+```text
+Camera
+  ↓
+RenderTexture
+  ↓
+IAlgoritmoDifuminado
+  ↓
+VentanaDifuminada
+```
+
+La implementación actual utiliza `AlgoritmoDifuminado.DifuminadoEscalable`, respaldado por `AlgoritmoEscalable`, y dispone de configuración específica para el algoritmo. fileciteturn418file0
+
+## Coste [#coste]
+
+El difuminado implica renderizado adicional. `Resolucion`, `RegionDifuminada` y `actualizacionMax` permiten limitar coste de memoria y frecuencia de actualización. No conviene ejecutarlo a máxima resolución y máxima frecuencia cuando la escena no lo necesita.
+
+
+# Fundamentos (/docs/camara/v1/fundamentos/index)
+
+
+
+En esta sección se explica cómo `Camara` combina vistas, transiciones, suavizado, proyección y difuminado.
 
 <Cards>
-  <Card title="Vistas" href="/docs/camara/v1/fundamentos/vistas">
-    Define dónde mira la cámara, cómo se mueve y qué propiedades de proyección utiliza.
+  <Card title="Arquitectura" href="/docs/camara/v1/fundamentos/arquitectura">
+    Modelo general del módulo.
   </Card>
 
-  <Card title="Transiciones y suavizado" href="/docs/camara/v1/fundamentos/transiciones">
-    Cambia entre vistas de forma inmediata o interpolada.
+  <Card title="Vistas" href="/docs/camara/v1/fundamentos/vistas">
+    Contextos reutilizables de cámara.
+  </Card>
+
+  <Card title="Transiciones" href="/docs/camara/v1/fundamentos/transiciones">
+    Cambios inmediatos e interpolados.
   </Card>
 
   <Card title="Difuminado" href="/docs/camara/v1/fundamentos/difuminado">
-    Oculta obstáculos entre la cámara y la escena mediante una textura auxiliar y un algoritmo de difuminado.
-  </Card>
-
-  <Card title="Referencia API" href="/docs/camara/v1/referencia">
-    Consulta 
-
-    `Camara`
-
-    , algoritmos, configuraciones, estructuras y tipos auxiliares.
+    Render auxiliar para obstáculos.
   </Card>
 </Cards>
 
-## Primer recorrido [#primer-recorrido]
+
+# Proyección y propiedades (/docs/camara/v1/fundamentos/proyeccion-y-propiedades)
+
+
+
+La vista activa determina si la cámara trabaja en proyección ortográfica o perspectiva. `Camara` aplica este dato sobre la `Camera` de Unity y actualiza `orthographicSize` o `fieldOfView` según corresponda. fileciteturn414file0
+
+```text
+Vista
+ ├── Ortográfica → dimension → orthographicSize
+ └── Perspectiva  → FOV       → fieldOfView
+```
+
+Durante una transición, las propiedades pueden interpolarse hasta alcanzar el valor de la vista destino. Esto evita que cambiar de perspectiva a ortográfica implique necesariamente un salto visual.
+
+
+# Suavizado (/docs/camara/v1/fundamentos/suavizado)
+
+
+
+`Camara` admite dos estrategias de suavizado para la posición: `Lineal` y `Progresivo`. La rotación utiliza interpolación esférica. fileciteturn414file0
+
+| Tipo         | Uso                                  |
+| ------------ | ------------------------------------ |
+| `Lineal`     | Interpolación basada en velocidad    |
+| `Progresivo` | `SmoothDamp` con tiempo de respuesta |
+
+Además, la cámara puede extrapolar posición y rotación cuando la configuración lo requiere. Estas opciones deben utilizarse con criterio: la extrapolación puede hacer que la cámara anticipe un objetivo que todavía no se ha confirmado.
+
+`velLineal`, `tiempoProgresivo` y `velSuavizado` controlan respectivamente la respuesta de posición lineal, posición progresiva y rotación.
+
+
+# Transiciones (/docs/camara/v1/fundamentos/transiciones)
+
+
+
+`CambiarVista(VistaCamara vista, float duracion)` permite cambiar la vista de forma instantánea o mediante una transición temporal. La clase guarda la posición y dirección iniciales y calcula la interpolación hasta el objetivo. fileciteturn414file0
+
+```text
+Vista A
+  ↓
+posición / dirección inicial
+  ↓
+transición
+  ↓
+Vista B
+```
+
+Una duración de `0` aplica el cambio directamente. Una duración positiva utiliza interpolación de posición y rotación.
+
+La transición es independiente del suavizado posterior: primero se resuelve el cambio de vista y después la cámara puede seguir suavizando posición o rotación según la configuración.
+
+
+# Vistas (/docs/camara/v1/fundamentos/vistas)
+
+
+
+Una `VistaCamara` representa una configuración lógica de cámara. `Camara` la activa y consulta para obtener posición, dirección y propiedades de proyección.
+
+El flujo conceptual es:
+
+```text
+VistaCamara
+   ↓
+ActivarVista()
+   ↓
+ObtenerPosicion()
+ObtenerDireccion()
+   ↓
+Camara
+```
+
+Una vista puede representar diferentes contextos del juego: cámara normal, minimapa, combate u otros estilos. El módulo se diseñó precisamente alrededor de esta separación de estilos. fileciteturn411file0
+
+La ventaja es que cambiar de vista no obliga a reemplazar el componente `Camara`; se cambia el proveedor de posición, dirección y propiedades.
+
+
+# Cambiar de vista (/docs/camara/v1/guias/cambiar-vista)
+
+
+
+La API central es `CambiarVista`.
+
+```csharp
+camara.CambiarVista(vistaCombate, 0.35f);
+```
+
+Una duración de `0` hace el cambio inmediatamente. Una duración positiva conserva la posición y dirección de la vista anterior y realiza una transición hacia la nueva. fileciteturn414file0
+
+Para una transición de juego, la decisión recomendable es separar el evento que cambia el contexto de la cámara de la propia lógica de interpolación.
+
+```text
+Entrar en combate
+       ↓
+Seleccionar vista combate
+       ↓
+CambiarVista(..., duración)
+       ↓
+Camara resuelve transición
+```
+
+
+# Configurar una cámara (/docs/camara/v1/guias/configurar-camara)
+
+
+
+Añade `Camara` al mismo `GameObject` que la `Camera` de Unity.
 
 <Steps>
-  <Step>
-    Configura la cámara de Unity y añade 
-
-    `Camara`
-
-     al mismo GameObject.
-  </Step>
-
   <Step>
     Asigna una 
 
     `VistaCamara`
 
-     para definir la posición y dirección objetivo.
+     inicial si quieres que la cámara arranque vinculada a una vista.
   </Step>
 
   <Step>
-    Selecciona 
+    Elige 
 
     `Update`
 
@@ -2133,84 +3119,260 @@ Camara
 
     `LateUpdate`
 
-     según el orden de actualización que necesite la cámara.
+     en 
+
+    `tipoActualizador`
+
+     según el orden que necesite el resto del juego.
   </Step>
 
   <Step>
-    Elige el tipo de suavizado y ajusta sus parámetros de posición y rotación.
+    Selecciona el tipo de suavizado y ajusta velocidad de posición y rotación.
   </Step>
 
   <Step>
-    Activa el difuminado únicamente cuando el juego necesite resolver obstáculos entre cámara y objetivo.
+    Configura proyección y propiedades desde la vista activa.
+  </Step>
+
+  <Step>
+    Activa 
+
+    `previsualizar`
+
+     sólo mientras estés ajustando la cámara en el editor.
   </Step>
 </Steps>
 
-## Versión y dependencias [#versión-y-dependencias]
-
-La versión declarada actualmente por el paquete es **1.1.2.11**. Depende de `Motor 1.2.7.5` y `Núcleo 1.3.7.4`. fileciteturn411file0
-
-## Qué leer después [#qué-leer-después]
-
-[Requisitos](/docs/camara/v1/requisitos) → [Fundamentos](/docs/camara/v1/fundamentos) → [Guías](/docs/camara/v1/guias) → [Referencia](/docs/camara/v1/referencia)
+`Camara` está marcado con `[ExecuteAlways]`, por lo que parte de su comportamiento también puede ejecutarse fuera del modo Play. fileciteturn414file0
 
 
-# Preguntas frecuentes (/docs/camara/v1/preguntas-frecuentes)
+# Configurar el difuminado (/docs/camara/v1/guias/configurar-difuminado)
 
 
 
-### ¿Puedo cambiar de cámara sin reemplazar el componente? [#puedo-cambiar-de-cámara-sin-reemplazar-el-componente]
+El difuminado utiliza una `RenderTexture` auxiliar y el algoritmo escalable disponible actualmente. fileciteturn414file0
 
-Sí. La arquitectura está pensada alrededor de una `VistaCamara` activa. `CambiarVista` permite sustituirla manteniendo el mismo controlador.
+Los controles principales son:
 
-### ¿Qué diferencia hay entre transición y suavizado? [#qué-diferencia-hay-entre-transición-y-suavizado]
+| Propiedad                 | Objetivo                                |
+| ------------------------- | --------------------------------------- |
+| `Algoritmo`               | Selecciona la estrategia de difuminado  |
+| `ConfiguracionDifuminado` | Define los parámetros del algoritmo     |
+| `Resolucion`              | Reduce el tamaño de la textura auxiliar |
+| `RegionDifuminada`        | Limita la zona procesada                |
+| `actualizacionMax`        | Limita la frecuencia de actualización   |
 
-La transición describe el cambio entre dos vistas durante un intervalo. El suavizado controla cómo la cámara sigue o alcanza su objetivo una vez resuelta la vista.
+Para una cámara de gameplay, empieza con la región estrictamente necesaria y una resolución reducida. Aumenta el coste sólo cuando el resultado visual lo justifique.
 
-### ¿Qué hace `LateUpdate`? [#qué-hace-lateupdate]
-
-Permite actualizar la cámara después del `Update`, útil cuando otros sistemas modifican objetivos o transforms durante `Update`.
-
-### ¿El difuminado es gratuito? [#el-difuminado-es-gratuito]
-
-No. Usa una `RenderTexture` auxiliar y procesamiento adicional. La resolución, región y frecuencia de actualización deben ajustarse al presupuesto gráfico. fileciteturn419file0
-
-### ¿Puedo usar Cámara para un minimapa o combate? [#puedo-usar-cámara-para-un-minimapa-o-combate]
-
-Sí. El manifiesto del módulo contempla distintos estilos de cámara, incluyendo cámara normal, minimapa y combate. fileciteturn411file0
+<Callout title="Rendimiento" type="warn">
+  El difuminado añade trabajo de renderizado. No debe tratarse como una propiedad gratuita de la cámara.
+</Callout>
 
 
-# Referencia (/docs/camara/v1/referencia)
+# Crear una vista (/docs/camara/v1/guias/crear-vista)
 
 
 
-Esta página será la entrada de la referencia técnica de `Cámara`: tipos, API, propiedades y detalles de implementación.
+Una vista debe encapsular la decisión de cámara y no la lógica general del componente `Camara`.
+
+```text
+Contexto del juego
+      ↓
+VistaCamara
+      ├── posición
+      ├── dirección
+      ├── proyección
+      └── propiedades
+            ↓
+          Camara
+```
+
+Esto permite tener varias vistas para un mismo `Camara`, por ejemplo gameplay, combate, minimapa o una vista especial para una habilidad.
+
+La implementación de `Camara` activa y desactiva la vista anterior cuando se cambia de una a otra. fileciteturn414file0
 
 
-# Requisitos (/docs/camara/v1/requisitos)
+# Depurar una cámara (/docs/camara/v1/guias/depurar-camara)
 
 
 
-## Dependencias [#dependencias]
+Cuando una cámara no responde como esperas, comprueba primero la vista activa y después el ciclo de actualización.
 
-El paquete `com.pandora.modulo.camara` declara actualmente:
+```text
+¿Hay VistaCamara?
+   ↓ sí
+¿Está activa?
+   ↓ sí
+¿Update o LateUpdate?
+   ↓
+¿La posición cambia?
+   ↓
+¿El suavizado está alterando el resultado?
+   ↓
+¿El problema aparece sólo con difuminado?
+```
 
-| Módulo | Versión mínima declarada |
-| ------ | ------------------------ |
-| Motor  | 1.2.7.5                  |
-| Núcleo | 1.3.7.4                  |
-| Cámara | 1.1.2.11                 |
+`previsualizar` permite visualizar la región del difuminado y modificarla desde el editor. `DebugCamaraExtension` y las utilidades del módulo están diseñadas para facilitar inspección y diagnóstico. fileciteturn413file0
 
-fileciteturn411file0
 
-## Requisitos de integración [#requisitos-de-integración]
+# Guías (/docs/camara/v1/guias/index)
 
-* El componente `Camara` trabaja junto a una `Camera` de Unity en el mismo `GameObject`.
-* El módulo contiene código de editor y ejecución continua (`[ExecuteAlways]`).
-* El sistema de difuminado requiere recursos de render adicionales y debe configurarse según el presupuesto gráfico.
 
-## Limitaciones a tener en cuenta [#limitaciones-a-tener-en-cuenta]
 
-El difuminado puede aumentar coste de render y memoria. `Resolucion`, `RegionDifuminada` y `actualizacionMax` existen precisamente para limitar ese coste. fileciteturn419file0
+<Cards>
+  <Card title="Configurar una cámara" href="/docs/camara/v1/guias/configurar-camara">
+    Configuración inicial.
+  </Card>
+
+  <Card title="Crear una vista" href="/docs/camara/v1/guias/crear-vista">
+    Vistas reutilizables.
+  </Card>
+
+  <Card title="Cambiar de vista" href="/docs/camara/v1/guias/cambiar-vista">
+    Transiciones entre contextos.
+  </Card>
+
+  <Card title="Configurar el difuminado" href="/docs/camara/v1/guias/configurar-difuminado">
+    Ajuste de coste y calidad.
+  </Card>
+
+  <Card title="Depurar una cámara" href="/docs/camara/v1/guias/depurar-camara">
+    Diagnóstico.
+  </Card>
+</Cards>
+
+
+# AlgoritmoEscalable (/docs/camara/v1/referencia/algoritmo-escalable)
+
+
+
+`AlgoritmoEscalable` implementa la estrategia `DifuminadoEscalable` utilizada por `Camara`. El árbol de clases incluye también los tipos de comparación y configuración que necesita el algoritmo. fileciteturn418file0
+
+Su responsabilidad es producir la textura auxiliar que representa la región de escena procesada para el difuminado. La selección del algoritmo se realiza mediante `Camara.Algoritmo` y la configuración se inyecta mediante `Camara.ConfiguracionDifuminado`.
+
+
+# Camara (/docs/camara/v1/referencia/camara)
+
+
+
+`Pandora.Camara.Camara` es el componente central del módulo. Está marcado con `[ExecuteAlways]` y mantiene la vista activa, la actualización, el suavizado y el sistema de difuminado. fileciteturn419file0
+
+## Propiedades principales [#propiedades-principales]
+
+| Propiedad          | Función                                     |
+| ------------------ | ------------------------------------------- |
+| `vista`            | Vista activa                                |
+| `tipoActualizador` | `Update` o `LateUpdate`                     |
+| `tipoSuavizado`    | `Lineal` o `Progresivo`                     |
+| `velLineal`        | Velocidad de suavizado lineal               |
+| `tiempoProgresivo` | Tiempo de `SmoothDamp`                      |
+| `velSuavizado`     | Velocidad de rotación                       |
+| `extrapolarPos`    | Extrapolación de posición                   |
+| `extrapolarRot`    | Extrapolación de rotación                   |
+| `actualizacionMax` | Límite de actualización del difuminado      |
+| `previsualizar`    | Previsualización de la región de difuminado |
+
+## API [#api]
+
+```csharp
+void CambiarVista(VistaCamara vista, float duracion = 0f)
+void CambiarVista(GameObject go)
+void ResetearPosActual()
+void ResetearRotActual()
+bool ActualizacionDifuminadoNecesario()
+```
+
+`VentanaDifuminada`, `Resolucion`, `RegionDifuminada` y `RegionNormalizada` exponen el estado de render auxiliar y su región de procesamiento. fileciteturn419file0
+
+
+# ConfiguracionDifuminado (/docs/camara/v1/referencia/configuracion-difuminado)
+
+
+
+`ConfiguracionDifuminado` representa la configuración que recibe el algoritmo seleccionado por `Camara`.
+
+La arquitectura permite que el componente de cámara no dependa de parámetros concretos de cada algoritmo: `Camara` selecciona una estrategia y entrega la configuración a `IAlgoritmoDifuminado`. fileciteturn419file0
+
+Para la implementación actual, la estrategia disponible es `DifuminadoEscalable`.
+
+
+# ConfiguracionDifuminadoAlgoritmoEscalable (/docs/camara/v1/referencia/configuracion-escalable)
+
+
+
+La configuración específica permite ajustar el algoritmo sin introducir esos parámetros directamente en `Camara`. El árbol del módulo mantiene separadas `ConfiguracionDifuminado` y `ConfiguracionDifuminadoAlgoritmoEscalable`, siguiendo esa separación de responsabilidades. fileciteturn418file0
+
+La recomendación es mantener estos valores asociados al perfil de cámara o al contexto visual, no modificarlos continuamente desde gameplay salvo que exista una razón concreta.
+
+
+# Enums y tipos (/docs/camara/v1/referencia/enum-y-tipos)
+
+
+
+El módulo mantiene sus enums separados de las clases de comportamiento. Entre los tipos presentes están:
+
+| Tipo                  | Propósito                                             |
+| --------------------- | ----------------------------------------------------- |
+| `AlgoritmoDifuminado` | Estrategia de difuminado                              |
+| `DatosAuxiliares`     | Datos auxiliares de cálculo                           |
+| `EjesCamara`          | Ejes utilizados por la cámara                         |
+| `EstadoBtn`           | Estado de controles asociados                         |
+| `EstadoCamara`        | Estado lógico de la cámara                            |
+| `TipoAlgoritmoCamara` | Clasificación del algoritmo de cámara                 |
+| `TipoEntrada`         | Tipo de entrada utilizado por herramientas del módulo |
+
+Estos tipos permiten separar configuración y estado de la lógica ejecutora y aparecen agrupados bajo `Mono/Enums`. fileciteturn415file0
+
+
+# Referencia (/docs/camara/v1/referencia/index)
+
+
+
+La referencia describe la superficie pública y las piezas internas que determinan el comportamiento del módulo.
+
+<Cards>
+  <Card title="Camara" href="/docs/camara/v1/referencia/camara">
+    Controlador principal.
+  </Card>
+
+  <Card title="VistaCamara" href="/docs/camara/v1/referencia/vista-camara">
+    Contrato de vista.
+  </Card>
+
+  <Card title="Difuminado" href="/docs/camara/v1/referencia/algoritmo-escalable">
+    Algoritmo y configuración.
+  </Card>
+
+  <Card title="Tipos" href="/docs/camara/v1/referencia/enum-y-tipos">
+    Enums y estructuras.
+  </Card>
+</Cards>
+
+
+# PosicionCamara (/docs/camara/v1/referencia/posicion-camara)
+
+
+
+`PosicionCamara` forma parte de las estructuras auxiliares del módulo. Se utiliza para transportar información de posición de forma separada de la lógica de render y del controlador principal. El proyecto mantiene estas estructuras bajo `Mono/Estructuras`, junto a `CajaDebugCamara`. fileciteturn415file0
+
+Separar los datos de posición de la implementación permite reutilizar configuraciones y herramientas de editor sin acoplarlas al componente `Camara`.
+
+
+# VistaCamara (/docs/camara/v1/referencia/vista-camara)
+
+
+
+`VistaCamara` representa el contexto lógico que `Camara` utiliza para determinar posición, dirección y propiedades. La implementación central activa y desactiva la vista y consulta su tipo durante cada actualización. fileciteturn414file0
+
+En términos de arquitectura, la vista debe responder a:
+
+* posición objetivo;
+* dirección objetivo;
+* tipo de proyección;
+* dimensiones o FOV;
+* si posición, rotación y propiedades deben suavizarse.
+
+Esto permite que el componente `Camara` permanezca estable mientras el contexto cambia.
 
 
 # Arquitectura (/docs/misiones/v1/fundamentos/arquitectura)
@@ -3833,6 +4995,501 @@ Define metadata del sistema.
 ```csharp
 [Sistema(int prioridad, string nombre)]
 ```
+
+
+# Almacenamiento (/docs/nvh/v1/fundamentos/almacenamiento)
+
+
+
+# Almacenamiento [#almacenamiento]
+
+Nvh combina un asset de Unity con un directorio compartido fuera de `Assets`. Las ubicaciones se centralizan en `RutasNervhub`.
+
+## Mapa de almacenamiento [#mapa-de-almacenamiento]
+
+```text
+Nervelink/
+├── Nvh/
+│   ├── ManifiestoProyecto.json
+│   ├── Temporal/
+│   └── Repositorios/
+│       ├── ManifiestoFuentes.json
+│       ├── Cache/
+│       └── Desarrollo/
+└── Pandora/
+    └── Repositorios/
+```
+
+## Qué se guarda en cada ubicación [#qué-se-guarda-en-cada-ubicación]
+
+<Cards>
+  <Card title="Catálogo" href="#catalogo">
+    Asset ScriptableObject dentro de `Assets`.
+  </Card>
+
+  <Card title="Manifiestos" href="#manifiestos">
+    Registros JSON del proyecto y de las fuentes.
+  </Card>
+
+  <Card title="Caché" href="#repositorios">
+    Copias temporales que se pueden reconstruir.
+  </Card>
+
+  <Card title="Desarrollo" href="#repositorios">
+    Copias persistentes que pueden contener cambios locales.
+  </Card>
+</Cards>
+
+## Catálogo [#catálogo]
+
+El catálogo se almacena como ScriptableObject en:
+
+```text
+Assets/NerveLink/Nvh/Datos/CatalogoPaquetes.asset
+```
+
+## Manifiestos [#manifiestos]
+
+| Archivo                   | Contenido                                                                  |
+| ------------------------- | -------------------------------------------------------------------------- |
+| `ManifiestoProyecto.json` | Instalaciones del proyecto: versión, estado, método, rutas y dependencias. |
+| `ManifiestoFuentes.json`  | Fuentes de distribución registradas localmente.                            |
+
+Ambos se serializan como JSON mediante `JsonUtility`.
+
+## Repositorios [#repositorios]
+
+| Directorio              | Finalidad                                           | Tratamiento                             |
+| ----------------------- | --------------------------------------------------- | --------------------------------------- |
+| `Cache/`                | Descargas para instalación y actualización.         | Temporal y recreable.                   |
+| `Desarrollo/`           | Trabajo y publicación de productos.                 | Persistente; conservar cambios locales. |
+| `Temporal/`             | Preparación, reemplazos y respaldos de operaciones. | Revisar antes de eliminar.              |
+| `Pandora/Repositorios/` | Repositorios del gestor independiente de Pandora.   | Separado del almacén de Nvh.            |
+
+<Tabs items="['Caché', 'Desarrollo']">
+  <Tab value="Caché">
+    La caché se utiliza para obtener una fuente durante una instalación o actualización. Sus copias son temporales y pueden descargarse otra vez cuando sea necesario.
+  </Tab>
+
+  <Tab value="Desarrollo">
+    Desarrollo conserva repositorios persistentes para preparar y publicar productos. Puede contener cambios y archivos locales del usuario; no debe borrarse ni reiniciarse automáticamente.
+  </Tab>
+</Tabs>
+
+## Raíz compartida [#raíz-compartida]
+
+La raíz compartida se calcula subiendo dos niveles desde `Application.dataPath` y combinando el resultado con `nervelink/Nervelink`. Las rutas resultantes se exponen mediante `RutasNervhub`.
+
+| Propiedad             | Ubicación relativa                        |
+| --------------------- | ----------------------------------------- |
+| `Raiz`                | `Nvh/`                                    |
+| `Repositorios`        | `Nvh/Repositorios/`                       |
+| `Cache`               | `Nvh/Repositorios/Cache/`                 |
+| `Desarrollo`          | `Nvh/Repositorios/Desarrollo/`            |
+| `ManifiestoProyecto`  | `Nvh/ManifiestoProyecto.json`             |
+| `ManifiestoFuentes`   | `Nvh/Repositorios/ManifiestoFuentes.json` |
+| `RepositoriosPandora` | `Pandora/Repositorios/`                   |
+
+<Callout title="No confundas las dos raíces" type="warn">
+  El catálogo y los archivos del producto viven dentro del proyecto Unity. Los manifiestos, temporales y repositorios se guardan en la raíz compartida fuera de `Assets`.
+</Callout>
+
+## Diferencia de capitalización [#diferencia-de-capitalización]
+
+En el árbol Git, el asset aparece bajo `Assets/NerveLink/Nvh/Datos`, mientras que la constante `RutasNervhub.RUTA_CATALOGO` utiliza `Assets/Nervelink/Nvh/Datos`. Windows normalmente no distingue ambas escrituras, pero un sistema de archivos sensible a mayúsculas sí. Esta diferencia debe corregirse en el código antes de considerar validada esa compatibilidad.
+
+
+# Arquitectura (/docs/nvh/v1/fundamentos/arquitectura)
+
+
+
+# Arquitectura [#arquitectura]
+
+Nvh es una herramienta del Editor de Unity. Separa la interfaz, la coordinación de operaciones, los gestores técnicos y los modelos persistentes. La ventana presenta acciones, pero las reglas del ciclo de vida residen en las clases de operaciones.
+
+## Mapa de componentes [#mapa-de-componentes]
+
+```text
+Unity Editor
+└── Nervhub (EditorWindow / IMGUI)
+    └── NervhubInicializador
+        ├── AlmacenNervhub
+        ├── GestorRepositorios
+        ├── GestorTareas
+        ├── ClienteGit / EjecutorProceso
+        ├── ImportadorUnityPackage
+        ├── ExportadorUnityPackage
+        └── Operaciones
+            ├── Paquetes y dependencias
+            ├── Repositorios
+            ├── Instalación y actualización
+            ├── Activación y desinstalación
+            └── Publicación
+```
+
+## Capas y responsabilidades [#capas-y-responsabilidades]
+
+<Cards>
+  <Card title="Interfaz · Nervhub" href="#interfaz">
+    Presenta el catálogo, la ficha del producto, las tareas y las acciones disponibles.
+  </Card>
+
+  <Card title="Coordinación · Operaciones" href="#operaciones">
+    Valida reglas y coordina los pasos de cada caso de uso.
+  </Card>
+
+  <Card title="Infraestructura · Gestores" href="#infraestructura">
+    Accede a almacenamiento, repositorios, procesos Git e importadores.
+  </Card>
+
+  <Card title="Persistencia · Modelos" href="/docs/nvh/v1/fundamentos/modelo-de-datos">
+    Describe los productos, versiones, fuentes y registros instalados.
+  </Card>
+</Cards>
+
+## Interfaz [#interfaz]
+
+La clase `Nervhub` hereda de `EditorWindow` y utiliza IMGUI. Se abre desde **Nerve Link → Nervhub**. Presenta categorías, productos, metadatos, dependencias, fuente y acciones disponibles.
+
+La interfaz solicita operaciones y presenta resultados. Las reglas de instalación, actualización, dependencias y publicación pertenecen a las clases de operaciones, no a la ventana.
+
+## Inicialización [#inicialización]
+
+`NervhubInicializador` utiliza `InitializeOnLoad` y expone las instancias de almacenamiento, Git, gestores y operaciones mediante propiedades estáticas. `Inicializar` crea primero las dependencias técnicas y después las operaciones que las utilizan.
+
+```text
+Inicialización
+   ↓
+Almacenamiento y modelos
+   ↓
+Cliente Git y gestores
+   ↓
+Operaciones de dominio
+   ↓
+Ventana del Editor
+```
+
+## Operaciones [#operaciones]
+
+Cada operación coordina un caso de uso completo. Por ejemplo, instalar un producto requiere validar la definición y sus dependencias, obtener la fuente, incorporar los archivos y registrar el resultado. La ventana no debería duplicar esas reglas.
+
+## Infraestructura [#infraestructura]
+
+| Componente              | Responsabilidad                        |
+| ----------------------- | -------------------------------------- |
+| `AlmacenNervhub`        | Catálogo y manifiestos.                |
+| `GestorRepositorios`    | Copias locales de Git.                 |
+| `GestorTareas`          | Progreso y cancelación de operaciones. |
+| `ClienteGit`            | Comandos Git.                          |
+| `EjecutorProceso`       | Ejecución de procesos externos.        |
+| Importador / Exportador | Intercambio de UnityPackage.           |
+
+## Cómo se recorre una solicitud [#cómo-se-recorre-una-solicitud]
+
+<Tabs items="['Desde la interfaz', 'Desde el código']">
+  <Tab value="Desde la interfaz">
+    1. El usuario selecciona un producto y una acción en `Nervhub`.
+    2. La ventana invoca la operación correspondiente.
+    3. La operación valida el estado y coordina los gestores.
+    4. El resultado se comunica a la interfaz mediante el sistema de tareas.
+  </Tab>
+
+  <Tab value="Desde el código">
+    Utiliza las propiedades de `NervhubInicializador` para acceder a las operaciones públicas. No reimplementes en una ventana o integración externa la validación que ya realiza la operación.
+  </Tab>
+</Tabs>
+
+## Ecosistema [#ecosistema]
+
+Nvh gestiona productos incorporados a un proyecto Unity. Nvs proporciona bibliotecas compartidas. Pandora es un gestor independiente de sus módulos e integraciones. Nvh puede distribuir Pandora como producto, pero no administra sus paquetes internos ni comparte su almacén de repositorios.
+
+## Código fuente [#código-fuente]
+
+<Cards>
+  <Card title="Ventana" href="https://github.com/Nervelink/nvh/blob/master/src/Assets/NerveLink/Nvh/Editor/UI/Nervhub.cs">
+    Entrada IMGUI del administrador.
+  </Card>
+
+  <Card title="Inicializador" href="https://github.com/Nervelink/nvh/blob/master/src/Assets/NerveLink/Nvh/Editor/NervhubInicializador.cs">
+    Registro y exposición de las dependencias.
+  </Card>
+
+  <Card title="Operaciones" href="https://github.com/Nervelink/nvh/tree/master/src/Assets/NerveLink/Nvh/Editor/Comunes">
+    Coordinación de casos de uso.
+  </Card>
+
+  <Card title="Git" href="https://github.com/Nervelink/nvh/tree/master/src/Assets/NerveLink/Nvh/Editor/Git">
+    Cliente Git y ejecución de procesos.
+  </Card>
+</Cards>
+
+
+# Fundamentos (/docs/nvh/v1/fundamentos)
+
+
+
+# Fundamentos [#fundamentos]
+
+Antes de utilizar las operaciones conviene distinguir qué datos describe Nvh, dónde se guardan y qué componente es responsable de cada tarea.
+
+<Cards>
+  <Card title="Arquitectura" href="/docs/nvh/v1/fundamentos/arquitectura">
+    Cómo se conectan la ventana IMGUI, el inicializador, las operaciones y la infraestructura.
+  </Card>
+
+  <Card title="Modelo de datos" href="/docs/nvh/v1/fundamentos/modelo-de-datos">
+    Qué representa cada tipo y cómo se separan definición e instalación.
+  </Card>
+
+  <Card title="Versiones y dependencias" href="/docs/nvh/v1/fundamentos/versionado-y-dependencias">
+    Cómo se comparan las versiones y cuándo una dependencia se considera satisfecha.
+  </Card>
+
+  <Card title="Almacenamiento" href="/docs/nvh/v1/fundamentos/almacenamiento">
+    Catálogo, manifiestos, Caché, Desarrollo y rutas compartidas.
+  </Card>
+</Cards>
+
+## Orden recomendado [#orden-recomendado]
+
+<div className="fd-steps">
+  <div className="fd-step">
+    ### Entender las responsabilidades \[step] [#1-entender-las-responsabilidades-step]
+
+    Empieza por [Arquitectura](./arquitectura) para saber dónde reside cada operación.
+  </div>
+
+  <div className="fd-step">
+    ### Entender los datos \[step] [#2-entender-los-datos-step]
+
+    Continúa con [Modelo de datos](./modelo-de-datos) y separa el catálogo de las instalaciones reales.
+  </div>
+
+  <div className="fd-step">
+    ### Comprender las reglas \[step] [#3-comprender-las-reglas-step]
+
+    Revisa [Versiones y dependencias](./versionado-y-dependencias) antes de crear productos relacionados.
+  </div>
+
+  <div className="fd-step">
+    ### Localizar los datos \[step] [#4-localizar-los-datos-step]
+
+    Termina con [Almacenamiento](./almacenamiento) para saber qué directorios son temporales y cuáles deben preservarse.
+  </div>
+</div>
+
+
+# Modelo de datos (/docs/nvh/v1/fundamentos/modelo-de-datos)
+
+
+
+# Modelo de datos [#modelo-de-datos]
+
+Nvh distingue tres conceptos que no deben confundirse: la definición disponible en el catálogo, el estado instalado en un proyecto y la copia local del repositorio que contiene el contenido.
+
+## Las tres piezas principales [#las-tres-piezas-principales]
+
+<Cards>
+  <Card title="Definición · Paquete" href="#definicion-del-producto">
+    Metadatos, versión, método, rutas y dependencias que describen un producto distribuible.
+  </Card>
+
+  <Card title="Instalación · Manifiesto" href="#instalacion-en-un-proyecto">
+    Estado y versión incorporados a un proyecto concreto, además de las rutas realmente registradas.
+  </Card>
+
+  <Card title="Fuente · Repositorio" href="/docs/nvh/v1/fundamentos/almacenamiento">
+    Ubicación remota y copia local utilizada para obtener o publicar contenido.
+  </Card>
+</Cards>
+
+## Tipos principales [#tipos-principales]
+
+| Tipo                 | Responsabilidad                                                         |
+| -------------------- | ----------------------------------------------------------------------- |
+| `CatalogoPaquetes`   | ScriptableObject que contiene productos disponibles.                    |
+| `Paquete`            | Identidad, metadatos, versión, categoría, dependencias, método y rutas. |
+| `VersionPaquete`     | Componentes numéricos, fase y revisión.                                 |
+| `DependenciaPaquete` | Identificador de producto y versión mínima requerida.                   |
+| `FuenteRepositorio`  | Nombre local, URL, rama y directorio dentro del repositorio.            |
+| `ManifiestoProyecto` | Registro de productos instalados.                                       |
+| `InstalacionPaquete` | Versión, estado, método, rutas instaladas y dependencias registradas.   |
+| `ManifiestoFuentes`  | Fuentes registradas en JSON.                                            |
+| `RepositorioLocal`   | Representación de una copia local de Git.                               |
+
+## Definición del producto [#definición-del-producto]
+
+`Paquete` contiene la información que utiliza el catálogo para describir y distribuir un producto. Incluye identificador, nombre, descripción, versión, categoría, método de instalación, dependencias, metadatos de autor, rutas lógicas y fuente.
+
+La definición puede cambiar con el tiempo: por ejemplo, puede publicarse una versión nueva o corregirse una ruta.
+
+## Instalación en un proyecto [#instalación-en-un-proyecto]
+
+`InstalacionPaquete` conserva el registro de la instalación concreta: identificador, versión instalada, estado, método, rutas incorporadas y dependencias registradas.
+
+<Callout title="No reconstruyas la instalación desde el catálogo actual" type="warn">
+  El catálogo puede cambiar después de instalar un producto. Para actualizar o desinstalar, Nvh necesita respetar la versión y las rutas que el manifiesto registra para esa instalación.
+</Callout>
+
+## Persistencia [#persistencia]
+
+<Tabs items="['Catálogo', 'Manifiestos', 'Repositorios']">
+  <Tab value="Catálogo">
+    `CatalogoPaquetes` se almacena como asset de Unity, dentro de `Assets`. Describe los productos disponibles.
+  </Tab>
+
+  <Tab value="Manifiestos">
+    `ManifiestoProyecto` y `ManifiestoFuentes` se serializan como JSON mediante `JsonUtility`. Guardan el estado del proyecto y las fuentes registradas.
+  </Tab>
+
+  <Tab value="Repositorios">
+    Las copias Git viven fuera de `Assets`. Se separan por tipo: Caché temporal y Desarrollo persistente.
+  </Tab>
+</Tabs>
+
+## Relaciones [#relaciones]
+
+```text
+CatalogoPaquetes
+   └── Paquete
+       ├── VersionPaquete
+       ├── DependenciaPaquete (0..n)
+       ├── FuenteRepositorio
+       └── rutasLogica (0..n)
+
+ManifiestoProyecto
+   └── InstalacionPaquete (0..n)
+       ├── versión instalada
+       ├── estado
+       ├── método
+       ├── rutasInstaladas
+       └── dependencias registradas
+```
+
+Consulta [Almacenamiento](./almacenamiento) para conocer las ubicaciones y [Versiones y dependencias](./versionado-y-dependencias) para las reglas de validación.
+
+
+# Versiones y dependencias (/docs/nvh/v1/fundamentos/versionado-y-dependencias)
+
+
+
+# Versiones y dependencias [#versiones-y-dependencias]
+
+El versionado de Nvh permite comparar versiones preliminares y estables. Las dependencias declaran una versión mínima y exigen que el producto requerido esté instalado y activo.
+
+## Formato de versión [#formato-de-versión]
+
+Una versión se compone de mayor, menor, micro, fase y revisión. Una versión estable utiliza revisión cero y no muestra sufijo.
+
+| Fase      | Representación |
+| --------- | -------------- |
+| Alfa      | `-α.n`         |
+| Beta      | `-β.n`         |
+| Candidata | `-ω.n`         |
+| Estable   | Sin sufijo     |
+
+Ejemplos:
+
+```text
+1.4.0-α.1
+1.4.0-β.2
+1.4.0-ω.1
+1.4.0
+```
+
+<Callout title="Regla de versión estable" type="info">
+  Las versiones estables utilizan revisión cero. Las fases preliminares requieren una revisión mayor que cero.
+</Callout>
+
+## Cómo se comparan [#cómo-se-comparan]
+
+`VersionPaquete.Comparar` compara los componentes en este orden:
+
+<div className="fd-steps">
+  <div className="fd-step">
+    ### Mayor \[step] [#1-mayor-step]
+
+    Compara el componente de versión mayor. Si difiere, determina el orden.
+  </div>
+
+  <div className="fd-step">
+    ### Menor \[step] [#2-menor-step]
+
+    Si el componente mayor coincide, compara el componente menor.
+  </div>
+
+  <div className="fd-step">
+    ### Micro \[step] [#3-micro-step]
+
+    Si mayor y menor coinciden, compara el componente micro.
+  </div>
+
+  <div className="fd-step">
+    ### Fase \[step] [#4-fase-step]
+
+    Si los componentes numéricos coinciden, compara la fase: Alfa, Beta, Candidata y Estable.
+  </div>
+
+  <div className="fd-step">
+    ### Revisión \[step] [#5-revisión-step]
+
+    Por último, compara el número de revisión de la fase.
+
+    El resultado de la comparación es -1, 0 o 1 según la versión comparada sea inferior, igual o superior.
+  </div>
+</div>
+
+## Dependencias [#dependencias]
+
+Una `DependenciaPaquete` declara el `paqueteID` requerido y su versión mínima.
+
+<Cards>
+  <Card title="Instalado">
+    El producto requerido debe existir en el manifiesto del proyecto.
+  </Card>
+
+  <Card title="Activo">
+    Su estado registrado debe ser `Activo`.
+  </Card>
+
+  <Card title="Versión suficiente">
+    La versión instalada debe ser igual o superior a la mínima declarada.
+  </Card>
+</Cards>
+
+## Validaciones [#validaciones]
+
+Nvh comprueba que las dependencias no estén vacías, duplicadas, autorreferenciadas ni tengan versiones inválidas. Una dependencia sólo se considera satisfecha cuando cumple simultáneamente las tres condiciones anteriores.
+
+```text
+Producto A requiere Producto B
+              │
+              ▼
+     ¿B está instalado?
+              │ sí
+              ▼
+       ¿B está activo?
+              │ sí
+              ▼
+   ¿Versión de B ≥ mínima?
+        │             │
+       sí             no
+        ▼              ▼
+ Dependencia        Bloquear
+ satisfecha         operación
+```
+
+<Callout title="Las dependencias no se instalan automáticamente" type="warn">
+  Instala y activa primero los productos requeridos. Nvh valida las relaciones, pero no descarga ni instala dependencias de forma recursiva.
+</Callout>
+
+## Dependientes [#dependientes]
+
+La relación también limita las operaciones inversas: Nvh impide desactivar o desinstalar un producto mientras haya otras instalaciones que dependan de él.
+
+## Publicación [#publicación]
+
+Después de un push correcto, la operación de publicación incrementa el componente micro de la versión del catálogo y conserva los demás componentes.
 
 
 # Abrir el administrador (/docs/nvh/v1/guias/abrir-administrador)
@@ -17405,953 +19062,6 @@ El modelo corresponde al de los protocolos TCP y UDP de TNet, pero Eco utiliza `
 <Card title="TNet" href="https://github.com/tasharen/tnet">
   Repositorio upstream.
 </Card>
-
-
-# Arquitectura (/docs/camara/v1/fundamentos/arquitectura)
-
-
-
-`Camara` actúa como orquestador. Mantiene una `VistaCamara` activa, calcula posición y dirección, aplica transiciones, suavizado y cambios de proyección, y coordina el render auxiliar utilizado por el difuminado. fileciteturn412file0
-
-```text
-VistaCamara
-    ↓
-Camara
-├── posición
-├── rotación
-├── proyección
-├── transición
-├── suavizado
-└── difuminado
-```
-
-La arquitectura separa las decisiones de la vista de la ejecución física de la cámara. Esto permite reutilizar una misma implementación para cámara normal, minimapa, combate u otros estilos declarados por el módulo. fileciteturn411file0
-
-
-# Difuminado (/docs/camara/v1/fundamentos/difuminado)
-
-
-
-El módulo genera una `RenderTexture` auxiliar y ejecuta un algoritmo de difuminado para ocultar o suavizar elementos de la escena cuando interfieren con la vista. `Camara` expone la textura mediante `VentanaDifuminada` y controla cuándo necesita actualizarse. fileciteturn414file0
-
-El flujo es:
-
-```text
-Camera
-  ↓
-RenderTexture
-  ↓
-IAlgoritmoDifuminado
-  ↓
-VentanaDifuminada
-```
-
-La implementación actual utiliza `AlgoritmoDifuminado.DifuminadoEscalable`, respaldado por `AlgoritmoEscalable`, y dispone de configuración específica para el algoritmo. fileciteturn418file0
-
-## Coste [#coste]
-
-El difuminado implica renderizado adicional. `Resolucion`, `RegionDifuminada` y `actualizacionMax` permiten limitar coste de memoria y frecuencia de actualización. No conviene ejecutarlo a máxima resolución y máxima frecuencia cuando la escena no lo necesita.
-
-
-# Fundamentos (/docs/camara/v1/fundamentos/index)
-
-
-
-En esta sección se explica cómo `Camara` combina vistas, transiciones, suavizado, proyección y difuminado.
-
-<Cards>
-  <Card title="Arquitectura" href="/docs/camara/v1/fundamentos/arquitectura">
-    Modelo general del módulo.
-  </Card>
-
-  <Card title="Vistas" href="/docs/camara/v1/fundamentos/vistas">
-    Contextos reutilizables de cámara.
-  </Card>
-
-  <Card title="Transiciones" href="/docs/camara/v1/fundamentos/transiciones">
-    Cambios inmediatos e interpolados.
-  </Card>
-
-  <Card title="Difuminado" href="/docs/camara/v1/fundamentos/difuminado">
-    Render auxiliar para obstáculos.
-  </Card>
-</Cards>
-
-
-# Proyección y propiedades (/docs/camara/v1/fundamentos/proyeccion-y-propiedades)
-
-
-
-La vista activa determina si la cámara trabaja en proyección ortográfica o perspectiva. `Camara` aplica este dato sobre la `Camera` de Unity y actualiza `orthographicSize` o `fieldOfView` según corresponda. fileciteturn414file0
-
-```text
-Vista
- ├── Ortográfica → dimension → orthographicSize
- └── Perspectiva  → FOV       → fieldOfView
-```
-
-Durante una transición, las propiedades pueden interpolarse hasta alcanzar el valor de la vista destino. Esto evita que cambiar de perspectiva a ortográfica implique necesariamente un salto visual.
-
-
-# Suavizado (/docs/camara/v1/fundamentos/suavizado)
-
-
-
-`Camara` admite dos estrategias de suavizado para la posición: `Lineal` y `Progresivo`. La rotación utiliza interpolación esférica. fileciteturn414file0
-
-| Tipo         | Uso                                  |
-| ------------ | ------------------------------------ |
-| `Lineal`     | Interpolación basada en velocidad    |
-| `Progresivo` | `SmoothDamp` con tiempo de respuesta |
-
-Además, la cámara puede extrapolar posición y rotación cuando la configuración lo requiere. Estas opciones deben utilizarse con criterio: la extrapolación puede hacer que la cámara anticipe un objetivo que todavía no se ha confirmado.
-
-`velLineal`, `tiempoProgresivo` y `velSuavizado` controlan respectivamente la respuesta de posición lineal, posición progresiva y rotación.
-
-
-# Transiciones (/docs/camara/v1/fundamentos/transiciones)
-
-
-
-`CambiarVista(VistaCamara vista, float duracion)` permite cambiar la vista de forma instantánea o mediante una transición temporal. La clase guarda la posición y dirección iniciales y calcula la interpolación hasta el objetivo. fileciteturn414file0
-
-```text
-Vista A
-  ↓
-posición / dirección inicial
-  ↓
-transición
-  ↓
-Vista B
-```
-
-Una duración de `0` aplica el cambio directamente. Una duración positiva utiliza interpolación de posición y rotación.
-
-La transición es independiente del suavizado posterior: primero se resuelve el cambio de vista y después la cámara puede seguir suavizando posición o rotación según la configuración.
-
-
-# Vistas (/docs/camara/v1/fundamentos/vistas)
-
-
-
-Una `VistaCamara` representa una configuración lógica de cámara. `Camara` la activa y consulta para obtener posición, dirección y propiedades de proyección.
-
-El flujo conceptual es:
-
-```text
-VistaCamara
-   ↓
-ActivarVista()
-   ↓
-ObtenerPosicion()
-ObtenerDireccion()
-   ↓
-Camara
-```
-
-Una vista puede representar diferentes contextos del juego: cámara normal, minimapa, combate u otros estilos. El módulo se diseñó precisamente alrededor de esta separación de estilos. fileciteturn411file0
-
-La ventaja es que cambiar de vista no obliga a reemplazar el componente `Camara`; se cambia el proveedor de posición, dirección y propiedades.
-
-
-# Cambiar de vista (/docs/camara/v1/guias/cambiar-vista)
-
-
-
-La API central es `CambiarVista`.
-
-```csharp
-camara.CambiarVista(vistaCombate, 0.35f);
-```
-
-Una duración de `0` hace el cambio inmediatamente. Una duración positiva conserva la posición y dirección de la vista anterior y realiza una transición hacia la nueva. fileciteturn414file0
-
-Para una transición de juego, la decisión recomendable es separar el evento que cambia el contexto de la cámara de la propia lógica de interpolación.
-
-```text
-Entrar en combate
-       ↓
-Seleccionar vista combate
-       ↓
-CambiarVista(..., duración)
-       ↓
-Camara resuelve transición
-```
-
-
-# Configurar una cámara (/docs/camara/v1/guias/configurar-camara)
-
-
-
-Añade `Camara` al mismo `GameObject` que la `Camera` de Unity.
-
-<Steps>
-  <Step>
-    Asigna una 
-
-    `VistaCamara`
-
-     inicial si quieres que la cámara arranque vinculada a una vista.
-  </Step>
-
-  <Step>
-    Elige 
-
-    `Update`
-
-     o 
-
-    `LateUpdate`
-
-     en 
-
-    `tipoActualizador`
-
-     según el orden que necesite el resto del juego.
-  </Step>
-
-  <Step>
-    Selecciona el tipo de suavizado y ajusta velocidad de posición y rotación.
-  </Step>
-
-  <Step>
-    Configura proyección y propiedades desde la vista activa.
-  </Step>
-
-  <Step>
-    Activa 
-
-    `previsualizar`
-
-     sólo mientras estés ajustando la cámara en el editor.
-  </Step>
-</Steps>
-
-`Camara` está marcado con `[ExecuteAlways]`, por lo que parte de su comportamiento también puede ejecutarse fuera del modo Play. fileciteturn414file0
-
-
-# Configurar el difuminado (/docs/camara/v1/guias/configurar-difuminado)
-
-
-
-El difuminado utiliza una `RenderTexture` auxiliar y el algoritmo escalable disponible actualmente. fileciteturn414file0
-
-Los controles principales son:
-
-| Propiedad                 | Objetivo                                |
-| ------------------------- | --------------------------------------- |
-| `Algoritmo`               | Selecciona la estrategia de difuminado  |
-| `ConfiguracionDifuminado` | Define los parámetros del algoritmo     |
-| `Resolucion`              | Reduce el tamaño de la textura auxiliar |
-| `RegionDifuminada`        | Limita la zona procesada                |
-| `actualizacionMax`        | Limita la frecuencia de actualización   |
-
-Para una cámara de gameplay, empieza con la región estrictamente necesaria y una resolución reducida. Aumenta el coste sólo cuando el resultado visual lo justifique.
-
-<Callout title="Rendimiento" type="warn">
-  El difuminado añade trabajo de renderizado. No debe tratarse como una propiedad gratuita de la cámara.
-</Callout>
-
-
-# Crear una vista (/docs/camara/v1/guias/crear-vista)
-
-
-
-Una vista debe encapsular la decisión de cámara y no la lógica general del componente `Camara`.
-
-```text
-Contexto del juego
-      ↓
-VistaCamara
-      ├── posición
-      ├── dirección
-      ├── proyección
-      └── propiedades
-            ↓
-          Camara
-```
-
-Esto permite tener varias vistas para un mismo `Camara`, por ejemplo gameplay, combate, minimapa o una vista especial para una habilidad.
-
-La implementación de `Camara` activa y desactiva la vista anterior cuando se cambia de una a otra. fileciteturn414file0
-
-
-# Depurar una cámara (/docs/camara/v1/guias/depurar-camara)
-
-
-
-Cuando una cámara no responde como esperas, comprueba primero la vista activa y después el ciclo de actualización.
-
-```text
-¿Hay VistaCamara?
-   ↓ sí
-¿Está activa?
-   ↓ sí
-¿Update o LateUpdate?
-   ↓
-¿La posición cambia?
-   ↓
-¿El suavizado está alterando el resultado?
-   ↓
-¿El problema aparece sólo con difuminado?
-```
-
-`previsualizar` permite visualizar la región del difuminado y modificarla desde el editor. `DebugCamaraExtension` y las utilidades del módulo están diseñadas para facilitar inspección y diagnóstico. fileciteturn413file0
-
-
-# Guías (/docs/camara/v1/guias/index)
-
-
-
-<Cards>
-  <Card title="Configurar una cámara" href="/docs/camara/v1/guias/configurar-camara">
-    Configuración inicial.
-  </Card>
-
-  <Card title="Crear una vista" href="/docs/camara/v1/guias/crear-vista">
-    Vistas reutilizables.
-  </Card>
-
-  <Card title="Cambiar de vista" href="/docs/camara/v1/guias/cambiar-vista">
-    Transiciones entre contextos.
-  </Card>
-
-  <Card title="Configurar el difuminado" href="/docs/camara/v1/guias/configurar-difuminado">
-    Ajuste de coste y calidad.
-  </Card>
-
-  <Card title="Depurar una cámara" href="/docs/camara/v1/guias/depurar-camara">
-    Diagnóstico.
-  </Card>
-</Cards>
-
-
-# AlgoritmoEscalable (/docs/camara/v1/referencia/algoritmo-escalable)
-
-
-
-`AlgoritmoEscalable` implementa la estrategia `DifuminadoEscalable` utilizada por `Camara`. El árbol de clases incluye también los tipos de comparación y configuración que necesita el algoritmo. fileciteturn418file0
-
-Su responsabilidad es producir la textura auxiliar que representa la región de escena procesada para el difuminado. La selección del algoritmo se realiza mediante `Camara.Algoritmo` y la configuración se inyecta mediante `Camara.ConfiguracionDifuminado`.
-
-
-# Camara (/docs/camara/v1/referencia/camara)
-
-
-
-`Pandora.Camara.Camara` es el componente central del módulo. Está marcado con `[ExecuteAlways]` y mantiene la vista activa, la actualización, el suavizado y el sistema de difuminado. fileciteturn419file0
-
-## Propiedades principales [#propiedades-principales]
-
-| Propiedad          | Función                                     |
-| ------------------ | ------------------------------------------- |
-| `vista`            | Vista activa                                |
-| `tipoActualizador` | `Update` o `LateUpdate`                     |
-| `tipoSuavizado`    | `Lineal` o `Progresivo`                     |
-| `velLineal`        | Velocidad de suavizado lineal               |
-| `tiempoProgresivo` | Tiempo de `SmoothDamp`                      |
-| `velSuavizado`     | Velocidad de rotación                       |
-| `extrapolarPos`    | Extrapolación de posición                   |
-| `extrapolarRot`    | Extrapolación de rotación                   |
-| `actualizacionMax` | Límite de actualización del difuminado      |
-| `previsualizar`    | Previsualización de la región de difuminado |
-
-## API [#api]
-
-```csharp
-void CambiarVista(VistaCamara vista, float duracion = 0f)
-void CambiarVista(GameObject go)
-void ResetearPosActual()
-void ResetearRotActual()
-bool ActualizacionDifuminadoNecesario()
-```
-
-`VentanaDifuminada`, `Resolucion`, `RegionDifuminada` y `RegionNormalizada` exponen el estado de render auxiliar y su región de procesamiento. fileciteturn419file0
-
-
-# ConfiguracionDifuminado (/docs/camara/v1/referencia/configuracion-difuminado)
-
-
-
-`ConfiguracionDifuminado` representa la configuración que recibe el algoritmo seleccionado por `Camara`.
-
-La arquitectura permite que el componente de cámara no dependa de parámetros concretos de cada algoritmo: `Camara` selecciona una estrategia y entrega la configuración a `IAlgoritmoDifuminado`. fileciteturn419file0
-
-Para la implementación actual, la estrategia disponible es `DifuminadoEscalable`.
-
-
-# ConfiguracionDifuminadoAlgoritmoEscalable (/docs/camara/v1/referencia/configuracion-escalable)
-
-
-
-La configuración específica permite ajustar el algoritmo sin introducir esos parámetros directamente en `Camara`. El árbol del módulo mantiene separadas `ConfiguracionDifuminado` y `ConfiguracionDifuminadoAlgoritmoEscalable`, siguiendo esa separación de responsabilidades. fileciteturn418file0
-
-La recomendación es mantener estos valores asociados al perfil de cámara o al contexto visual, no modificarlos continuamente desde gameplay salvo que exista una razón concreta.
-
-
-# Enums y tipos (/docs/camara/v1/referencia/enum-y-tipos)
-
-
-
-El módulo mantiene sus enums separados de las clases de comportamiento. Entre los tipos presentes están:
-
-| Tipo                  | Propósito                                             |
-| --------------------- | ----------------------------------------------------- |
-| `AlgoritmoDifuminado` | Estrategia de difuminado                              |
-| `DatosAuxiliares`     | Datos auxiliares de cálculo                           |
-| `EjesCamara`          | Ejes utilizados por la cámara                         |
-| `EstadoBtn`           | Estado de controles asociados                         |
-| `EstadoCamara`        | Estado lógico de la cámara                            |
-| `TipoAlgoritmoCamara` | Clasificación del algoritmo de cámara                 |
-| `TipoEntrada`         | Tipo de entrada utilizado por herramientas del módulo |
-
-Estos tipos permiten separar configuración y estado de la lógica ejecutora y aparecen agrupados bajo `Mono/Enums`. fileciteturn415file0
-
-
-# Referencia (/docs/camara/v1/referencia/index)
-
-
-
-La referencia describe la superficie pública y las piezas internas que determinan el comportamiento del módulo.
-
-<Cards>
-  <Card title="Camara" href="/docs/camara/v1/referencia/camara">
-    Controlador principal.
-  </Card>
-
-  <Card title="VistaCamara" href="/docs/camara/v1/referencia/vista-camara">
-    Contrato de vista.
-  </Card>
-
-  <Card title="Difuminado" href="/docs/camara/v1/referencia/algoritmo-escalable">
-    Algoritmo y configuración.
-  </Card>
-
-  <Card title="Tipos" href="/docs/camara/v1/referencia/enum-y-tipos">
-    Enums y estructuras.
-  </Card>
-</Cards>
-
-
-# PosicionCamara (/docs/camara/v1/referencia/posicion-camara)
-
-
-
-`PosicionCamara` forma parte de las estructuras auxiliares del módulo. Se utiliza para transportar información de posición de forma separada de la lógica de render y del controlador principal. El proyecto mantiene estas estructuras bajo `Mono/Estructuras`, junto a `CajaDebugCamara`. fileciteturn415file0
-
-Separar los datos de posición de la implementación permite reutilizar configuraciones y herramientas de editor sin acoplarlas al componente `Camara`.
-
-
-# VistaCamara (/docs/camara/v1/referencia/vista-camara)
-
-
-
-`VistaCamara` representa el contexto lógico que `Camara` utiliza para determinar posición, dirección y propiedades. La implementación central activa y desactiva la vista y consulta su tipo durante cada actualización. fileciteturn414file0
-
-En términos de arquitectura, la vista debe responder a:
-
-* posición objetivo;
-* dirección objetivo;
-* tipo de proyección;
-* dimensiones o FOV;
-* si posición, rotación y propiedades deben suavizarse.
-
-Esto permite que el componente `Camara` permanezca estable mientras el contexto cambia.
-
-
-# Almacenamiento (/docs/nvh/v1/fundamentos/almacenamiento)
-
-
-
-# Almacenamiento [#almacenamiento]
-
-Nvh combina un asset de Unity con un directorio compartido fuera de `Assets`. Las ubicaciones se centralizan en `RutasNervhub`.
-
-## Mapa de almacenamiento [#mapa-de-almacenamiento]
-
-```text
-Nervelink/
-├── Nvh/
-│   ├── ManifiestoProyecto.json
-│   ├── Temporal/
-│   └── Repositorios/
-│       ├── ManifiestoFuentes.json
-│       ├── Cache/
-│       └── Desarrollo/
-└── Pandora/
-    └── Repositorios/
-```
-
-## Qué se guarda en cada ubicación [#qué-se-guarda-en-cada-ubicación]
-
-<Cards>
-  <Card title="Catálogo" href="#catalogo">
-    Asset ScriptableObject dentro de `Assets`.
-  </Card>
-
-  <Card title="Manifiestos" href="#manifiestos">
-    Registros JSON del proyecto y de las fuentes.
-  </Card>
-
-  <Card title="Caché" href="#repositorios">
-    Copias temporales que se pueden reconstruir.
-  </Card>
-
-  <Card title="Desarrollo" href="#repositorios">
-    Copias persistentes que pueden contener cambios locales.
-  </Card>
-</Cards>
-
-## Catálogo [#catálogo]
-
-El catálogo se almacena como ScriptableObject en:
-
-```text
-Assets/NerveLink/Nvh/Datos/CatalogoPaquetes.asset
-```
-
-## Manifiestos [#manifiestos]
-
-| Archivo                   | Contenido                                                                  |
-| ------------------------- | -------------------------------------------------------------------------- |
-| `ManifiestoProyecto.json` | Instalaciones del proyecto: versión, estado, método, rutas y dependencias. |
-| `ManifiestoFuentes.json`  | Fuentes de distribución registradas localmente.                            |
-
-Ambos se serializan como JSON mediante `JsonUtility`.
-
-## Repositorios [#repositorios]
-
-| Directorio              | Finalidad                                           | Tratamiento                             |
-| ----------------------- | --------------------------------------------------- | --------------------------------------- |
-| `Cache/`                | Descargas para instalación y actualización.         | Temporal y recreable.                   |
-| `Desarrollo/`           | Trabajo y publicación de productos.                 | Persistente; conservar cambios locales. |
-| `Temporal/`             | Preparación, reemplazos y respaldos de operaciones. | Revisar antes de eliminar.              |
-| `Pandora/Repositorios/` | Repositorios del gestor independiente de Pandora.   | Separado del almacén de Nvh.            |
-
-<Tabs items="['Caché', 'Desarrollo']">
-  <Tab value="Caché">
-    La caché se utiliza para obtener una fuente durante una instalación o actualización. Sus copias son temporales y pueden descargarse otra vez cuando sea necesario.
-  </Tab>
-
-  <Tab value="Desarrollo">
-    Desarrollo conserva repositorios persistentes para preparar y publicar productos. Puede contener cambios y archivos locales del usuario; no debe borrarse ni reiniciarse automáticamente.
-  </Tab>
-</Tabs>
-
-## Raíz compartida [#raíz-compartida]
-
-La raíz compartida se calcula subiendo dos niveles desde `Application.dataPath` y combinando el resultado con `nervelink/Nervelink`. Las rutas resultantes se exponen mediante `RutasNervhub`.
-
-| Propiedad             | Ubicación relativa                        |
-| --------------------- | ----------------------------------------- |
-| `Raiz`                | `Nvh/`                                    |
-| `Repositorios`        | `Nvh/Repositorios/`                       |
-| `Cache`               | `Nvh/Repositorios/Cache/`                 |
-| `Desarrollo`          | `Nvh/Repositorios/Desarrollo/`            |
-| `ManifiestoProyecto`  | `Nvh/ManifiestoProyecto.json`             |
-| `ManifiestoFuentes`   | `Nvh/Repositorios/ManifiestoFuentes.json` |
-| `RepositoriosPandora` | `Pandora/Repositorios/`                   |
-
-<Callout title="No confundas las dos raíces" type="warn">
-  El catálogo y los archivos del producto viven dentro del proyecto Unity. Los manifiestos, temporales y repositorios se guardan en la raíz compartida fuera de `Assets`.
-</Callout>
-
-## Diferencia de capitalización [#diferencia-de-capitalización]
-
-En el árbol Git, el asset aparece bajo `Assets/NerveLink/Nvh/Datos`, mientras que la constante `RutasNervhub.RUTA_CATALOGO` utiliza `Assets/Nervelink/Nvh/Datos`. Windows normalmente no distingue ambas escrituras, pero un sistema de archivos sensible a mayúsculas sí. Esta diferencia debe corregirse en el código antes de considerar validada esa compatibilidad.
-
-
-# Arquitectura (/docs/nvh/v1/fundamentos/arquitectura)
-
-
-
-# Arquitectura [#arquitectura]
-
-Nvh es una herramienta del Editor de Unity. Separa la interfaz, la coordinación de operaciones, los gestores técnicos y los modelos persistentes. La ventana presenta acciones, pero las reglas del ciclo de vida residen en las clases de operaciones.
-
-## Mapa de componentes [#mapa-de-componentes]
-
-```text
-Unity Editor
-└── Nervhub (EditorWindow / IMGUI)
-    └── NervhubInicializador
-        ├── AlmacenNervhub
-        ├── GestorRepositorios
-        ├── GestorTareas
-        ├── ClienteGit / EjecutorProceso
-        ├── ImportadorUnityPackage
-        ├── ExportadorUnityPackage
-        └── Operaciones
-            ├── Paquetes y dependencias
-            ├── Repositorios
-            ├── Instalación y actualización
-            ├── Activación y desinstalación
-            └── Publicación
-```
-
-## Capas y responsabilidades [#capas-y-responsabilidades]
-
-<Cards>
-  <Card title="Interfaz · Nervhub" href="#interfaz">
-    Presenta el catálogo, la ficha del producto, las tareas y las acciones disponibles.
-  </Card>
-
-  <Card title="Coordinación · Operaciones" href="#operaciones">
-    Valida reglas y coordina los pasos de cada caso de uso.
-  </Card>
-
-  <Card title="Infraestructura · Gestores" href="#infraestructura">
-    Accede a almacenamiento, repositorios, procesos Git e importadores.
-  </Card>
-
-  <Card title="Persistencia · Modelos" href="/docs/nvh/v1/fundamentos/modelo-de-datos">
-    Describe los productos, versiones, fuentes y registros instalados.
-  </Card>
-</Cards>
-
-## Interfaz [#interfaz]
-
-La clase `Nervhub` hereda de `EditorWindow` y utiliza IMGUI. Se abre desde **Nerve Link → Nervhub**. Presenta categorías, productos, metadatos, dependencias, fuente y acciones disponibles.
-
-La interfaz solicita operaciones y presenta resultados. Las reglas de instalación, actualización, dependencias y publicación pertenecen a las clases de operaciones, no a la ventana.
-
-## Inicialización [#inicialización]
-
-`NervhubInicializador` utiliza `InitializeOnLoad` y expone las instancias de almacenamiento, Git, gestores y operaciones mediante propiedades estáticas. `Inicializar` crea primero las dependencias técnicas y después las operaciones que las utilizan.
-
-```text
-Inicialización
-   ↓
-Almacenamiento y modelos
-   ↓
-Cliente Git y gestores
-   ↓
-Operaciones de dominio
-   ↓
-Ventana del Editor
-```
-
-## Operaciones [#operaciones]
-
-Cada operación coordina un caso de uso completo. Por ejemplo, instalar un producto requiere validar la definición y sus dependencias, obtener la fuente, incorporar los archivos y registrar el resultado. La ventana no debería duplicar esas reglas.
-
-## Infraestructura [#infraestructura]
-
-| Componente              | Responsabilidad                        |
-| ----------------------- | -------------------------------------- |
-| `AlmacenNervhub`        | Catálogo y manifiestos.                |
-| `GestorRepositorios`    | Copias locales de Git.                 |
-| `GestorTareas`          | Progreso y cancelación de operaciones. |
-| `ClienteGit`            | Comandos Git.                          |
-| `EjecutorProceso`       | Ejecución de procesos externos.        |
-| Importador / Exportador | Intercambio de UnityPackage.           |
-
-## Cómo se recorre una solicitud [#cómo-se-recorre-una-solicitud]
-
-<Tabs items="['Desde la interfaz', 'Desde el código']">
-  <Tab value="Desde la interfaz">
-    1. El usuario selecciona un producto y una acción en `Nervhub`.
-    2. La ventana invoca la operación correspondiente.
-    3. La operación valida el estado y coordina los gestores.
-    4. El resultado se comunica a la interfaz mediante el sistema de tareas.
-  </Tab>
-
-  <Tab value="Desde el código">
-    Utiliza las propiedades de `NervhubInicializador` para acceder a las operaciones públicas. No reimplementes en una ventana o integración externa la validación que ya realiza la operación.
-  </Tab>
-</Tabs>
-
-## Ecosistema [#ecosistema]
-
-Nvh gestiona productos incorporados a un proyecto Unity. Nvs proporciona bibliotecas compartidas. Pandora es un gestor independiente de sus módulos e integraciones. Nvh puede distribuir Pandora como producto, pero no administra sus paquetes internos ni comparte su almacén de repositorios.
-
-## Código fuente [#código-fuente]
-
-<Cards>
-  <Card title="Ventana" href="https://github.com/Nervelink/nvh/blob/master/src/Assets/NerveLink/Nvh/Editor/UI/Nervhub.cs">
-    Entrada IMGUI del administrador.
-  </Card>
-
-  <Card title="Inicializador" href="https://github.com/Nervelink/nvh/blob/master/src/Assets/NerveLink/Nvh/Editor/NervhubInicializador.cs">
-    Registro y exposición de las dependencias.
-  </Card>
-
-  <Card title="Operaciones" href="https://github.com/Nervelink/nvh/tree/master/src/Assets/NerveLink/Nvh/Editor/Comunes">
-    Coordinación de casos de uso.
-  </Card>
-
-  <Card title="Git" href="https://github.com/Nervelink/nvh/tree/master/src/Assets/NerveLink/Nvh/Editor/Git">
-    Cliente Git y ejecución de procesos.
-  </Card>
-</Cards>
-
-
-# Fundamentos (/docs/nvh/v1/fundamentos)
-
-
-
-# Fundamentos [#fundamentos]
-
-Antes de utilizar las operaciones conviene distinguir qué datos describe Nvh, dónde se guardan y qué componente es responsable de cada tarea.
-
-<Cards>
-  <Card title="Arquitectura" href="/docs/nvh/v1/fundamentos/arquitectura">
-    Cómo se conectan la ventana IMGUI, el inicializador, las operaciones y la infraestructura.
-  </Card>
-
-  <Card title="Modelo de datos" href="/docs/nvh/v1/fundamentos/modelo-de-datos">
-    Qué representa cada tipo y cómo se separan definición e instalación.
-  </Card>
-
-  <Card title="Versiones y dependencias" href="/docs/nvh/v1/fundamentos/versionado-y-dependencias">
-    Cómo se comparan las versiones y cuándo una dependencia se considera satisfecha.
-  </Card>
-
-  <Card title="Almacenamiento" href="/docs/nvh/v1/fundamentos/almacenamiento">
-    Catálogo, manifiestos, Caché, Desarrollo y rutas compartidas.
-  </Card>
-</Cards>
-
-## Orden recomendado [#orden-recomendado]
-
-<div className="fd-steps">
-  <div className="fd-step">
-    ### Entender las responsabilidades \[step] [#1-entender-las-responsabilidades-step]
-
-    Empieza por [Arquitectura](./arquitectura) para saber dónde reside cada operación.
-  </div>
-
-  <div className="fd-step">
-    ### Entender los datos \[step] [#2-entender-los-datos-step]
-
-    Continúa con [Modelo de datos](./modelo-de-datos) y separa el catálogo de las instalaciones reales.
-  </div>
-
-  <div className="fd-step">
-    ### Comprender las reglas \[step] [#3-comprender-las-reglas-step]
-
-    Revisa [Versiones y dependencias](./versionado-y-dependencias) antes de crear productos relacionados.
-  </div>
-
-  <div className="fd-step">
-    ### Localizar los datos \[step] [#4-localizar-los-datos-step]
-
-    Termina con [Almacenamiento](./almacenamiento) para saber qué directorios son temporales y cuáles deben preservarse.
-  </div>
-</div>
-
-
-# Modelo de datos (/docs/nvh/v1/fundamentos/modelo-de-datos)
-
-
-
-# Modelo de datos [#modelo-de-datos]
-
-Nvh distingue tres conceptos que no deben confundirse: la definición disponible en el catálogo, el estado instalado en un proyecto y la copia local del repositorio que contiene el contenido.
-
-## Las tres piezas principales [#las-tres-piezas-principales]
-
-<Cards>
-  <Card title="Definición · Paquete" href="#definicion-del-producto">
-    Metadatos, versión, método, rutas y dependencias que describen un producto distribuible.
-  </Card>
-
-  <Card title="Instalación · Manifiesto" href="#instalacion-en-un-proyecto">
-    Estado y versión incorporados a un proyecto concreto, además de las rutas realmente registradas.
-  </Card>
-
-  <Card title="Fuente · Repositorio" href="/docs/nvh/v1/fundamentos/almacenamiento">
-    Ubicación remota y copia local utilizada para obtener o publicar contenido.
-  </Card>
-</Cards>
-
-## Tipos principales [#tipos-principales]
-
-| Tipo                 | Responsabilidad                                                         |
-| -------------------- | ----------------------------------------------------------------------- |
-| `CatalogoPaquetes`   | ScriptableObject que contiene productos disponibles.                    |
-| `Paquete`            | Identidad, metadatos, versión, categoría, dependencias, método y rutas. |
-| `VersionPaquete`     | Componentes numéricos, fase y revisión.                                 |
-| `DependenciaPaquete` | Identificador de producto y versión mínima requerida.                   |
-| `FuenteRepositorio`  | Nombre local, URL, rama y directorio dentro del repositorio.            |
-| `ManifiestoProyecto` | Registro de productos instalados.                                       |
-| `InstalacionPaquete` | Versión, estado, método, rutas instaladas y dependencias registradas.   |
-| `ManifiestoFuentes`  | Fuentes registradas en JSON.                                            |
-| `RepositorioLocal`   | Representación de una copia local de Git.                               |
-
-## Definición del producto [#definición-del-producto]
-
-`Paquete` contiene la información que utiliza el catálogo para describir y distribuir un producto. Incluye identificador, nombre, descripción, versión, categoría, método de instalación, dependencias, metadatos de autor, rutas lógicas y fuente.
-
-La definición puede cambiar con el tiempo: por ejemplo, puede publicarse una versión nueva o corregirse una ruta.
-
-## Instalación en un proyecto [#instalación-en-un-proyecto]
-
-`InstalacionPaquete` conserva el registro de la instalación concreta: identificador, versión instalada, estado, método, rutas incorporadas y dependencias registradas.
-
-<Callout title="No reconstruyas la instalación desde el catálogo actual" type="warn">
-  El catálogo puede cambiar después de instalar un producto. Para actualizar o desinstalar, Nvh necesita respetar la versión y las rutas que el manifiesto registra para esa instalación.
-</Callout>
-
-## Persistencia [#persistencia]
-
-<Tabs items="['Catálogo', 'Manifiestos', 'Repositorios']">
-  <Tab value="Catálogo">
-    `CatalogoPaquetes` se almacena como asset de Unity, dentro de `Assets`. Describe los productos disponibles.
-  </Tab>
-
-  <Tab value="Manifiestos">
-    `ManifiestoProyecto` y `ManifiestoFuentes` se serializan como JSON mediante `JsonUtility`. Guardan el estado del proyecto y las fuentes registradas.
-  </Tab>
-
-  <Tab value="Repositorios">
-    Las copias Git viven fuera de `Assets`. Se separan por tipo: Caché temporal y Desarrollo persistente.
-  </Tab>
-</Tabs>
-
-## Relaciones [#relaciones]
-
-```text
-CatalogoPaquetes
-   └── Paquete
-       ├── VersionPaquete
-       ├── DependenciaPaquete (0..n)
-       ├── FuenteRepositorio
-       └── rutasLogica (0..n)
-
-ManifiestoProyecto
-   └── InstalacionPaquete (0..n)
-       ├── versión instalada
-       ├── estado
-       ├── método
-       ├── rutasInstaladas
-       └── dependencias registradas
-```
-
-Consulta [Almacenamiento](./almacenamiento) para conocer las ubicaciones y [Versiones y dependencias](./versionado-y-dependencias) para las reglas de validación.
-
-
-# Versiones y dependencias (/docs/nvh/v1/fundamentos/versionado-y-dependencias)
-
-
-
-# Versiones y dependencias [#versiones-y-dependencias]
-
-El versionado de Nvh permite comparar versiones preliminares y estables. Las dependencias declaran una versión mínima y exigen que el producto requerido esté instalado y activo.
-
-## Formato de versión [#formato-de-versión]
-
-Una versión se compone de mayor, menor, micro, fase y revisión. Una versión estable utiliza revisión cero y no muestra sufijo.
-
-| Fase      | Representación |
-| --------- | -------------- |
-| Alfa      | `-α.n`         |
-| Beta      | `-β.n`         |
-| Candidata | `-ω.n`         |
-| Estable   | Sin sufijo     |
-
-Ejemplos:
-
-```text
-1.4.0-α.1
-1.4.0-β.2
-1.4.0-ω.1
-1.4.0
-```
-
-<Callout title="Regla de versión estable" type="info">
-  Las versiones estables utilizan revisión cero. Las fases preliminares requieren una revisión mayor que cero.
-</Callout>
-
-## Cómo se comparan [#cómo-se-comparan]
-
-`VersionPaquete.Comparar` compara los componentes en este orden:
-
-<div className="fd-steps">
-  <div className="fd-step">
-    ### Mayor \[step] [#1-mayor-step]
-
-    Compara el componente de versión mayor. Si difiere, determina el orden.
-  </div>
-
-  <div className="fd-step">
-    ### Menor \[step] [#2-menor-step]
-
-    Si el componente mayor coincide, compara el componente menor.
-  </div>
-
-  <div className="fd-step">
-    ### Micro \[step] [#3-micro-step]
-
-    Si mayor y menor coinciden, compara el componente micro.
-  </div>
-
-  <div className="fd-step">
-    ### Fase \[step] [#4-fase-step]
-
-    Si los componentes numéricos coinciden, compara la fase: Alfa, Beta, Candidata y Estable.
-  </div>
-
-  <div className="fd-step">
-    ### Revisión \[step] [#5-revisión-step]
-
-    Por último, compara el número de revisión de la fase.
-
-    El resultado de la comparación es -1, 0 o 1 según la versión comparada sea inferior, igual o superior.
-  </div>
-</div>
-
-## Dependencias [#dependencias]
-
-Una `DependenciaPaquete` declara el `paqueteID` requerido y su versión mínima.
-
-<Cards>
-  <Card title="Instalado">
-    El producto requerido debe existir en el manifiesto del proyecto.
-  </Card>
-
-  <Card title="Activo">
-    Su estado registrado debe ser `Activo`.
-  </Card>
-
-  <Card title="Versión suficiente">
-    La versión instalada debe ser igual o superior a la mínima declarada.
-  </Card>
-</Cards>
-
-## Validaciones [#validaciones]
-
-Nvh comprueba que las dependencias no estén vacías, duplicadas, autorreferenciadas ni tengan versiones inválidas. Una dependencia sólo se considera satisfecha cuando cumple simultáneamente las tres condiciones anteriores.
-
-```text
-Producto A requiere Producto B
-              │
-              ▼
-     ¿B está instalado?
-              │ sí
-              ▼
-       ¿B está activo?
-              │ sí
-              ▼
-   ¿Versión de B ≥ mínima?
-        │             │
-       sí             no
-        ▼              ▼
- Dependencia        Bloquear
- satisfecha         operación
-```
-
-<Callout title="Las dependencias no se instalan automáticamente" type="warn">
-  Instala y activa primero los productos requeridos. Nvh valida las relaciones, pero no descarga ni instala dependencias de forma recursiva.
-</Callout>
-
-## Dependientes [#dependientes]
-
-La relación también limita las operaciones inversas: Nvh impide desactivar o desinstalar un producto mientras haya otras instalaciones que dependan de él.
-
-## Publicación [#publicación]
-
-Después de un push correcto, la operación de publicación incrementa el componente micro de la versión del catálogo y conserva los demás componentes.
 
 
 # APIs de bajo nivel (/docs/red/v1/referencia/api/bajo-nivel)
