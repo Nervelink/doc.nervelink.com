@@ -20,20 +20,32 @@ Al cambiar de estado, Freya llama a `Salir()` en el estado anterior y a `Iniciar
 
 Código: [Freya.cs](https://github.com/Nervelink/kings-origin/blob/main/src/Assets/Pandora/Logica/Nucleo/Freya/Freya.cs).
 
-## Batalla y puntos de acción [#batalla-y-puntos-de-acción]
+## Actuación normal en salas de batalla [#actuación-normal-en-salas-de-batalla]
 
-`BatallaEstadoFreya` implementa un flujo de actuación basado en puntos de acción (PA). Al iniciarse, recopila aliados y enemigos de la sala, crea un acumulador por unidad y se suscribe a los eventos de altas y bajas para mantener la colección sincronizada.
+El flujo normal de `Sala` llama a `freya.Actualizar()` sin parámetros. En `Freya`, esa llamada delega en el estado actual mediante `Actualizar()`; el parámetro opcional `bloque` de `EstadoFreya.Actualizar(bool bloque = false)` toma por tanto su valor predeterminado: `false`.
 
-En su actualización:
+En `BatallaEstadoFreya`, ese camino ejecuta `ActualizacionPorSegundo()`. El método acumula tiempo hasta alcanzar el intervalo de acción —`_intervaloAccion`, inicializado a 0,5 segundos— y después:
 
-1. acumula PA en función del tiempo y la ganancia calculada para cada unidad;
-2. descarta unidades nulas o derrotadas;
-3. busca unidades vivas cuyo acumulador haya alcanzado el umbral;
-4. consume el PA antes de llamar a `Unidad.Actuar()`;
-5. limita a ocho las acciones procesadas por actualización;
-6. evita que una unidad actúe más de una vez en ese mismo frame.
+1. recorre las unidades desde el índice de turno actual;
+2. selecciona la primera unidad viva;
+3. llama a `Unidad.Actuar()`;
+4. mueve el índice a la siguiente posición;
+5. elimina las referencias de unidades derrotadas y corrige el índice.
 
-El umbral de PA es 1 y el acumulador tiene un máximo de 10. Estos valores pertenecen a la implementación actual de `BatallaEstadoFreya`; no son parámetros universales de todas las salas.
+Por tanto, el comportamiento normal implementado en la ruta habitual es una actuación secuencial por intervalo, no el procesamiento de varias unidades con puntos de acción en un mismo frame.
+
+## Ruta alternativa basada en puntos de acción [#ruta-alternativa-basada-en-puntos-de-acción]
+
+`BatallaEstadoFreya` también contiene `ActualizarBloque()`, seleccionada por el override cuando se invoca `Actualizar(true)`. Esa ruta mantiene un acumulador de puntos de acción por unidad y:
+
+* acumula PA según el tiempo y la velocidad de cada unidad;
+* descarta unidades nulas o derrotadas;
+* permite actuar a unidades cuyo acumulador haya alcanzado el umbral;
+* consume el PA antes de llamar a `Unidad.Actuar()`;
+* limita a ocho las acciones procesadas por actualización;
+* evita que una unidad actúe más de una vez en ese frame.
+
+El umbral de PA es 1 y el acumulador tiene un máximo de 10. Esta ruta está implementada, pero la llamada normal de Freya descrita en la sección anterior no la activa.
 
 ## Modo local y modo de ataque a distancia [#modo-local-y-modo-de-ataque-a-distancia]
 
@@ -62,6 +74,8 @@ Al cambiar el combate valida, al menos:
 * sala vacía y sala con una o varias unidades;
 * transición de Local a Global y vuelta;
 * entrada, salida y muerte de una unidad durante el combate;
+* rotación del índice de actuación y eliminación de unidades muertas;
+* ruta normal y ruta alternativa de puntos de acción;
 * habilidad pasiva, activa, sin maná y con acciones pendientes;
 * ataque de objetivo único y ataque multiobjetivo;
 * unidad sin prefab de proyectil o sin objetivo válido;

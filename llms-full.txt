@@ -1,184 +1,59 @@
-# Fundamentos (/docs/camara/v1/fundamentos)
+# Fundamentos (/docs/cid/v1/fundamentos)
 
 
 
-Esta página será el punto de partida para explicar la arquitectura y los conceptos principales de `Cámara`.
+Esta página será el punto de partida para explicar la arquitectura y los conceptos principales de `Cid`.
 
 
-# Guías (/docs/camara/v1/guias)
-
-
-
-Esta página reunirá los workflows y procedimientos recomendados para trabajar con `Cámara`.
-
-
-# Inicio Rápido (/docs/camara/v1)
+# Guías (/docs/cid/v1/guias)
 
 
 
-<Callout title="Qué es Cámara" type="info">
-  `Cámara` es un módulo de Pandora Crystal orientado a controlar la posición, rotación, proyección y transición de cámaras, además de proporcionar herramientas para difuminado de obstáculos, depuración y distintos estilos de vista.
+Esta página reunirá los workflows y procedimientos recomendados para trabajar con `Cid`.
+
+
+# Inicio Rápido (/docs/cid/v1)
+
+
+
+<Callout title="Documentación en preparación" type="info">
+  Esta sección define la estructura base de `Cid`. El contenido específico se añadirá dentro de `Contenido`.
 </Callout>
 
-El núcleo del módulo gira alrededor de `Camara`: recibe una `VistaCamara`, calcula su posición y dirección, aplica transiciones y suavizado y actualiza las propiedades de la `Camera` de Unity. La implementación también integra un algoritmo de difuminado para generar una `RenderTexture` auxiliar. fileciteturn411file0
-
-## Arquitectura [#arquitectura]
-
-```text
-Camara
-├── VistaCamara
-│   └── Tipo de vista
-│       ├── Posición
-│       ├── Dirección
-│       ├── Proyección
-│       └── Dimensiones / FOV
-│
-├── Movimiento
-│   ├── Transición
-│   ├── Suavizado de posición
-│   └── Suavizado de rotación
-│
-├── Difuminado
-│   ├── Configuración
-│   ├── Algoritmo
-│   └── RenderTexture auxiliar
-│
-└── Herramientas
-    ├── Debug
-    ├── Extensiones
-    └── Editor
-```
-
-## Capacidades principales [#capacidades-principales]
-
 <Cards>
-  <Card title="Vistas" href="/docs/camara/v1/fundamentos/vistas">
-    Define dónde mira la cámara, cómo se mueve y qué propiedades de proyección utiliza.
+  <Card title="Fundamentos" href="/docs/cid/v1/fundamentos">
+    Conceptos y arquitectura de Cid.
   </Card>
 
-  <Card title="Transiciones y suavizado" href="/docs/camara/v1/fundamentos/transiciones">
-    Cambia entre vistas de forma inmediata o interpolada.
+  <Card title="Guías" href="/docs/cid/v1/guias">
+    Workflows prácticos.
   </Card>
 
-  <Card title="Difuminado" href="/docs/camara/v1/fundamentos/difuminado">
-    Oculta obstáculos entre la cámara y la escena mediante una textura auxiliar y un algoritmo de difuminado.
-  </Card>
-
-  <Card title="Referencia API" href="/docs/camara/v1/referencia">
-    Consulta 
-
-    `Camara`
-
-    , algoritmos, configuraciones, estructuras y tipos auxiliares.
+  <Card title="Referencia" href="/docs/cid/v1/referencia">
+    API y detalles técnicos.
   </Card>
 </Cards>
 
-## Primer recorrido [#primer-recorrido]
 
-<Steps>
-  <Step>
-    Configura la cámara de Unity y añade 
-
-    `Camara`
-
-     al mismo GameObject.
-  </Step>
-
-  <Step>
-    Asigna una 
-
-    `VistaCamara`
-
-     para definir la posición y dirección objetivo.
-  </Step>
-
-  <Step>
-    Selecciona 
-
-    `Update`
-
-     o 
-
-    `LateUpdate`
-
-     según el orden de actualización que necesite la cámara.
-  </Step>
-
-  <Step>
-    Elige el tipo de suavizado y ajusta sus parámetros de posición y rotación.
-  </Step>
-
-  <Step>
-    Activa el difuminado únicamente cuando el juego necesite resolver obstáculos entre cámara y objetivo.
-  </Step>
-</Steps>
-
-## Versión y dependencias [#versión-y-dependencias]
-
-La versión declarada actualmente por el paquete es **1.1.2.11**. Depende de `Motor 1.2.7.5` y `Núcleo 1.3.7.4`. fileciteturn411file0
-
-## Qué leer después [#qué-leer-después]
-
-[Requisitos](/docs/camara/v1/requisitos) → [Fundamentos](/docs/camara/v1/fundamentos) → [Guías](/docs/camara/v1/guias) → [Referencia](/docs/camara/v1/referencia)
-
-
-# Preguntas frecuentes (/docs/camara/v1/preguntas-frecuentes)
+# Preguntas frecuentes (/docs/cid/v1/preguntas-frecuentes)
 
 
 
-### ¿Puedo cambiar de cámara sin reemplazar el componente? [#puedo-cambiar-de-cámara-sin-reemplazar-el-componente]
-
-Sí. La arquitectura está pensada alrededor de una `VistaCamara` activa. `CambiarVista` permite sustituirla manteniendo el mismo controlador.
-
-### ¿Qué diferencia hay entre transición y suavizado? [#qué-diferencia-hay-entre-transición-y-suavizado]
-
-La transición describe el cambio entre dos vistas durante un intervalo. El suavizado controla cómo la cámara sigue o alcanza su objetivo una vez resuelta la vista.
-
-### ¿Qué hace `LateUpdate`? [#qué-hace-lateupdate]
-
-Permite actualizar la cámara después del `Update`, útil cuando otros sistemas modifican objetivos o transforms durante `Update`.
-
-### ¿El difuminado es gratuito? [#el-difuminado-es-gratuito]
-
-No. Usa una `RenderTexture` auxiliar y procesamiento adicional. La resolución, región y frecuencia de actualización deben ajustarse al presupuesto gráfico. fileciteturn419file0
-
-### ¿Puedo usar Cámara para un minimapa o combate? [#puedo-usar-cámara-para-un-minimapa-o-combate]
-
-Sí. El manifiesto del módulo contempla distintos estilos de cámara, incluyendo cámara normal, minimapa y combate. fileciteturn411file0
+Esta página reunirá las dudas habituales sobre instalación, arquitectura, uso y limitaciones de `Cid`.
 
 
-# Referencia (/docs/camara/v1/referencia)
+# Referencia (/docs/cid/v1/referencia)
 
 
 
-Esta página será la entrada de la referencia técnica de `Cámara`: tipos, API, propiedades y detalles de implementación.
+Esta página será la entrada de la referencia técnica de `Cid`: tipos, API, propiedades y detalles de implementación.
 
 
-# Requisitos (/docs/camara/v1/requisitos)
+# Requisitos (/docs/cid/v1/requisitos)
 
 
 
-## Dependencias [#dependencias]
-
-El paquete `com.pandora.modulo.camara` declara actualmente:
-
-| Módulo | Versión mínima declarada |
-| ------ | ------------------------ |
-| Motor  | 1.2.7.5                  |
-| Núcleo | 1.3.7.4                  |
-| Cámara | 1.1.2.11                 |
-
-fileciteturn411file0
-
-## Requisitos de integración [#requisitos-de-integración]
-
-* El componente `Camara` trabaja junto a una `Camera` de Unity en el mismo `GameObject`.
-* El módulo contiene código de editor y ejecución continua (`[ExecuteAlways]`).
-* El sistema de difuminado requiere recursos de render adicionales y debe configurarse según el presupuesto gráfico.
-
-## Limitaciones a tener en cuenta [#limitaciones-a-tener-en-cuenta]
-
-El difuminado puede aumentar coste de render y memoria. `Resolucion`, `RegionDifuminada` y `actualizacionMax` existen precisamente para limitar ese coste. fileciteturn419file0
+Esta página establecerá los requisitos, dependencias, versiones compatibles y limitaciones conocidas de `Cid`.
 
 
 # Fundamentos (/docs/dev/v1/fundamentos)
@@ -2791,20 +2666,32 @@ Al cambiar de estado, Freya llama a `Salir()` en el estado anterior y a `Iniciar
 
 Código: [Freya.cs](https://github.com/Nervelink/kings-origin/blob/main/src/Assets/Pandora/Logica/Nucleo/Freya/Freya.cs).
 
-## Batalla y puntos de acción [#batalla-y-puntos-de-acción]
+## Actuación normal en salas de batalla [#actuación-normal-en-salas-de-batalla]
 
-`BatallaEstadoFreya` implementa un flujo de actuación basado en puntos de acción (PA). Al iniciarse, recopila aliados y enemigos de la sala, crea un acumulador por unidad y se suscribe a los eventos de altas y bajas para mantener la colección sincronizada.
+El flujo normal de `Sala` llama a `freya.Actualizar()` sin parámetros. En `Freya`, esa llamada delega en el estado actual mediante `Actualizar()`; el parámetro opcional `bloque` de `EstadoFreya.Actualizar(bool bloque = false)` toma por tanto su valor predeterminado: `false`.
 
-En su actualización:
+En `BatallaEstadoFreya`, ese camino ejecuta `ActualizacionPorSegundo()`. El método acumula tiempo hasta alcanzar el intervalo de acción —`_intervaloAccion`, inicializado a 0,5 segundos— y después:
 
-1. acumula PA en función del tiempo y la ganancia calculada para cada unidad;
-2. descarta unidades nulas o derrotadas;
-3. busca unidades vivas cuyo acumulador haya alcanzado el umbral;
-4. consume el PA antes de llamar a `Unidad.Actuar()`;
-5. limita a ocho las acciones procesadas por actualización;
-6. evita que una unidad actúe más de una vez en ese mismo frame.
+1. recorre las unidades desde el índice de turno actual;
+2. selecciona la primera unidad viva;
+3. llama a `Unidad.Actuar()`;
+4. mueve el índice a la siguiente posición;
+5. elimina las referencias de unidades derrotadas y corrige el índice.
 
-El umbral de PA es 1 y el acumulador tiene un máximo de 10. Estos valores pertenecen a la implementación actual de `BatallaEstadoFreya`; no son parámetros universales de todas las salas.
+Por tanto, el comportamiento normal implementado en la ruta habitual es una actuación secuencial por intervalo, no el procesamiento de varias unidades con puntos de acción en un mismo frame.
+
+## Ruta alternativa basada en puntos de acción [#ruta-alternativa-basada-en-puntos-de-acción]
+
+`BatallaEstadoFreya` también contiene `ActualizarBloque()`, seleccionada por el override cuando se invoca `Actualizar(true)`. Esa ruta mantiene un acumulador de puntos de acción por unidad y:
+
+* acumula PA según el tiempo y la velocidad de cada unidad;
+* descarta unidades nulas o derrotadas;
+* permite actuar a unidades cuyo acumulador haya alcanzado el umbral;
+* consume el PA antes de llamar a `Unidad.Actuar()`;
+* limita a ocho las acciones procesadas por actualización;
+* evita que una unidad actúe más de una vez en ese frame.
+
+El umbral de PA es 1 y el acumulador tiene un máximo de 10. Esta ruta está implementada, pero la llamada normal de Freya descrita en la sección anterior no la activa.
 
 ## Modo local y modo de ataque a distancia [#modo-local-y-modo-de-ataque-a-distancia]
 
@@ -2833,6 +2720,8 @@ Al cambiar el combate valida, al menos:
 * sala vacía y sala con una o varias unidades;
 * transición de Local a Global y vuelta;
 * entrada, salida y muerte de una unidad durante el combate;
+* rotación del índice de actuación y eliminación de unidades muertas;
+* ruta normal y ruta alternativa de puntos de acción;
 * habilidad pasiva, activa, sin maná y con acciones pendientes;
 * ataque de objetivo único y ataque multiobjetivo;
 * unidad sin prefab de proyectil o sin objetivo válido;
@@ -4741,253 +4630,102 @@ Esta página establecerá los requisitos, dependencias, versiones compatibles y 
 Texto aquí.
 
 
-# Fundamentos (/docs/cid/v1/fundamentos)
+# Fundamentos (/docs/camara/v1/fundamentos)
 
 
 
-Esta página será el punto de partida para explicar la arquitectura y los conceptos principales de `Cid`.
+Esta página será el punto de partida para explicar la arquitectura y los conceptos principales de `Cámara`.
 
 
-# Guías (/docs/cid/v1/guias)
-
-
-
-Esta página reunirá los workflows y procedimientos recomendados para trabajar con `Cid`.
-
-
-# Inicio Rápido (/docs/cid/v1)
+# Guías (/docs/camara/v1/guias)
 
 
 
-<Callout title="Documentación en preparación" type="info">
-  Esta sección define la estructura base de `Cid`. El contenido específico se añadirá dentro de `Contenido`.
+Esta página reunirá los workflows y procedimientos recomendados para trabajar con `Cámara`.
+
+
+# Inicio Rápido (/docs/camara/v1)
+
+
+
+<Callout title="Qué es Cámara" type="info">
+  `Cámara` es un módulo de Pandora Crystal orientado a controlar la posición, rotación, proyección y transición de cámaras, además de proporcionar herramientas para difuminado de obstáculos, depuración y distintos estilos de vista.
 </Callout>
 
-<Cards>
-  <Card title="Fundamentos" href="/docs/cid/v1/fundamentos">
-    Conceptos y arquitectura de Cid.
-  </Card>
+El núcleo del módulo gira alrededor de `Camara`: recibe una `VistaCamara`, calcula su posición y dirección, aplica transiciones y suavizado y actualiza las propiedades de la `Camera` de Unity. La implementación también integra un algoritmo de difuminado para generar una `RenderTexture` auxiliar. fileciteturn411file0
 
-  <Card title="Guías" href="/docs/cid/v1/guias">
-    Workflows prácticos.
-  </Card>
-
-  <Card title="Referencia" href="/docs/cid/v1/referencia">
-    API y detalles técnicos.
-  </Card>
-</Cards>
-
-
-# Preguntas frecuentes (/docs/cid/v1/preguntas-frecuentes)
-
-
-
-Esta página reunirá las dudas habituales sobre instalación, arquitectura, uso y limitaciones de `Cid`.
-
-
-# Referencia (/docs/cid/v1/referencia)
-
-
-
-Esta página será la entrada de la referencia técnica de `Cid`: tipos, API, propiedades y detalles de implementación.
-
-
-# Requisitos (/docs/cid/v1/requisitos)
-
-
-
-Esta página establecerá los requisitos, dependencias, versiones compatibles y limitaciones conocidas de `Cid`.
-
-
-# Arquitectura (/docs/camara/v1/fundamentos/arquitectura)
-
-
-
-`Camara` actúa como orquestador. Mantiene una `VistaCamara` activa, calcula posición y dirección, aplica transiciones, suavizado y cambios de proyección, y coordina el render auxiliar utilizado por el difuminado. fileciteturn412file0
+## Arquitectura [#arquitectura]
 
 ```text
-VistaCamara
-    ↓
 Camara
-├── posición
-├── rotación
-├── proyección
-├── transición
-├── suavizado
-└── difuminado
+├── VistaCamara
+│   └── Tipo de vista
+│       ├── Posición
+│       ├── Dirección
+│       ├── Proyección
+│       └── Dimensiones / FOV
+│
+├── Movimiento
+│   ├── Transición
+│   ├── Suavizado de posición
+│   └── Suavizado de rotación
+│
+├── Difuminado
+│   ├── Configuración
+│   ├── Algoritmo
+│   └── RenderTexture auxiliar
+│
+└── Herramientas
+    ├── Debug
+    ├── Extensiones
+    └── Editor
 ```
 
-La arquitectura separa las decisiones de la vista de la ejecución física de la cámara. Esto permite reutilizar una misma implementación para cámara normal, minimapa, combate u otros estilos declarados por el módulo. fileciteturn411file0
-
-
-# Difuminado (/docs/camara/v1/fundamentos/difuminado)
-
-
-
-El módulo genera una `RenderTexture` auxiliar y ejecuta un algoritmo de difuminado para ocultar o suavizar elementos de la escena cuando interfieren con la vista. `Camara` expone la textura mediante `VentanaDifuminada` y controla cuándo necesita actualizarse. fileciteturn414file0
-
-El flujo es:
-
-```text
-Camera
-  ↓
-RenderTexture
-  ↓
-IAlgoritmoDifuminado
-  ↓
-VentanaDifuminada
-```
-
-La implementación actual utiliza `AlgoritmoDifuminado.DifuminadoEscalable`, respaldado por `AlgoritmoEscalable`, y dispone de configuración específica para el algoritmo. fileciteturn418file0
-
-## Coste [#coste]
-
-El difuminado implica renderizado adicional. `Resolucion`, `RegionDifuminada` y `actualizacionMax` permiten limitar coste de memoria y frecuencia de actualización. No conviene ejecutarlo a máxima resolución y máxima frecuencia cuando la escena no lo necesita.
-
-
-# Fundamentos (/docs/camara/v1/fundamentos/index)
-
-
-
-En esta sección se explica cómo `Camara` combina vistas, transiciones, suavizado, proyección y difuminado.
+## Capacidades principales [#capacidades-principales]
 
 <Cards>
-  <Card title="Arquitectura" href="/docs/camara/v1/fundamentos/arquitectura">
-    Modelo general del módulo.
-  </Card>
-
   <Card title="Vistas" href="/docs/camara/v1/fundamentos/vistas">
-    Contextos reutilizables de cámara.
+    Define dónde mira la cámara, cómo se mueve y qué propiedades de proyección utiliza.
   </Card>
 
-  <Card title="Transiciones" href="/docs/camara/v1/fundamentos/transiciones">
-    Cambios inmediatos e interpolados.
+  <Card title="Transiciones y suavizado" href="/docs/camara/v1/fundamentos/transiciones">
+    Cambia entre vistas de forma inmediata o interpolada.
   </Card>
 
   <Card title="Difuminado" href="/docs/camara/v1/fundamentos/difuminado">
-    Render auxiliar para obstáculos.
+    Oculta obstáculos entre la cámara y la escena mediante una textura auxiliar y un algoritmo de difuminado.
+  </Card>
+
+  <Card title="Referencia API" href="/docs/camara/v1/referencia">
+    Consulta 
+
+    `Camara`
+
+    , algoritmos, configuraciones, estructuras y tipos auxiliares.
   </Card>
 </Cards>
 
-
-# Proyección y propiedades (/docs/camara/v1/fundamentos/proyeccion-y-propiedades)
-
-
-
-La vista activa determina si la cámara trabaja en proyección ortográfica o perspectiva. `Camara` aplica este dato sobre la `Camera` de Unity y actualiza `orthographicSize` o `fieldOfView` según corresponda. fileciteturn414file0
-
-```text
-Vista
- ├── Ortográfica → dimension → orthographicSize
- └── Perspectiva  → FOV       → fieldOfView
-```
-
-Durante una transición, las propiedades pueden interpolarse hasta alcanzar el valor de la vista destino. Esto evita que cambiar de perspectiva a ortográfica implique necesariamente un salto visual.
-
-
-# Suavizado (/docs/camara/v1/fundamentos/suavizado)
-
-
-
-`Camara` admite dos estrategias de suavizado para la posición: `Lineal` y `Progresivo`. La rotación utiliza interpolación esférica. fileciteturn414file0
-
-| Tipo         | Uso                                  |
-| ------------ | ------------------------------------ |
-| `Lineal`     | Interpolación basada en velocidad    |
-| `Progresivo` | `SmoothDamp` con tiempo de respuesta |
-
-Además, la cámara puede extrapolar posición y rotación cuando la configuración lo requiere. Estas opciones deben utilizarse con criterio: la extrapolación puede hacer que la cámara anticipe un objetivo que todavía no se ha confirmado.
-
-`velLineal`, `tiempoProgresivo` y `velSuavizado` controlan respectivamente la respuesta de posición lineal, posición progresiva y rotación.
-
-
-# Transiciones (/docs/camara/v1/fundamentos/transiciones)
-
-
-
-`CambiarVista(VistaCamara vista, float duracion)` permite cambiar la vista de forma instantánea o mediante una transición temporal. La clase guarda la posición y dirección iniciales y calcula la interpolación hasta el objetivo. fileciteturn414file0
-
-```text
-Vista A
-  ↓
-posición / dirección inicial
-  ↓
-transición
-  ↓
-Vista B
-```
-
-Una duración de `0` aplica el cambio directamente. Una duración positiva utiliza interpolación de posición y rotación.
-
-La transición es independiente del suavizado posterior: primero se resuelve el cambio de vista y después la cámara puede seguir suavizando posición o rotación según la configuración.
-
-
-# Vistas (/docs/camara/v1/fundamentos/vistas)
-
-
-
-Una `VistaCamara` representa una configuración lógica de cámara. `Camara` la activa y consulta para obtener posición, dirección y propiedades de proyección.
-
-El flujo conceptual es:
-
-```text
-VistaCamara
-   ↓
-ActivarVista()
-   ↓
-ObtenerPosicion()
-ObtenerDireccion()
-   ↓
-Camara
-```
-
-Una vista puede representar diferentes contextos del juego: cámara normal, minimapa, combate u otros estilos. El módulo se diseñó precisamente alrededor de esta separación de estilos. fileciteturn411file0
-
-La ventaja es que cambiar de vista no obliga a reemplazar el componente `Camara`; se cambia el proveedor de posición, dirección y propiedades.
-
-
-# Cambiar de vista (/docs/camara/v1/guias/cambiar-vista)
-
-
-
-La API central es `CambiarVista`.
-
-```csharp
-camara.CambiarVista(vistaCombate, 0.35f);
-```
-
-Una duración de `0` hace el cambio inmediatamente. Una duración positiva conserva la posición y dirección de la vista anterior y realiza una transición hacia la nueva. fileciteturn414file0
-
-Para una transición de juego, la decisión recomendable es separar el evento que cambia el contexto de la cámara de la propia lógica de interpolación.
-
-```text
-Entrar en combate
-       ↓
-Seleccionar vista combate
-       ↓
-CambiarVista(..., duración)
-       ↓
-Camara resuelve transición
-```
-
-
-# Configurar una cámara (/docs/camara/v1/guias/configurar-camara)
-
-
-
-Añade `Camara` al mismo `GameObject` que la `Camera` de Unity.
+## Primer recorrido [#primer-recorrido]
 
 <Steps>
+  <Step>
+    Configura la cámara de Unity y añade 
+
+    `Camara`
+
+     al mismo GameObject.
+  </Step>
+
   <Step>
     Asigna una 
 
     `VistaCamara`
 
-     inicial si quieres que la cámara arranque vinculada a una vista.
+     para definir la posición y dirección objetivo.
   </Step>
 
   <Step>
-    Elige 
+    Selecciona 
 
     `Update`
 
@@ -4995,260 +4733,84 @@ Añade `Camara` al mismo `GameObject` que la `Camera` de Unity.
 
     `LateUpdate`
 
-     en 
-
-    `tipoActualizador`
-
-     según el orden que necesite el resto del juego.
+     según el orden de actualización que necesite la cámara.
   </Step>
 
   <Step>
-    Selecciona el tipo de suavizado y ajusta velocidad de posición y rotación.
+    Elige el tipo de suavizado y ajusta sus parámetros de posición y rotación.
   </Step>
 
   <Step>
-    Configura proyección y propiedades desde la vista activa.
-  </Step>
-
-  <Step>
-    Activa 
-
-    `previsualizar`
-
-     sólo mientras estés ajustando la cámara en el editor.
+    Activa el difuminado únicamente cuando el juego necesite resolver obstáculos entre cámara y objetivo.
   </Step>
 </Steps>
 
-`Camara` está marcado con `[ExecuteAlways]`, por lo que parte de su comportamiento también puede ejecutarse fuera del modo Play. fileciteturn414file0
+## Versión y dependencias [#versión-y-dependencias]
 
+La versión declarada actualmente por el paquete es **1.1.2.11**. Depende de `Motor 1.2.7.5` y `Núcleo 1.3.7.4`. fileciteturn411file0
 
-# Configurar el difuminado (/docs/camara/v1/guias/configurar-difuminado)
+## Qué leer después [#qué-leer-después]
 
+[Requisitos](/docs/camara/v1/requisitos) → [Fundamentos](/docs/camara/v1/fundamentos) → [Guías](/docs/camara/v1/guias) → [Referencia](/docs/camara/v1/referencia)
 
 
-El difuminado utiliza una `RenderTexture` auxiliar y el algoritmo escalable disponible actualmente. fileciteturn414file0
+# Preguntas frecuentes (/docs/camara/v1/preguntas-frecuentes)
 
-Los controles principales son:
 
-| Propiedad                 | Objetivo                                |
-| ------------------------- | --------------------------------------- |
-| `Algoritmo`               | Selecciona la estrategia de difuminado  |
-| `ConfiguracionDifuminado` | Define los parámetros del algoritmo     |
-| `Resolucion`              | Reduce el tamaño de la textura auxiliar |
-| `RegionDifuminada`        | Limita la zona procesada                |
-| `actualizacionMax`        | Limita la frecuencia de actualización   |
 
-Para una cámara de gameplay, empieza con la región estrictamente necesaria y una resolución reducida. Aumenta el coste sólo cuando el resultado visual lo justifique.
+### ¿Puedo cambiar de cámara sin reemplazar el componente? [#puedo-cambiar-de-cámara-sin-reemplazar-el-componente]
 
-<Callout title="Rendimiento" type="warn">
-  El difuminado añade trabajo de renderizado. No debe tratarse como una propiedad gratuita de la cámara.
-</Callout>
+Sí. La arquitectura está pensada alrededor de una `VistaCamara` activa. `CambiarVista` permite sustituirla manteniendo el mismo controlador.
 
+### ¿Qué diferencia hay entre transición y suavizado? [#qué-diferencia-hay-entre-transición-y-suavizado]
 
-# Crear una vista (/docs/camara/v1/guias/crear-vista)
+La transición describe el cambio entre dos vistas durante un intervalo. El suavizado controla cómo la cámara sigue o alcanza su objetivo una vez resuelta la vista.
 
+### ¿Qué hace `LateUpdate`? [#qué-hace-lateupdate]
 
+Permite actualizar la cámara después del `Update`, útil cuando otros sistemas modifican objetivos o transforms durante `Update`.
 
-Una vista debe encapsular la decisión de cámara y no la lógica general del componente `Camara`.
+### ¿El difuminado es gratuito? [#el-difuminado-es-gratuito]
 
-```text
-Contexto del juego
-      ↓
-VistaCamara
-      ├── posición
-      ├── dirección
-      ├── proyección
-      └── propiedades
-            ↓
-          Camara
-```
+No. Usa una `RenderTexture` auxiliar y procesamiento adicional. La resolución, región y frecuencia de actualización deben ajustarse al presupuesto gráfico. fileciteturn419file0
 
-Esto permite tener varias vistas para un mismo `Camara`, por ejemplo gameplay, combate, minimapa o una vista especial para una habilidad.
+### ¿Puedo usar Cámara para un minimapa o combate? [#puedo-usar-cámara-para-un-minimapa-o-combate]
 
-La implementación de `Camara` activa y desactiva la vista anterior cuando se cambia de una a otra. fileciteturn414file0
+Sí. El manifiesto del módulo contempla distintos estilos de cámara, incluyendo cámara normal, minimapa y combate. fileciteturn411file0
 
 
-# Depurar una cámara (/docs/camara/v1/guias/depurar-camara)
+# Referencia (/docs/camara/v1/referencia)
 
 
 
-Cuando una cámara no responde como esperas, comprueba primero la vista activa y después el ciclo de actualización.
+Esta página será la entrada de la referencia técnica de `Cámara`: tipos, API, propiedades y detalles de implementación.
 
-```text
-¿Hay VistaCamara?
-   ↓ sí
-¿Está activa?
-   ↓ sí
-¿Update o LateUpdate?
-   ↓
-¿La posición cambia?
-   ↓
-¿El suavizado está alterando el resultado?
-   ↓
-¿El problema aparece sólo con difuminado?
-```
 
-`previsualizar` permite visualizar la región del difuminado y modificarla desde el editor. `DebugCamaraExtension` y las utilidades del módulo están diseñadas para facilitar inspección y diagnóstico. fileciteturn413file0
+# Requisitos (/docs/camara/v1/requisitos)
 
 
-# Guías (/docs/camara/v1/guias/index)
 
+## Dependencias [#dependencias]
 
+El paquete `com.pandora.modulo.camara` declara actualmente:
 
-<Cards>
-  <Card title="Configurar una cámara" href="/docs/camara/v1/guias/configurar-camara">
-    Configuración inicial.
-  </Card>
+| Módulo | Versión mínima declarada |
+| ------ | ------------------------ |
+| Motor  | 1.2.7.5                  |
+| Núcleo | 1.3.7.4                  |
+| Cámara | 1.1.2.11                 |
 
-  <Card title="Crear una vista" href="/docs/camara/v1/guias/crear-vista">
-    Vistas reutilizables.
-  </Card>
+fileciteturn411file0
 
-  <Card title="Cambiar de vista" href="/docs/camara/v1/guias/cambiar-vista">
-    Transiciones entre contextos.
-  </Card>
+## Requisitos de integración [#requisitos-de-integración]
 
-  <Card title="Configurar el difuminado" href="/docs/camara/v1/guias/configurar-difuminado">
-    Ajuste de coste y calidad.
-  </Card>
+* El componente `Camara` trabaja junto a una `Camera` de Unity en el mismo `GameObject`.
+* El módulo contiene código de editor y ejecución continua (`[ExecuteAlways]`).
+* El sistema de difuminado requiere recursos de render adicionales y debe configurarse según el presupuesto gráfico.
 
-  <Card title="Depurar una cámara" href="/docs/camara/v1/guias/depurar-camara">
-    Diagnóstico.
-  </Card>
-</Cards>
+## Limitaciones a tener en cuenta [#limitaciones-a-tener-en-cuenta]
 
-
-# AlgoritmoEscalable (/docs/camara/v1/referencia/algoritmo-escalable)
-
-
-
-`AlgoritmoEscalable` implementa la estrategia `DifuminadoEscalable` utilizada por `Camara`. El árbol de clases incluye también los tipos de comparación y configuración que necesita el algoritmo. fileciteturn418file0
-
-Su responsabilidad es producir la textura auxiliar que representa la región de escena procesada para el difuminado. La selección del algoritmo se realiza mediante `Camara.Algoritmo` y la configuración se inyecta mediante `Camara.ConfiguracionDifuminado`.
-
-
-# Camara (/docs/camara/v1/referencia/camara)
-
-
-
-`Pandora.Camara.Camara` es el componente central del módulo. Está marcado con `[ExecuteAlways]` y mantiene la vista activa, la actualización, el suavizado y el sistema de difuminado. fileciteturn419file0
-
-## Propiedades principales [#propiedades-principales]
-
-| Propiedad          | Función                                     |
-| ------------------ | ------------------------------------------- |
-| `vista`            | Vista activa                                |
-| `tipoActualizador` | `Update` o `LateUpdate`                     |
-| `tipoSuavizado`    | `Lineal` o `Progresivo`                     |
-| `velLineal`        | Velocidad de suavizado lineal               |
-| `tiempoProgresivo` | Tiempo de `SmoothDamp`                      |
-| `velSuavizado`     | Velocidad de rotación                       |
-| `extrapolarPos`    | Extrapolación de posición                   |
-| `extrapolarRot`    | Extrapolación de rotación                   |
-| `actualizacionMax` | Límite de actualización del difuminado      |
-| `previsualizar`    | Previsualización de la región de difuminado |
-
-## API [#api]
-
-```csharp
-void CambiarVista(VistaCamara vista, float duracion = 0f)
-void CambiarVista(GameObject go)
-void ResetearPosActual()
-void ResetearRotActual()
-bool ActualizacionDifuminadoNecesario()
-```
-
-`VentanaDifuminada`, `Resolucion`, `RegionDifuminada` y `RegionNormalizada` exponen el estado de render auxiliar y su región de procesamiento. fileciteturn419file0
-
-
-# ConfiguracionDifuminado (/docs/camara/v1/referencia/configuracion-difuminado)
-
-
-
-`ConfiguracionDifuminado` representa la configuración que recibe el algoritmo seleccionado por `Camara`.
-
-La arquitectura permite que el componente de cámara no dependa de parámetros concretos de cada algoritmo: `Camara` selecciona una estrategia y entrega la configuración a `IAlgoritmoDifuminado`. fileciteturn419file0
-
-Para la implementación actual, la estrategia disponible es `DifuminadoEscalable`.
-
-
-# ConfiguracionDifuminadoAlgoritmoEscalable (/docs/camara/v1/referencia/configuracion-escalable)
-
-
-
-La configuración específica permite ajustar el algoritmo sin introducir esos parámetros directamente en `Camara`. El árbol del módulo mantiene separadas `ConfiguracionDifuminado` y `ConfiguracionDifuminadoAlgoritmoEscalable`, siguiendo esa separación de responsabilidades. fileciteturn418file0
-
-La recomendación es mantener estos valores asociados al perfil de cámara o al contexto visual, no modificarlos continuamente desde gameplay salvo que exista una razón concreta.
-
-
-# Enums y tipos (/docs/camara/v1/referencia/enum-y-tipos)
-
-
-
-El módulo mantiene sus enums separados de las clases de comportamiento. Entre los tipos presentes están:
-
-| Tipo                  | Propósito                                             |
-| --------------------- | ----------------------------------------------------- |
-| `AlgoritmoDifuminado` | Estrategia de difuminado                              |
-| `DatosAuxiliares`     | Datos auxiliares de cálculo                           |
-| `EjesCamara`          | Ejes utilizados por la cámara                         |
-| `EstadoBtn`           | Estado de controles asociados                         |
-| `EstadoCamara`        | Estado lógico de la cámara                            |
-| `TipoAlgoritmoCamara` | Clasificación del algoritmo de cámara                 |
-| `TipoEntrada`         | Tipo de entrada utilizado por herramientas del módulo |
-
-Estos tipos permiten separar configuración y estado de la lógica ejecutora y aparecen agrupados bajo `Mono/Enums`. fileciteturn415file0
-
-
-# Referencia (/docs/camara/v1/referencia/index)
-
-
-
-La referencia describe la superficie pública y las piezas internas que determinan el comportamiento del módulo.
-
-<Cards>
-  <Card title="Camara" href="/docs/camara/v1/referencia/camara">
-    Controlador principal.
-  </Card>
-
-  <Card title="VistaCamara" href="/docs/camara/v1/referencia/vista-camara">
-    Contrato de vista.
-  </Card>
-
-  <Card title="Difuminado" href="/docs/camara/v1/referencia/algoritmo-escalable">
-    Algoritmo y configuración.
-  </Card>
-
-  <Card title="Tipos" href="/docs/camara/v1/referencia/enum-y-tipos">
-    Enums y estructuras.
-  </Card>
-</Cards>
-
-
-# PosicionCamara (/docs/camara/v1/referencia/posicion-camara)
-
-
-
-`PosicionCamara` forma parte de las estructuras auxiliares del módulo. Se utiliza para transportar información de posición de forma separada de la lógica de render y del controlador principal. El proyecto mantiene estas estructuras bajo `Mono/Estructuras`, junto a `CajaDebugCamara`. fileciteturn415file0
-
-Separar los datos de posición de la implementación permite reutilizar configuraciones y herramientas de editor sin acoplarlas al componente `Camara`.
-
-
-# VistaCamara (/docs/camara/v1/referencia/vista-camara)
-
-
-
-`VistaCamara` representa el contexto lógico que `Camara` utiliza para determinar posición, dirección y propiedades. La implementación central activa y desactiva la vista y consulta su tipo durante cada actualización. fileciteturn414file0
-
-En términos de arquitectura, la vista debe responder a:
-
-* posición objetivo;
-* dirección objetivo;
-* tipo de proyección;
-* dimensiones o FOV;
-* si posición, rotación y propiedades deben suavizarse.
-
-Esto permite que el componente `Camara` permanezca estable mientras el contexto cambia.
+El difuminado puede aumentar coste de render y memoria. `Resolucion`, `RegionDifuminada` y `actualizacionMax` existen precisamente para limitar ese coste. fileciteturn419file0
 
 
 # Cargar los datos (/docs/misiones/v1/guias/cargar-datos)
@@ -5324,6 +4886,46 @@ El paquete reserva la ruta `Assets/Pandora/Datos/Misiones/` para los datos y la 
 </Callout>
 
 La recomendación es mantener las definiciones de misión como datos y separar posteriormente la evaluación de objetivos, el estado de la misión y las recompensas en sistemas de runtime.
+
+
+# DatosMisiones (/docs/misiones/v1/referencia/datos-misiones)
+
+
+
+`DatosMisiones` pertenece al espacio `Pandora.Misiones` y hereda de `IDatos` proporcionado por `Pandora.Motor`. fileciteturn453file0
+
+## API disponible [#api-disponible]
+
+| Miembro    | Tipo                   | Función                                                             |
+| ---------- | ---------------------- | ------------------------------------------------------------------- |
+| `I`        | `DatosMisiones`        | Obtiene la instancia cargada desde `Resources/Datos/DatosMisiones`. |
+| `Cargar()` | `static DatosMisiones` | Solicita una copia mediante `IDatos.Cargar<DatosMisiones>()`.       |
+
+## Instancia global [#instancia-global]
+
+```csharp
+DatosMisiones datos = DatosMisiones.I;
+```
+
+La propiedad utiliza una caché estática y, si todavía no existe, carga el recurso mediante `Resources.Load`. fileciteturn453file0
+
+## Carga independiente [#carga-independiente]
+
+```csharp
+DatosMisiones datos = DatosMisiones.Cargar();
+```
+
+Este método delega en el sistema genérico de `IDatos`. fileciteturn453file0
+
+## Inicialización de editor [#inicialización-de-editor]
+
+En el editor, el módulo registra `IDatos.Inicializar<DatosMisiones>()` y declara como ruta predeterminada:
+
+```text
+Assets/Pandora/Datos/Misiones/Resources
+```
+
+Esto forma parte del tooling de datos; no es una operación que el gameplay deba repetir manualmente. fileciteturn453file0
 
 
 # Arquitectura (/docs/misiones/v1/fundamentos/arquitectura)
@@ -5404,44 +5006,850 @@ La carga utiliza `Resources.Load` y devuelve el recurso `DatosMisiones` existent
 </Callout>
 
 
-# DatosMisiones (/docs/misiones/v1/referencia/datos-misiones)
+# API Nix (/docs/nix/v1/referencia/api-nix)
 
 
 
-`DatosMisiones` pertenece al espacio `Pandora.Misiones` y hereda de `IDatos` proporcionado por `Pandora.Motor`. fileciteturn453file0
+# API Nix [#api-nix]
 
-## API disponible [#api-disponible]
+Nix es el controlador visual MonoBehaviour que conecta UI Toolkit con el motor lógico Terminal. Requiere PanelRenderer mediante RequireComponent.
 
-| Miembro    | Tipo                   | Función                                                             |
-| ---------- | ---------------------- | ------------------------------------------------------------------- |
-| `I`        | `DatosMisiones`        | Obtiene la instancia cargada desde `Resources/Datos/DatosMisiones`. |
-| `Cargar()` | `static DatosMisiones` | Solicita una copia mediante `IDatos.Cargar<DatosMisiones>()`.       |
+## Propiedades [#propiedades]
 
-## Instancia global [#instancia-global]
+<TypeTable
+  type="{
+  Terminal: {
+    type: 'Terminal',
+    description: 'Acceso directo al motor lógico asociado a la vista actual. Puede ser null antes de construir la vista.',
+  },
+  ConFoco: {
+    type: 'static bool',
+    description: 'Indica si el campo de entrada de Nix tiene el foco. El estado es estático.',
+  },
+}"
+/>
+
+## Métodos públicos [#métodos-públicos]
+
+<TypeTable
+  type="{
+  ForzarFoco: {
+    type: 'void ForzarFoco()',
+    description: 'Programa el foco del campo de entrada y selecciona su contenido.',
+  },
+  ObtenerVista: {
+    type: 'VistaTerminal ObtenerVista()',
+    description: 'Devuelve la vista actual.',
+  },
+  Activador: {
+    type: 'TerminalActivador Activador()',
+    description: 'Devuelve el activador de la terminal.',
+  },
+}"
+/>
+
+## Ciclo de vida visual [#ciclo-de-vida-visual]
+
+Nix registra el callback de recarga de PanelRenderer. Cuando recibe un árbol visual nuevo, comprueba su versión, valida que haya contenido y que exista TerminalConfig, crea VistaTerminal y localiza los elementos game-window e input-field.
+
+No llames a la construcción de vista por separado sin comprender ese ciclo.
+
+
+# API Terminal (/docs/nix/v1/referencia/api-terminal)
+
+
+
+# API Terminal [#api-terminal]
+
+Terminal es el motor lógico de Nix. Cada instancia mantiene su registro, tokenizador, analizador, inyector e historial.
+
+## Propiedades [#propiedades]
+
+<TypeTable
+  type="{
+  AnalisisComando: {
+    type: 'AnalisisComando',
+    description: 'Motor que analiza el nombre y los argumentos de una entrada.',
+  },
+  Entradas: {
+    type: 'IReadOnlyList<TerminalEntrada>',
+    description: 'Historial visible de la terminal.',
+  },
+  Registro: {
+    type: 'RegistroComando',
+    description: 'Catálogo de comandos, activación y caché de instancias.',
+  },
+  Inyector: {
+    type: 'Inyector',
+    description: 'Fábricas de dependencias para parámetros marcados con Injectar.',
+  },
+  Sugeridor: {
+    type: 'RegistroSugerencia',
+    description: 'Registro de proveedores de sugerencias.',
+  },
+  Tokenizador: {
+    type: 'Tokenizador',
+    description: 'Análisis y conversión de tokens.',
+  },
+  ResaltadorNucleo: {
+    type: 'TerminalResaltadorNucleo',
+    description: 'Construcción del resaltado sintáctico de una entrada.',
+  },
+  EntradasSilenciadas: {
+    type: 'HashSet<string>',
+    description: 'Entradas cuyo error no debe mostrarse normalmente.',
+  },
+}"
+/>
+
+## Constructor [#constructor]
 
 ```csharp
-DatosMisiones datos = DatosMisiones.I;
+public Terminal(
+    PaletaResaltadores pR = null,
+    int maxEntrada = 1000)
 ```
 
-La propiedad utiliza una caché estática y, si todavía no existe, carga el recurso mediante `Resources.Load`. fileciteturn453file0
+El constructor configura el inyector, escanea comandos, prepara objetivos y sugerencias, crea analizadores y construye el ejecutor. El valor predeterminado del historial es 1000 entradas.
 
-## Carga independiente [#carga-independiente]
+## Métodos [#métodos]
+
+<TypeTable
+  type="{
+  Limpiar: {
+    type: 'void Limpiar()',
+    description: 'Vacía el historial y emite alLimpiar.',
+  },
+  Log: {
+    type: 'void Log(string texto, Color? color = null, CategoriaLog cat = CategoriaLog.Log)',
+    description: 'Añade una entrada al historial. Si se alcanza el máximo, elimina la más antigua.',
+  },
+  CrearTemporal: {
+    type: 'HandleTemporal CrearTemporal(string texto, Color? color = null)',
+    description: 'Añade una línea temporal y devuelve un handle para actualizarla.',
+  },
+  ActualizarTemporal: {
+    type: 'void ActualizarTemporal(HandleTemporal handle, string texto, Color? color = null)',
+    description: 'Actualiza el contenido de una línea temporal existente.',
+  },
+  CerrarTemporal: {
+    type: 'void CerrarTemporal(HandleTemporal handle)',
+    description: 'Deja fija la línea temporal en el historial.',
+  },
+  EliminarUltimaEntrada: {
+    type: 'void EliminarUltimaEntrada()',
+    description: 'Elimina la entrada más reciente.',
+  },
+  Enviar: {
+    type: 'void Enviar(string entrada)',
+    description: 'Emite los eventos de envío, añade el comando al historial y ejecuta el texto.',
+  },
+}"
+/>
+
+Consulta [Eventos](./eventos) para conocer el orden de invocación y los argumentos de cada evento. Recuerda que los eventos de envío ocurren antes de la ejecución.
+
+
+# Atributos (/docs/nix/v1/referencia/atributos)
+
+
+
+# Atributos [#atributos]
+
+## Métodos [#métodos]
+
+<TypeTable
+  type="{
+  Nix: {
+    description: 'Registra el método como comando de la terminal.',
+    type: '[Nix(string nombre = null, bool activo = true)]',
+    default: 'Nombre del método; activo = true',
+  },
+  NixDescripcion: {
+    description: 'Añade la descripción mostrada en la ayuda contextual.',
+    type: '[NixDescripcion(string descripcion)]',
+  },
+  NixEtiqueta: {
+    description: 'Asocia una o varias etiquetas al nombre del comando.',
+    type: '[NixEtiqueta(params string[] etiquetas)]',
+  },
+  NixObjetivo: {
+    description: 'Exige que el comando de instancia reciba un objetivo antes de los argumentos del método.',
+    type: '[NixObjetivo]',
+  },
+}"
+/>
+
+## Parámetros [#parámetros]
+
+<TypeTable
+  type="{
+  Injectar: {
+    description: 'Resuelve el parámetro desde una fábrica registrada en Terminal.Inyector.',
+    type: '[Injectar]',
+  },
+  Sugerencia: {
+    description: 'Añade sugerencias literales o crea un proveedor a partir de un tipo ISugerencia.',
+    type: '[Sugerencia(params string[] valores)] o [Sugerencia(Type tipo)]',
+  },
+}"
+/>
+
+## Proveedores [#proveedores]
+
+<TypeTable
+  type="{
+  SugeridorPara: {
+    description: 'Asocia una clase ISugerencia con un tipo de token. El atributo permite múltiples asociaciones.',
+    type: '[SugeridorPara(Type tipoToken)]',
+  },
+}"
+/>
+
+## Activación inicial [#activación-inicial]
+
+\[Nix("comando", activo: false)] registra el nombre como desactivado inicialmente. El estado se aplica por nombre, de modo que las sobrecargas comparten la activación.
+
+<Callout title="La activación no es autorización" type="warn">
+  Ocultar o desactivar un comando no protege el método frente a otras vías de invocación. Las operaciones sensibles deben validar permisos en su propia lógica.
+</Callout>
+
+
+# Eventos (/docs/nix/v1/referencia/eventos)
+
+
+
+# Eventos [#eventos]
+
+Terminal expone eventos para observar el ciclo de vida de las entradas.
+
+<TypeTable
+  type="{
+  alLimpiar: {
+    description: 'El historial se ha vaciado.',
+    type: 'Action',
+  },
+  alAgregarEntrada: {
+    description: 'Se añade una entrada al historial.',
+    type: 'Action<TerminalEntrada>',
+  },
+  alEnviar: {
+    description: 'Se inicia el envío de una entrada.',
+    type: 'Action',
+  },
+  alEnviarComando: {
+    description: 'Se notifica el texto del comando antes de analizarlo.',
+    type: 'Action<string>',
+  },
+  alActualizarEntrada: {
+    description: 'Se modifica una entrada existente, por ejemplo una temporal.',
+    type: 'Action<int, TerminalEntrada>',
+  },
+  alEliminarEntrada: {
+    description: 'Se elimina una entrada por índice.',
+    type: 'Action<int>',
+  },
+}"
+/>
+
+## Orden de envío [#orden-de-envío]
+
+Enviar(string) notifica alEnviarComando y alEnviar antes de analizar y ejecutar el texto. No existe garantía de que el comando se reconozca o complete correctamente en ese punto.
+
+Utiliza el resultado del ejecutor o el estado específico de la operación para detectar éxito. No uses el evento de envío como confirmación.
+
+## Entradas temporales [#entradas-temporales]
+
+CrearTemporal añade una línea y devuelve un handle. ActualizarTemporal actualiza la misma entrada y CerrarTemporal deja de gestionarla como temporal sin borrarla del historial.
+
+
+# Referencia (/docs/nix/v1/referencia)
+
+
+
+# Referencia [#referencia]
+
+<Cards>
+  <Card title="Atributos" href="/docs/nix/v1/referencia/atributos">
+    Atributos de comandos, parámetros y proveedores.
+  </Card>
+
+  <Card title="Interfaces" href="/docs/nix/v1/referencia/interfaces">
+    Contratos para analizadores y sugerencias.
+  </Card>
+
+  <Card title="Eventos" href="/docs/nix/v1/referencia/eventos">
+    Eventos del motor Terminal y su momento de invocación.
+  </Card>
+
+  <Card title="Tipos de token" href="/docs/nix/v1/referencia/tipos-de-token">
+    Tipos de datos reconocidos por el tokenizador.
+  </Card>
+
+  <Card title="API Terminal" href="/docs/nix/v1/referencia/api-terminal">
+    Propiedades, eventos y operaciones del motor.
+  </Card>
+
+  <Card title="API Nix" href="/docs/nix/v1/referencia/api-nix">
+    Controlador visual, foco y acceso a la vista.
+  </Card>
+</Cards>
+
+Para conocer cómo se utilizan estos elementos, consulta las [guías](/docs/nix/v1/guias). Las firmas exactas deben contrastarse con el código de la versión integrada.
+
+
+# Interfaces (/docs/nix/v1/referencia/interfaces)
+
+
+
+# Interfaces [#interfaces]
+
+## ITokenAnalisis [#itokenanalisis]
+
+Contrato de los analizadores que reconocen y convierten tokens tipados.
 
 ```csharp
-DatosMisiones datos = DatosMisiones.Cargar();
+public interface ITokenAnalisis
+{
+    Type Tipo { get; }
+    EstadoToken AnalizarEstadoToken(string original, Type tipoEsperado = null);
+    object ConvertirValor(string original, Type tipoEsperado = null);
+}
 ```
 
-Este método delega en el sistema genérico de `IDatos`. fileciteturn453file0
+* Tipo identifica el tipo de dato que procesa el analizador.
+* AnalizarEstadoToken determina si la entrada está completa, parcial o es inválida.
+* ConvertirValor produce el valor final del tipo esperado.
 
-## Inicialización de editor [#inicialización-de-editor]
+## ISugerencia [#isugerencia]
 
-En el editor, el módulo registra `IDatos.Inicializar<DatosMisiones>()` y declara como ruta predeterminada:
+```csharp
+public interface ISugerencia
+{
+    IReadOnlyList<string> ObtenerSugerencias(
+        string parcial,
+        Type tipoEsperado = null);
+}
+```
+
+Ofrece candidatos según el texto parcial y el tipo esperado. La sugerencia no reemplaza la conversión ni la validación del analizador.
+
+## IEtiquetaAyuda [#ietiquetaayuda]
+
+Permite que un analizador proporcione una etiqueta/formato legible para mostrar la sintaxis esperada de un argumento.
+
+## IAnalizadorRecursivo [#ianalizadorrecursivo]
+
+Permite que un analizador exponga sub-tokens cuando el valor contiene subelementos, como comandos delimitados u otras estructuras compuestas.
+
+<Callout title="Consulta el contrato actual" type="info">
+  Esta página resume las responsabilidades. Antes de implementar una clase, consulta su firma exacta en el código de Nix y las implementaciones existentes.
+</Callout>
+
+
+# Tipos de token (/docs/nix/v1/referencia/tipos-de-token)
+
+
+
+# Tipos de token [#tipos-de-token]
+
+La implementación incluye analizadores para las siguientes familias:
+
+| Familia       | Tipos                                                                   |
+| ------------- | ----------------------------------------------------------------------- |
+| Primitivos    | bool, char, string                                                      |
+| Numéricos     | int, long, float, double                                                |
+| Enumeraciones | enum, según el tipo esperado                                            |
+| Unity         | Color, Quaternion, Rect                                                 |
+| Vectores      | Vector2, Vector3, Vector2Int, Vector3Int                                |
+| Colecciones   | `List<T>` y listas anidadas cuando el tipo de elemento tiene analizador |
+| Internos      | NombreComando, Objetivo, ComandoDelimitado                              |
+
+## Formatos frecuentes [#formatos-frecuentes]
+
+<Tabs items="['Vectores', 'Colores', 'Colecciones', 'Cadenas']">
+  <Tab value="Vectores">
+     (2, 3) y (2, 3, 4) 
+  </Tab>
+
+  <Tab value="Colores">
+     azul, #3366CC, #3366CCFF o (0.2, 0.4, 0.8, 1) 
+  </Tab>
+
+  <Tab value="Colecciones">
+     \[1, 2, 3] 
+  </Tab>
+
+  <Tab value="Cadenas">
+     "Nombre con espacios" 
+  </Tab>
+</Tabs>
+
+## Límites conocidos [#límites-conocidos]
+
+No presupongas que cualquier clase o struct es compatible. El parser debe tener un analizador registrado para el tipo esperado.
+
+Hay diferencias conocidas entre implementación y tests para los booleanos y comandos delimitados. Consulta [Análisis y tokenización](/docs/nix/v1/fundamentos/analisis-y-tokenizacion) antes de depender de esos formatos.
+
+
+# Abrir la terminal (/docs/nix/v1/guias/abrir-terminal)
+
+
+
+# Abrir la terminal [#abrir-la-terminal]
+
+Nix tiene dos entradas visuales. Utiliza la que corresponda al contexto en el que estés trabajando.
+
+## Desde Unity Editor [#desde-unity-editor]
+
+<Steps>
+  <Step>
+    Abre el proyecto que contiene el módulo Nix.
+  </Step>
+
+  <Step>
+    En la barra superior, selecciona 
+
+    **Nerve Link → Nix**
+
+    .
+  </Step>
+
+  <Step>
+    La ventana se crea mediante EditorTerminalUI y utiliza el asset TerminalSingleton.
+  </Step>
+
+  <Step>
+    Si no aparece, comprueba que el asset de configuración y sus referencias UXML/StyleSheet estén disponibles.
+  </Step>
+</Steps>
+
+## Desde runtime [#desde-runtime]
+
+<Steps>
+  <Step>
+    Añade a la escena el prefab Resources/Nix/NixTerminal.prefab o asegúrate de que se instancia desde el flujo de tu juego.
+  </Step>
+
+  <Step>
+    Comprueba que contiene PanelRenderer y el componente Nix.
+  </Step>
+
+  <Step>
+    Asigna el TerminalConfig correcto y comprueba sus referencias UXML.
+  </Step>
+
+  <Step>
+    Ejecuta la escena y pulsa la tecla configurada (F1 por defecto).
+  </Step>
+</Steps>
+
+## Foco [#foco]
+
+Cuando el campo de entrada tiene foco, Nix marca ConFoco. Los enlaces de teclado comprueban este estado para no ejecutar comandos mientras el usuario está escribiendo en la terminal.
+
+
+# Crear un analizador (/docs/nix/v1/guias/crear-analizador)
+
+
+
+# Crear un analizador [#crear-un-analizador]
+
+Implementa `ITokenAnalisis` para que Nix pueda reconocer y convertir un tipo de argumento propio. El valor de `Tipo` debe identificar el tipo que recibirá el método de comando.
+
+## Contrato [#contrato]
+
+```csharp
+public interface ITokenAnalisis
+{
+    Type Tipo { get; }
+    EstadoToken AnalizarEstadoToken(string original, Type tipoEsperado = null);
+    object ConvertirValor(string original, Type tipoEsperado = null);
+}
+```
+
+## Implementación de ejemplo [#implementación-de-ejemplo]
+
+Este analizador convierte enteros comprendidos entre 0 y 100 en un tipo propio. El constructor recibe el rango, por lo que no tiene un constructor público sin parámetros.
+
+```csharp
+using System;
+using Nvl.Nix;
+
+public readonly struct DatoRango
+{
+    public readonly int Valor;
+
+    public DatoRango(int valor) => Valor = valor;
+}
+
+public sealed class ConvertirDatoRango : ITokenAnalisis
+{
+    private readonly int _minimo;
+    private readonly int _maximo;
+
+    public ConvertirDatoRango(int minimo, int maximo)
+    {
+        _minimo = minimo;
+        _maximo = maximo;
+    }
+
+    public Type Tipo => typeof(DatoRango);
+
+    public EstadoToken AnalizarEstadoToken(
+        string original,
+        Type tipoEsperado = null)
+    {
+        if (string.IsNullOrEmpty(original)) return EstadoToken.Parcial;
+        if (!int.TryParse(original, out int valor)) return EstadoToken.Fallido;
+
+        return valor >= _minimo && valor <= _maximo
+            ? EstadoToken.Completo
+            : EstadoToken.Fallido;
+    }
+
+    public object ConvertirValor(
+        string original,
+        Type tipoEsperado = null)
+    {
+        if (!int.TryParse(original, out int valor) ||
+            valor < _minimo || valor > _maximo)
+        {
+            throw new FormatException($"Valor de rango inválido: {original}");
+        }
+
+        return new DatoRango(valor);
+    }
+}
+```
+
+## Registrar una fábrica [#registrar-una-fábrica]
+
+`RegistroAnalisis` es estático y registra fábricas por tipo de analizador, no por el tipo de dato que convierte. El registro es necesario en el ejemplo anterior porque `ConvertirDatoRango` necesita argumentos en su constructor.
+
+```csharp
+using Nvl.Nix;
+
+// Ejecuta este registro antes de construir las instancias de Terminal.
+RegistroAnalisis.Registrar<ConvertirDatoRango>(
+    () => new ConvertirDatoRango(0, 100));
+```
+
+Al construir `Terminal`, `RegistroAnalisis.CrearAnalizadores()` busca las implementaciones concretas de `ITokenAnalisis` en los ensamblados cargados. Si una implementación tiene un constructor público sin parámetros, puede crearla automáticamente y no necesita una fábrica explícita. Registra una fábrica cuando necesite dependencias o configuración.
+
+La lista de analizadores se crea al construir cada `Terminal`. Registrar una fábrica después no modifica los analizadores de terminales que ya existen.
+
+## Estados y pruebas [#estados-y-pruebas]
+
+Prueba al menos un valor completo dentro del rango, un texto parcial, un valor fuera del rango, una entrada no numérica y la conversión final. Comprueba también el uso del analizador desde un método de comando.
+
+
+# Crear un comando (/docs/nix/v1/guias/crear-comando)
+
+
+
+# Crear un comando [#crear-un-comando]
+
+Un comando es un método C# que el registro descubre mediante el atributo `[Nix]`. Los atributos de Nix se encuentran en el espacio de nombres `Nvl`.
+
+## Método estático [#método-estático]
+
+```csharp title="ComandosGenerales.cs"
+using Nvl;
+using UnityEngine;
+
+public static class ComandosGenerales
+{
+    [Nix("saludar")]
+    [NixDescripcion("Muestra un saludo.")]
+    private static void Saludar(string nombre)
+    {
+        Debug.Log($"Hola, {nombre}");
+    }
+}
+```
+
+Escribe `saludar "Ada Lovelace"`. El parser obtiene el tipo del argumento desde la firma del método. La cadena entre comillas se interpreta como un único argumento.
+
+## Método de instancia [#método-de-instancia]
+
+Los métodos de instancia deben pertenecer a un `MonoBehaviour` concreto.
+
+```csharp title="ControlEnemigo.cs"
+using Nvl;
+using UnityEngine;
+
+public sealed class ControlEnemigo : MonoBehaviour
+{
+    [Nix("curar")]
+    [NixDescripcion("Restaura vida a este enemigo.")]
+    [NixObjetivo]
+    private void Curar(int cantidad)
+    {
+        // Aplicar la curación
+    }
+}
+```
+
+Sin `[NixObjetivo]`, el método se ejecuta en todas las instancias encontradas de ese tipo. Con el atributo, el comando exige un objetivo como primer argumento, antes de los parámetros del método. Por ejemplo: `curar @EnemigoOrco 25`.
+
+El objetivo se consume durante la ejecución y **no forma parte de la firma del método**. En el ejemplo, el método recibe únicamente `cantidad`; no añadas un parámetro `Objetivo` a `Curar`.
+
+## Nombre y sobrecargas [#nombre-y-sobrecargas]
+
+Puedes declarar varias firmas con el mismo nombre para ofrecer sobrecargas. El parser evalúa la entrada frente a las firmas disponibles y selecciona una coincidencia completa.
+
+## Descripción y etiquetas [#descripción-y-etiquetas]
+
+Usa `[NixDescripcion]` para describir el comando y `[NixEtiqueta]` para agrupar nombres mediante etiquetas.
+
+```csharp
+using Nvl;
+
+[Nix("recargar")]
+[NixDescripcion("Recarga el contenido del sistema.")]
+[NixEtiqueta("sistema", "desarrollo")]
+private static void Recargar()
+{
+}
+```
+
+## Registro inicial y registro manual [#registro-inicial-y-registro-manual]
+
+El constructor de `Terminal` escanea los ensamblados que ya están cargados. Si incorporas comandos después de ese escaneo, utiliza `Terminal.Registro.RegistrarTipo(typeof(TipoConComandos))` para registrar explícitamente el tipo.
+
+<Callout title="NixObjetivo en métodos estáticos" type="warn">
+  `[NixObjetivo]` solo tiene efecto en métodos de instancia. Si se aplica a un método estático, el registro emite una advertencia e ignora el atributo.
+</Callout>
+
+
+# Crear sugerencias (/docs/nix/v1/guias/crear-sugerencias)
+
+
+
+# Crear sugerencias [#crear-sugerencias]
+
+Las sugerencias ayudan a descubrir valores posibles mientras se escribe. No sustituyen la validación del analizador.
+
+## Sugerencias literales [#sugerencias-literales]
+
+Usa `[Sugerencia]` en el parámetro para proporcionar valores candidatos. El atributo pertenece al espacio de nombres `Nvl`.
+
+```csharp
+using Nvl;
+
+public static class ComandosModo
+{
+    [Nix("modo")]
+    private static void Modo(
+        [Sugerencia("facil", "normal", "dificil")] string valor)
+    {
+    }
+}
+```
+
+## Proveedor contextual [#proveedor-contextual]
+
+Implementa `ISugerencia` y asocia la clase con un tipo de token mediante `[SugeridorPara]`.
+
+```csharp
+using System;
+using System.Collections.Generic;
+using Nvl;
+using Nvl.Nix;
+
+[SugeridorPara(typeof(string))]
+public sealed class SugerenciasMapa : ISugerencia
+{
+    private static readonly string[] Mapas =
+        { "Bosque", "Desierto", "Ruinas" };
+
+    public IReadOnlyList<string> ObtenerSugerencias(
+        string parcial,
+        Type tipoEsperado = null)
+    {
+        return Array.FindAll(Mapas, mapa =>
+            mapa.StartsWith(parcial, StringComparison.OrdinalIgnoreCase));
+    }
+}
+```
+
+En este ejemplo, `SugeridorPara` se importa desde `Nvl` e `ISugerencia` desde `Nvl.Nix`.
+
+## Registro [#registro]
+
+`RegistroSugerencia` descubre clases concretas que implementan `ISugerencia` y tienen `[SugeridorPara]`. Para instanciar una implementación normal, exige un constructor público sin parámetros. Algunos proveedores internos, como los de nombres de comando y objetivos, se crean mediante constructores específicos.
+
+El registro mantiene un proveedor por tipo de token. Evita declarar varias clases para el mismo `TipoToken`: al registrarlas, una asignación posterior reemplaza la anterior.
+
+## Separación de responsabilidades [#separación-de-responsabilidades]
+
+* `ITokenAnalisis` reconoce y convierte valores.
+* `ISugerencia` propone candidatos.
+* `[Sugerencia]` declara valores o un proveedor para un parámetro.
+* `[SugeridorPara]` asocia un proveedor con un tipo de token.
+
+Un candidato sugerido aún debe ser aceptado por el analizador del parámetro.
+
+
+# Guías (/docs/nix/v1/guias)
+
+
+
+# Guías [#guías]
+
+<Cards>
+  <Card title="Abrir la terminal" href="/docs/nix/v1/guias/abrir-terminal">
+    Accede desde el Editor o desde runtime.
+  </Card>
+
+  <Card title="Crear un comando" href="/docs/nix/v1/guias/crear-comando">
+    Registra métodos estáticos y de instancia.
+  </Card>
+
+  <Card title="Usar parámetros" href="/docs/nix/v1/guias/usar-parametros">
+    Argumentos tipados, sobrecargas e inyección.
+  </Card>
+
+  <Card title="Usar objetivos" href="/docs/nix/v1/guias/usar-objetivos">
+    Dirige comandos a componentes de escena.
+  </Card>
+
+  <Card title="Crear un analizador" href="/docs/nix/v1/guias/crear-analizador">
+    Añade soporte para tipos de argumento propios.
+  </Card>
+
+  <Card title="Crear sugerencias" href="/docs/nix/v1/guias/crear-sugerencias">
+    Proporciona candidatos contextuales.
+  </Card>
+</Cards>
+
+El orden recomendado para una primera integración es abrir la terminal, registrar un comando estático, añadir parámetros y después probar comandos de instancia, objetivos y analizadores personalizados.
+
+
+# Usar objetivos (/docs/nix/v1/guias/usar-objetivos)
+
+
+
+# Usar objetivos [#usar-objetivos]
+
+Los comandos de instancia se ejecutan sobre componentes MonoBehaviour encontrados en la escena.
+
+## Declarar el método [#declarar-el-método]
+
+```csharp
+using Nvl;
+using UnityEngine;
+
+public sealed class ControlEnemigo : MonoBehaviour
+{
+    [Nix("curar")]
+    [NixObjetivo]
+    private void Curar(int cantidad)
+    {
+        // Curar este enemigo
+    }
+}
+```
+
+## Seleccionar un objetivo [#seleccionar-un-objetivo]
+
+Especifica primero el objetivo y después los argumentos del método:
 
 ```text
-Assets/Pandora/Datos/Misiones/Resources
+curar @EnemigoOrco 25
+curar @todos 10
 ```
 
-Esto forma parte del tooling de datos; no es una operación que el gameplay deba repetir manualmente. fileciteturn453file0
+La comparación se realiza por nombre del GameObject. Si varios objetos comparten el mismo nombre, todos los coincidentes pueden recibir la invocación.
+
+## Sin NixObjetivo [#sin-nixobjetivo]
+
+Si omites \[NixObjetivo], el ejecutor invoca el método en todas las instancias encontradas del tipo. No asumas que se elige una instancia automáticamente.
+
+## Límites [#límites]
+
+* El selector utiliza el nombre del GameObject, no un ID ni una ruta jerárquica.
+* @todos significa todas las instancias del tipo registrado para ese comando.
+* Un tipo abstracto no se registra como tipo de instancia.
+* El registro mantiene una caché de instancias y puede invalidarse con InvalidarInstanciaCache(Type).
+
+
+# Usar parámetros (/docs/nix/v1/guias/usar-parametros)
+
+
+
+# Usar parámetros [#usar-parámetros]
+
+Nix interpreta los argumentos según los tipos de la firma del método. El comando no necesita analizar manualmente sus propios parámetros.
+
+## Ejemplo completo [#ejemplo-completo]
+
+Este ejemplo reúne argumentos de Unity, una lista tipada y un parámetro inyectado. Los espacios de nombres importados corresponden a los tipos que utiliza cada parte: los atributos están en `Nvl`, el motor en `Nvl.Nix` y `Vector3` en `UnityEngine`.
+
+```csharp title="ComandosParametros.cs"
+using System.Collections.Generic;
+using System.Linq;
+using Nvl;
+using Nvl.Nix;
+using UnityEngine;
+
+public static class ComandosParametros
+{
+    [Nix("ajustar")]
+    private static void Ajustar(int cantidad, Vector3 posicion, string etiqueta)
+    {
+        Debug.Log($"{etiqueta}: {cantidad} en {posicion}");
+    }
+
+    [Nix("sumar")]
+    private static void Sumar(List<int> valores)
+    {
+        int total = valores.Sum();
+        Debug.Log($"Suma: {total}");
+    }
+
+    [Nix("estado")]
+    private static void Estado([Injectar] Terminal terminal, string sistema)
+    {
+        terminal.Log($"Consultando {sistema}");
+    }
+}
+```
+
+Entradas de ejemplo:
+
+```text
+ajustar 5 (10, 4, 2) "Punto de control"
+sumar [2, 4, 6, 8]
+estado mundo
+```
+
+## Argumentos tipados [#argumentos-tipados]
+
+El tipo de cada argumento se obtiene de la firma del método. Los analizadores incluidos reconocen los tipos compatibles, como números, cadenas, enumeraciones, vectores y colores. Las cadenas con espacios deben escribirse entre comillas.
+
+## Listas [#listas]
+
+El analizador de listas acepta valores entre corchetes. El tipo de elemento se obtiene del parámetro, por lo que `List<int>` valida y convierte cada elemento como un entero. También admite listas anidadas cuando el tipo de elemento tiene un analizador compatible.
+
+## Booleanos [#booleanos]
+
+El conversor actual reconoce `si` y `no`, incluyendo sus prefijos parciales. Algunos tests del repositorio todavía esperan `true` y `false`; esos valores no están implementados por el conversor actual.
+
+## Sobrecargas [#sobrecargas]
+
+Puedes registrar varias firmas bajo un mismo nombre. Nix analiza los argumentos frente a las firmas disponibles y selecciona una coincidencia completa. Evita firmas que acepten indistintamente la misma entrada.
+
+## Parámetros inyectados [#parámetros-inyectados]
+
+Un parámetro marcado con `[Injectar]` no aparece en el texto del comando. Nix lo resuelve desde una fábrica registrada en `Terminal.Inyector`.
+
+La instancia de `Terminal` se registra automáticamente. Para cualquier otro tipo, registra una fábrica antes de invocar el comando. La resolución utiliza el tipo exacto; no busca automáticamente una implementación compatible o una clase derivada.
+
+<Callout title="La inyección no crea servicios por convención" type="warn">
+  Si no existe una fábrica para el tipo del parámetro, el inyector no puede resolverlo. Registra explícitamente el tipo que declara el método y comprueba que la fábrica devuelve una instancia válida.
+</Callout>
 
 
 # Análisis y tokenización (/docs/nix/v1/fundamentos/analisis-y-tokenizacion)
@@ -5984,852 +6392,6 @@ El estado de activación se aplica por nombre de comando. Las sobrecargas que co
 <Callout title="No es un sistema de permisos" type="warn">
   Desactivar u ocultar un comando no protege su método frente a otras vías de invocación. Los comandos sensibles deben validar permisos en su propia lógica.
 </Callout>
-
-
-# Abrir la terminal (/docs/nix/v1/guias/abrir-terminal)
-
-
-
-# Abrir la terminal [#abrir-la-terminal]
-
-Nix tiene dos entradas visuales. Utiliza la que corresponda al contexto en el que estés trabajando.
-
-## Desde Unity Editor [#desde-unity-editor]
-
-<Steps>
-  <Step>
-    Abre el proyecto que contiene el módulo Nix.
-  </Step>
-
-  <Step>
-    En la barra superior, selecciona 
-
-    **Nerve Link → Nix**
-
-    .
-  </Step>
-
-  <Step>
-    La ventana se crea mediante EditorTerminalUI y utiliza el asset TerminalSingleton.
-  </Step>
-
-  <Step>
-    Si no aparece, comprueba que el asset de configuración y sus referencias UXML/StyleSheet estén disponibles.
-  </Step>
-</Steps>
-
-## Desde runtime [#desde-runtime]
-
-<Steps>
-  <Step>
-    Añade a la escena el prefab Resources/Nix/NixTerminal.prefab o asegúrate de que se instancia desde el flujo de tu juego.
-  </Step>
-
-  <Step>
-    Comprueba que contiene PanelRenderer y el componente Nix.
-  </Step>
-
-  <Step>
-    Asigna el TerminalConfig correcto y comprueba sus referencias UXML.
-  </Step>
-
-  <Step>
-    Ejecuta la escena y pulsa la tecla configurada (F1 por defecto).
-  </Step>
-</Steps>
-
-## Foco [#foco]
-
-Cuando el campo de entrada tiene foco, Nix marca ConFoco. Los enlaces de teclado comprueban este estado para no ejecutar comandos mientras el usuario está escribiendo en la terminal.
-
-
-# Crear un analizador (/docs/nix/v1/guias/crear-analizador)
-
-
-
-# Crear un analizador [#crear-un-analizador]
-
-Implementa `ITokenAnalisis` para que Nix pueda reconocer y convertir un tipo de argumento propio. El valor de `Tipo` debe identificar el tipo que recibirá el método de comando.
-
-## Contrato [#contrato]
-
-```csharp
-public interface ITokenAnalisis
-{
-    Type Tipo { get; }
-    EstadoToken AnalizarEstadoToken(string original, Type tipoEsperado = null);
-    object ConvertirValor(string original, Type tipoEsperado = null);
-}
-```
-
-## Implementación de ejemplo [#implementación-de-ejemplo]
-
-Este analizador convierte enteros comprendidos entre 0 y 100 en un tipo propio. El constructor recibe el rango, por lo que no tiene un constructor público sin parámetros.
-
-```csharp
-using System;
-using Nvl.Nix;
-
-public readonly struct DatoRango
-{
-    public readonly int Valor;
-
-    public DatoRango(int valor) => Valor = valor;
-}
-
-public sealed class ConvertirDatoRango : ITokenAnalisis
-{
-    private readonly int _minimo;
-    private readonly int _maximo;
-
-    public ConvertirDatoRango(int minimo, int maximo)
-    {
-        _minimo = minimo;
-        _maximo = maximo;
-    }
-
-    public Type Tipo => typeof(DatoRango);
-
-    public EstadoToken AnalizarEstadoToken(
-        string original,
-        Type tipoEsperado = null)
-    {
-        if (string.IsNullOrEmpty(original)) return EstadoToken.Parcial;
-        if (!int.TryParse(original, out int valor)) return EstadoToken.Fallido;
-
-        return valor >= _minimo && valor <= _maximo
-            ? EstadoToken.Completo
-            : EstadoToken.Fallido;
-    }
-
-    public object ConvertirValor(
-        string original,
-        Type tipoEsperado = null)
-    {
-        if (!int.TryParse(original, out int valor) ||
-            valor < _minimo || valor > _maximo)
-        {
-            throw new FormatException($"Valor de rango inválido: {original}");
-        }
-
-        return new DatoRango(valor);
-    }
-}
-```
-
-## Registrar una fábrica [#registrar-una-fábrica]
-
-`RegistroAnalisis` es estático y registra fábricas por tipo de analizador, no por el tipo de dato que convierte. El registro es necesario en el ejemplo anterior porque `ConvertirDatoRango` necesita argumentos en su constructor.
-
-```csharp
-using Nvl.Nix;
-
-// Ejecuta este registro antes de construir las instancias de Terminal.
-RegistroAnalisis.Registrar<ConvertirDatoRango>(
-    () => new ConvertirDatoRango(0, 100));
-```
-
-Al construir `Terminal`, `RegistroAnalisis.CrearAnalizadores()` busca las implementaciones concretas de `ITokenAnalisis` en los ensamblados cargados. Si una implementación tiene un constructor público sin parámetros, puede crearla automáticamente y no necesita una fábrica explícita. Registra una fábrica cuando necesite dependencias o configuración.
-
-La lista de analizadores se crea al construir cada `Terminal`. Registrar una fábrica después no modifica los analizadores de terminales que ya existen.
-
-## Estados y pruebas [#estados-y-pruebas]
-
-Prueba al menos un valor completo dentro del rango, un texto parcial, un valor fuera del rango, una entrada no numérica y la conversión final. Comprueba también el uso del analizador desde un método de comando.
-
-
-# Crear un comando (/docs/nix/v1/guias/crear-comando)
-
-
-
-# Crear un comando [#crear-un-comando]
-
-Un comando es un método C# que el registro descubre mediante el atributo `[Nix]`. Los atributos de Nix se encuentran en el espacio de nombres `Nvl`.
-
-## Método estático [#método-estático]
-
-```csharp title="ComandosGenerales.cs"
-using Nvl;
-using UnityEngine;
-
-public static class ComandosGenerales
-{
-    [Nix("saludar")]
-    [NixDescripcion("Muestra un saludo.")]
-    private static void Saludar(string nombre)
-    {
-        Debug.Log($"Hola, {nombre}");
-    }
-}
-```
-
-Escribe `saludar "Ada Lovelace"`. El parser obtiene el tipo del argumento desde la firma del método. La cadena entre comillas se interpreta como un único argumento.
-
-## Método de instancia [#método-de-instancia]
-
-Los métodos de instancia deben pertenecer a un `MonoBehaviour` concreto.
-
-```csharp title="ControlEnemigo.cs"
-using Nvl;
-using UnityEngine;
-
-public sealed class ControlEnemigo : MonoBehaviour
-{
-    [Nix("curar")]
-    [NixDescripcion("Restaura vida a este enemigo.")]
-    [NixObjetivo]
-    private void Curar(int cantidad)
-    {
-        // Aplicar la curación
-    }
-}
-```
-
-Sin `[NixObjetivo]`, el método se ejecuta en todas las instancias encontradas de ese tipo. Con el atributo, el comando exige un objetivo como primer argumento, antes de los parámetros del método. Por ejemplo: `curar @EnemigoOrco 25`.
-
-El objetivo se consume durante la ejecución y **no forma parte de la firma del método**. En el ejemplo, el método recibe únicamente `cantidad`; no añadas un parámetro `Objetivo` a `Curar`.
-
-## Nombre y sobrecargas [#nombre-y-sobrecargas]
-
-Puedes declarar varias firmas con el mismo nombre para ofrecer sobrecargas. El parser evalúa la entrada frente a las firmas disponibles y selecciona una coincidencia completa.
-
-## Descripción y etiquetas [#descripción-y-etiquetas]
-
-Usa `[NixDescripcion]` para describir el comando y `[NixEtiqueta]` para agrupar nombres mediante etiquetas.
-
-```csharp
-using Nvl;
-
-[Nix("recargar")]
-[NixDescripcion("Recarga el contenido del sistema.")]
-[NixEtiqueta("sistema", "desarrollo")]
-private static void Recargar()
-{
-}
-```
-
-## Registro inicial y registro manual [#registro-inicial-y-registro-manual]
-
-El constructor de `Terminal` escanea los ensamblados que ya están cargados. Si incorporas comandos después de ese escaneo, utiliza `Terminal.Registro.RegistrarTipo(typeof(TipoConComandos))` para registrar explícitamente el tipo.
-
-<Callout title="NixObjetivo en métodos estáticos" type="warn">
-  `[NixObjetivo]` solo tiene efecto en métodos de instancia. Si se aplica a un método estático, el registro emite una advertencia e ignora el atributo.
-</Callout>
-
-
-# Crear sugerencias (/docs/nix/v1/guias/crear-sugerencias)
-
-
-
-# Crear sugerencias [#crear-sugerencias]
-
-Las sugerencias ayudan a descubrir valores posibles mientras se escribe. No sustituyen la validación del analizador.
-
-## Sugerencias literales [#sugerencias-literales]
-
-Usa `[Sugerencia]` en el parámetro para proporcionar valores candidatos. El atributo pertenece al espacio de nombres `Nvl`.
-
-```csharp
-using Nvl;
-
-public static class ComandosModo
-{
-    [Nix("modo")]
-    private static void Modo(
-        [Sugerencia("facil", "normal", "dificil")] string valor)
-    {
-    }
-}
-```
-
-## Proveedor contextual [#proveedor-contextual]
-
-Implementa `ISugerencia` y asocia la clase con un tipo de token mediante `[SugeridorPara]`.
-
-```csharp
-using System;
-using System.Collections.Generic;
-using Nvl;
-using Nvl.Nix;
-
-[SugeridorPara(typeof(string))]
-public sealed class SugerenciasMapa : ISugerencia
-{
-    private static readonly string[] Mapas =
-        { "Bosque", "Desierto", "Ruinas" };
-
-    public IReadOnlyList<string> ObtenerSugerencias(
-        string parcial,
-        Type tipoEsperado = null)
-    {
-        return Array.FindAll(Mapas, mapa =>
-            mapa.StartsWith(parcial, StringComparison.OrdinalIgnoreCase));
-    }
-}
-```
-
-En este ejemplo, `SugeridorPara` se importa desde `Nvl` e `ISugerencia` desde `Nvl.Nix`.
-
-## Registro [#registro]
-
-`RegistroSugerencia` descubre clases concretas que implementan `ISugerencia` y tienen `[SugeridorPara]`. Para instanciar una implementación normal, exige un constructor público sin parámetros. Algunos proveedores internos, como los de nombres de comando y objetivos, se crean mediante constructores específicos.
-
-El registro mantiene un proveedor por tipo de token. Evita declarar varias clases para el mismo `TipoToken`: al registrarlas, una asignación posterior reemplaza la anterior.
-
-## Separación de responsabilidades [#separación-de-responsabilidades]
-
-* `ITokenAnalisis` reconoce y convierte valores.
-* `ISugerencia` propone candidatos.
-* `[Sugerencia]` declara valores o un proveedor para un parámetro.
-* `[SugeridorPara]` asocia un proveedor con un tipo de token.
-
-Un candidato sugerido aún debe ser aceptado por el analizador del parámetro.
-
-
-# Guías (/docs/nix/v1/guias)
-
-
-
-# Guías [#guías]
-
-<Cards>
-  <Card title="Abrir la terminal" href="/docs/nix/v1/guias/abrir-terminal">
-    Accede desde el Editor o desde runtime.
-  </Card>
-
-  <Card title="Crear un comando" href="/docs/nix/v1/guias/crear-comando">
-    Registra métodos estáticos y de instancia.
-  </Card>
-
-  <Card title="Usar parámetros" href="/docs/nix/v1/guias/usar-parametros">
-    Argumentos tipados, sobrecargas e inyección.
-  </Card>
-
-  <Card title="Usar objetivos" href="/docs/nix/v1/guias/usar-objetivos">
-    Dirige comandos a componentes de escena.
-  </Card>
-
-  <Card title="Crear un analizador" href="/docs/nix/v1/guias/crear-analizador">
-    Añade soporte para tipos de argumento propios.
-  </Card>
-
-  <Card title="Crear sugerencias" href="/docs/nix/v1/guias/crear-sugerencias">
-    Proporciona candidatos contextuales.
-  </Card>
-</Cards>
-
-El orden recomendado para una primera integración es abrir la terminal, registrar un comando estático, añadir parámetros y después probar comandos de instancia, objetivos y analizadores personalizados.
-
-
-# Usar objetivos (/docs/nix/v1/guias/usar-objetivos)
-
-
-
-# Usar objetivos [#usar-objetivos]
-
-Los comandos de instancia se ejecutan sobre componentes MonoBehaviour encontrados en la escena.
-
-## Declarar el método [#declarar-el-método]
-
-```csharp
-using Nvl;
-using UnityEngine;
-
-public sealed class ControlEnemigo : MonoBehaviour
-{
-    [Nix("curar")]
-    [NixObjetivo]
-    private void Curar(int cantidad)
-    {
-        // Curar este enemigo
-    }
-}
-```
-
-## Seleccionar un objetivo [#seleccionar-un-objetivo]
-
-Especifica primero el objetivo y después los argumentos del método:
-
-```text
-curar @EnemigoOrco 25
-curar @todos 10
-```
-
-La comparación se realiza por nombre del GameObject. Si varios objetos comparten el mismo nombre, todos los coincidentes pueden recibir la invocación.
-
-## Sin NixObjetivo [#sin-nixobjetivo]
-
-Si omites \[NixObjetivo], el ejecutor invoca el método en todas las instancias encontradas del tipo. No asumas que se elige una instancia automáticamente.
-
-## Límites [#límites]
-
-* El selector utiliza el nombre del GameObject, no un ID ni una ruta jerárquica.
-* @todos significa todas las instancias del tipo registrado para ese comando.
-* Un tipo abstracto no se registra como tipo de instancia.
-* El registro mantiene una caché de instancias y puede invalidarse con InvalidarInstanciaCache(Type).
-
-
-# Usar parámetros (/docs/nix/v1/guias/usar-parametros)
-
-
-
-# Usar parámetros [#usar-parámetros]
-
-Nix interpreta los argumentos según los tipos de la firma del método. El comando no necesita analizar manualmente sus propios parámetros.
-
-## Ejemplo completo [#ejemplo-completo]
-
-Este ejemplo reúne argumentos de Unity, una lista tipada y un parámetro inyectado. Los espacios de nombres importados corresponden a los tipos que utiliza cada parte: los atributos están en `Nvl`, el motor en `Nvl.Nix` y `Vector3` en `UnityEngine`.
-
-```csharp title="ComandosParametros.cs"
-using System.Collections.Generic;
-using System.Linq;
-using Nvl;
-using Nvl.Nix;
-using UnityEngine;
-
-public static class ComandosParametros
-{
-    [Nix("ajustar")]
-    private static void Ajustar(int cantidad, Vector3 posicion, string etiqueta)
-    {
-        Debug.Log($"{etiqueta}: {cantidad} en {posicion}");
-    }
-
-    [Nix("sumar")]
-    private static void Sumar(List<int> valores)
-    {
-        int total = valores.Sum();
-        Debug.Log($"Suma: {total}");
-    }
-
-    [Nix("estado")]
-    private static void Estado([Injectar] Terminal terminal, string sistema)
-    {
-        terminal.Log($"Consultando {sistema}");
-    }
-}
-```
-
-Entradas de ejemplo:
-
-```text
-ajustar 5 (10, 4, 2) "Punto de control"
-sumar [2, 4, 6, 8]
-estado mundo
-```
-
-## Argumentos tipados [#argumentos-tipados]
-
-El tipo de cada argumento se obtiene de la firma del método. Los analizadores incluidos reconocen los tipos compatibles, como números, cadenas, enumeraciones, vectores y colores. Las cadenas con espacios deben escribirse entre comillas.
-
-## Listas [#listas]
-
-El analizador de listas acepta valores entre corchetes. El tipo de elemento se obtiene del parámetro, por lo que `List<int>` valida y convierte cada elemento como un entero. También admite listas anidadas cuando el tipo de elemento tiene un analizador compatible.
-
-## Booleanos [#booleanos]
-
-El conversor actual reconoce `si` y `no`, incluyendo sus prefijos parciales. Algunos tests del repositorio todavía esperan `true` y `false`; esos valores no están implementados por el conversor actual.
-
-## Sobrecargas [#sobrecargas]
-
-Puedes registrar varias firmas bajo un mismo nombre. Nix analiza los argumentos frente a las firmas disponibles y selecciona una coincidencia completa. Evita firmas que acepten indistintamente la misma entrada.
-
-## Parámetros inyectados [#parámetros-inyectados]
-
-Un parámetro marcado con `[Injectar]` no aparece en el texto del comando. Nix lo resuelve desde una fábrica registrada en `Terminal.Inyector`.
-
-La instancia de `Terminal` se registra automáticamente. Para cualquier otro tipo, registra una fábrica antes de invocar el comando. La resolución utiliza el tipo exacto; no busca automáticamente una implementación compatible o una clase derivada.
-
-<Callout title="La inyección no crea servicios por convención" type="warn">
-  Si no existe una fábrica para el tipo del parámetro, el inyector no puede resolverlo. Registra explícitamente el tipo que declara el método y comprueba que la fábrica devuelve una instancia válida.
-</Callout>
-
-
-# API Nix (/docs/nix/v1/referencia/api-nix)
-
-
-
-# API Nix [#api-nix]
-
-Nix es el controlador visual MonoBehaviour que conecta UI Toolkit con el motor lógico Terminal. Requiere PanelRenderer mediante RequireComponent.
-
-## Propiedades [#propiedades]
-
-<TypeTable
-  type="{
-  Terminal: {
-    type: 'Terminal',
-    description: 'Acceso directo al motor lógico asociado a la vista actual. Puede ser null antes de construir la vista.',
-  },
-  ConFoco: {
-    type: 'static bool',
-    description: 'Indica si el campo de entrada de Nix tiene el foco. El estado es estático.',
-  },
-}"
-/>
-
-## Métodos públicos [#métodos-públicos]
-
-<TypeTable
-  type="{
-  ForzarFoco: {
-    type: 'void ForzarFoco()',
-    description: 'Programa el foco del campo de entrada y selecciona su contenido.',
-  },
-  ObtenerVista: {
-    type: 'VistaTerminal ObtenerVista()',
-    description: 'Devuelve la vista actual.',
-  },
-  Activador: {
-    type: 'TerminalActivador Activador()',
-    description: 'Devuelve el activador de la terminal.',
-  },
-}"
-/>
-
-## Ciclo de vida visual [#ciclo-de-vida-visual]
-
-Nix registra el callback de recarga de PanelRenderer. Cuando recibe un árbol visual nuevo, comprueba su versión, valida que haya contenido y que exista TerminalConfig, crea VistaTerminal y localiza los elementos game-window e input-field.
-
-No llames a la construcción de vista por separado sin comprender ese ciclo.
-
-
-# API Terminal (/docs/nix/v1/referencia/api-terminal)
-
-
-
-# API Terminal [#api-terminal]
-
-Terminal es el motor lógico de Nix. Cada instancia mantiene su registro, tokenizador, analizador, inyector e historial.
-
-## Propiedades [#propiedades]
-
-<TypeTable
-  type="{
-  AnalisisComando: {
-    type: 'AnalisisComando',
-    description: 'Motor que analiza el nombre y los argumentos de una entrada.',
-  },
-  Entradas: {
-    type: 'IReadOnlyList<TerminalEntrada>',
-    description: 'Historial visible de la terminal.',
-  },
-  Registro: {
-    type: 'RegistroComando',
-    description: 'Catálogo de comandos, activación y caché de instancias.',
-  },
-  Inyector: {
-    type: 'Inyector',
-    description: 'Fábricas de dependencias para parámetros marcados con Injectar.',
-  },
-  Sugeridor: {
-    type: 'RegistroSugerencia',
-    description: 'Registro de proveedores de sugerencias.',
-  },
-  Tokenizador: {
-    type: 'Tokenizador',
-    description: 'Análisis y conversión de tokens.',
-  },
-  ResaltadorNucleo: {
-    type: 'TerminalResaltadorNucleo',
-    description: 'Construcción del resaltado sintáctico de una entrada.',
-  },
-  EntradasSilenciadas: {
-    type: 'HashSet<string>',
-    description: 'Entradas cuyo error no debe mostrarse normalmente.',
-  },
-}"
-/>
-
-## Constructor [#constructor]
-
-```csharp
-public Terminal(
-    PaletaResaltadores pR = null,
-    int maxEntrada = 1000)
-```
-
-El constructor configura el inyector, escanea comandos, prepara objetivos y sugerencias, crea analizadores y construye el ejecutor. El valor predeterminado del historial es 1000 entradas.
-
-## Métodos [#métodos]
-
-<TypeTable
-  type="{
-  Limpiar: {
-    type: 'void Limpiar()',
-    description: 'Vacía el historial y emite alLimpiar.',
-  },
-  Log: {
-    type: 'void Log(string texto, Color? color = null, CategoriaLog cat = CategoriaLog.Log)',
-    description: 'Añade una entrada al historial. Si se alcanza el máximo, elimina la más antigua.',
-  },
-  CrearTemporal: {
-    type: 'HandleTemporal CrearTemporal(string texto, Color? color = null)',
-    description: 'Añade una línea temporal y devuelve un handle para actualizarla.',
-  },
-  ActualizarTemporal: {
-    type: 'void ActualizarTemporal(HandleTemporal handle, string texto, Color? color = null)',
-    description: 'Actualiza el contenido de una línea temporal existente.',
-  },
-  CerrarTemporal: {
-    type: 'void CerrarTemporal(HandleTemporal handle)',
-    description: 'Deja fija la línea temporal en el historial.',
-  },
-  EliminarUltimaEntrada: {
-    type: 'void EliminarUltimaEntrada()',
-    description: 'Elimina la entrada más reciente.',
-  },
-  Enviar: {
-    type: 'void Enviar(string entrada)',
-    description: 'Emite los eventos de envío, añade el comando al historial y ejecuta el texto.',
-  },
-}"
-/>
-
-Consulta [Eventos](./eventos) para conocer el orden de invocación y los argumentos de cada evento. Recuerda que los eventos de envío ocurren antes de la ejecución.
-
-
-# Atributos (/docs/nix/v1/referencia/atributos)
-
-
-
-# Atributos [#atributos]
-
-## Métodos [#métodos]
-
-<TypeTable
-  type="{
-  Nix: {
-    description: 'Registra el método como comando de la terminal.',
-    type: '[Nix(string nombre = null, bool activo = true)]',
-    default: 'Nombre del método; activo = true',
-  },
-  NixDescripcion: {
-    description: 'Añade la descripción mostrada en la ayuda contextual.',
-    type: '[NixDescripcion(string descripcion)]',
-  },
-  NixEtiqueta: {
-    description: 'Asocia una o varias etiquetas al nombre del comando.',
-    type: '[NixEtiqueta(params string[] etiquetas)]',
-  },
-  NixObjetivo: {
-    description: 'Exige que el comando de instancia reciba un objetivo antes de los argumentos del método.',
-    type: '[NixObjetivo]',
-  },
-}"
-/>
-
-## Parámetros [#parámetros]
-
-<TypeTable
-  type="{
-  Injectar: {
-    description: 'Resuelve el parámetro desde una fábrica registrada en Terminal.Inyector.',
-    type: '[Injectar]',
-  },
-  Sugerencia: {
-    description: 'Añade sugerencias literales o crea un proveedor a partir de un tipo ISugerencia.',
-    type: '[Sugerencia(params string[] valores)] o [Sugerencia(Type tipo)]',
-  },
-}"
-/>
-
-## Proveedores [#proveedores]
-
-<TypeTable
-  type="{
-  SugeridorPara: {
-    description: 'Asocia una clase ISugerencia con un tipo de token. El atributo permite múltiples asociaciones.',
-    type: '[SugeridorPara(Type tipoToken)]',
-  },
-}"
-/>
-
-## Activación inicial [#activación-inicial]
-
-\[Nix("comando", activo: false)] registra el nombre como desactivado inicialmente. El estado se aplica por nombre, de modo que las sobrecargas comparten la activación.
-
-<Callout title="La activación no es autorización" type="warn">
-  Ocultar o desactivar un comando no protege el método frente a otras vías de invocación. Las operaciones sensibles deben validar permisos en su propia lógica.
-</Callout>
-
-
-# Eventos (/docs/nix/v1/referencia/eventos)
-
-
-
-# Eventos [#eventos]
-
-Terminal expone eventos para observar el ciclo de vida de las entradas.
-
-<TypeTable
-  type="{
-  alLimpiar: {
-    description: 'El historial se ha vaciado.',
-    type: 'Action',
-  },
-  alAgregarEntrada: {
-    description: 'Se añade una entrada al historial.',
-    type: 'Action<TerminalEntrada>',
-  },
-  alEnviar: {
-    description: 'Se inicia el envío de una entrada.',
-    type: 'Action',
-  },
-  alEnviarComando: {
-    description: 'Se notifica el texto del comando antes de analizarlo.',
-    type: 'Action<string>',
-  },
-  alActualizarEntrada: {
-    description: 'Se modifica una entrada existente, por ejemplo una temporal.',
-    type: 'Action<int, TerminalEntrada>',
-  },
-  alEliminarEntrada: {
-    description: 'Se elimina una entrada por índice.',
-    type: 'Action<int>',
-  },
-}"
-/>
-
-## Orden de envío [#orden-de-envío]
-
-Enviar(string) notifica alEnviarComando y alEnviar antes de analizar y ejecutar el texto. No existe garantía de que el comando se reconozca o complete correctamente en ese punto.
-
-Utiliza el resultado del ejecutor o el estado específico de la operación para detectar éxito. No uses el evento de envío como confirmación.
-
-## Entradas temporales [#entradas-temporales]
-
-CrearTemporal añade una línea y devuelve un handle. ActualizarTemporal actualiza la misma entrada y CerrarTemporal deja de gestionarla como temporal sin borrarla del historial.
-
-
-# Referencia (/docs/nix/v1/referencia)
-
-
-
-# Referencia [#referencia]
-
-<Cards>
-  <Card title="Atributos" href="/docs/nix/v1/referencia/atributos">
-    Atributos de comandos, parámetros y proveedores.
-  </Card>
-
-  <Card title="Interfaces" href="/docs/nix/v1/referencia/interfaces">
-    Contratos para analizadores y sugerencias.
-  </Card>
-
-  <Card title="Eventos" href="/docs/nix/v1/referencia/eventos">
-    Eventos del motor Terminal y su momento de invocación.
-  </Card>
-
-  <Card title="Tipos de token" href="/docs/nix/v1/referencia/tipos-de-token">
-    Tipos de datos reconocidos por el tokenizador.
-  </Card>
-
-  <Card title="API Terminal" href="/docs/nix/v1/referencia/api-terminal">
-    Propiedades, eventos y operaciones del motor.
-  </Card>
-
-  <Card title="API Nix" href="/docs/nix/v1/referencia/api-nix">
-    Controlador visual, foco y acceso a la vista.
-  </Card>
-</Cards>
-
-Para conocer cómo se utilizan estos elementos, consulta las [guías](/docs/nix/v1/guias). Las firmas exactas deben contrastarse con el código de la versión integrada.
-
-
-# Interfaces (/docs/nix/v1/referencia/interfaces)
-
-
-
-# Interfaces [#interfaces]
-
-## ITokenAnalisis [#itokenanalisis]
-
-Contrato de los analizadores que reconocen y convierten tokens tipados.
-
-```csharp
-public interface ITokenAnalisis
-{
-    Type Tipo { get; }
-    EstadoToken AnalizarEstadoToken(string original, Type tipoEsperado = null);
-    object ConvertirValor(string original, Type tipoEsperado = null);
-}
-```
-
-* Tipo identifica el tipo de dato que procesa el analizador.
-* AnalizarEstadoToken determina si la entrada está completa, parcial o es inválida.
-* ConvertirValor produce el valor final del tipo esperado.
-
-## ISugerencia [#isugerencia]
-
-```csharp
-public interface ISugerencia
-{
-    IReadOnlyList<string> ObtenerSugerencias(
-        string parcial,
-        Type tipoEsperado = null);
-}
-```
-
-Ofrece candidatos según el texto parcial y el tipo esperado. La sugerencia no reemplaza la conversión ni la validación del analizador.
-
-## IEtiquetaAyuda [#ietiquetaayuda]
-
-Permite que un analizador proporcione una etiqueta/formato legible para mostrar la sintaxis esperada de un argumento.
-
-## IAnalizadorRecursivo [#ianalizadorrecursivo]
-
-Permite que un analizador exponga sub-tokens cuando el valor contiene subelementos, como comandos delimitados u otras estructuras compuestas.
-
-<Callout title="Consulta el contrato actual" type="info">
-  Esta página resume las responsabilidades. Antes de implementar una clase, consulta su firma exacta en el código de Nix y las implementaciones existentes.
-</Callout>
-
-
-# Tipos de token (/docs/nix/v1/referencia/tipos-de-token)
-
-
-
-# Tipos de token [#tipos-de-token]
-
-La implementación incluye analizadores para las siguientes familias:
-
-| Familia       | Tipos                                                                   |
-| ------------- | ----------------------------------------------------------------------- |
-| Primitivos    | bool, char, string                                                      |
-| Numéricos     | int, long, float, double                                                |
-| Enumeraciones | enum, según el tipo esperado                                            |
-| Unity         | Color, Quaternion, Rect                                                 |
-| Vectores      | Vector2, Vector3, Vector2Int, Vector3Int                                |
-| Colecciones   | `List<T>` y listas anidadas cuando el tipo de elemento tiene analizador |
-| Internos      | NombreComando, Objetivo, ComandoDelimitado                              |
-
-## Formatos frecuentes [#formatos-frecuentes]
-
-<Tabs items="['Vectores', 'Colores', 'Colecciones', 'Cadenas']">
-  <Tab value="Vectores">
-     (2, 3) y (2, 3, 4) 
-  </Tab>
-
-  <Tab value="Colores">
-     azul, #3366CC, #3366CCFF o (0.2, 0.4, 0.8, 1) 
-  </Tab>
-
-  <Tab value="Colecciones">
-     \[1, 2, 3] 
-  </Tab>
-
-  <Tab value="Cadenas">
-     "Nombre con espacios" 
-  </Tab>
-</Tabs>
-
-## Límites conocidos [#límites-conocidos]
-
-No presupongas que cualquier clase o struct es compatible. El parser debe tener un analizador registrado para el tipo esperado.
-
-Hay diferencias conocidas entre implementación y tests para los booleanos y comandos delimitados. Consulta [Análisis y tokenización](/docs/nix/v1/fundamentos/analisis-y-tokenizacion) antes de depender de esos formatos.
 
 
 # Alexandria (/docs/nucleo/v1/sistemas/alexandria)
@@ -8506,6 +8068,387 @@ Nervelink/
 La ruta del catálogo presenta una discrepancia entre `Assets/NerveLink/Nvh/Datos` en el árbol versionado y `Assets/Nervelink/Nvh/Datos` en `RutasNervhub.RUTA_CATALOGO`. Consulta [Requisitos y limitaciones](/docs/nvh/v1/requisitos) antes de validar el comportamiento en un sistema de archivos sensible a mayúsculas.
 
 
+# Arquitectura y módulos (/docs/nvs/v1/fundamentos/arquitectura)
+
+
+
+## Ubicación del código [#ubicación-del-código]
+
+El código propio se encuentra bajo `src/Assets/NerveLink/Nvs/`. El repositorio también contiene proyecto, recursos, iconos, escenas y herramientas. No confundas el árbol del repositorio con el contenido de una distribución concreta.
+
+## Mapa de módulos [#mapa-de-módulos]
+
+| Carpeta                       | Responsabilidad                                                                                |
+| ----------------------------- | ---------------------------------------------------------------------------------------------- |
+| `Sistemas`                    | Cardinal, contratos, atributo de registro e identidad global.                                  |
+| `Vesta`                       | Pooling de GameObjects.                                                                        |
+| `Log`                         | Logs por canal, severidad y sesión.                                                            |
+| `Dados`                       | Fórmulas de dados y reglas avanzadas.                                                          |
+| `Produccion`                  | Perfiles, validación, builds, versionado e integración Steam.                                  |
+| `IMGUI`                       | Controles y utilidades editoriales; sólo Editor. Namespace `Nvl.Interno`.                      |
+| `Iconos`                      | Catálogo de iconos y temas visuales; namespace `Pandora.Motor`.                                |
+| `Lineas`                      | API `Drawing.Draw` / `CommandBuilder` y adaptadores URP/HDRP.                                  |
+| `Primitivas`                  | Creación de objetos desde el Editor.                                                           |
+| `MiniScripts`                 | Componentes auxiliares.                                                                        |
+| `Editor/ConfiguradorProyecto` | Prototipo de ventana de comprobación de requisitos; entrada de menú deshabilitada actualmente. |
+
+## Runtime y Editor [#runtime-y-editor]
+
+Algunos módulos se compilan sólo en Editor o contienen referencias a `UnityEditor`. Revisa `#if UNITY_EDITOR` y el uso de recursos antes de incorporar una clase a un juego compilado.
+
+<Callout title="Dependencias de Pandora" type="warn">
+  Varias clases de `IMGUI`, `Iconos` y otras utilidades usan rutas como `Assets/Pandora/Recursos/...` o tipos del namespace `Pandora.Motor`. No son módulos autocontenidos sólo por estar ubicados bajo NVS.
+</Callout>
+
+## Límites de las herramientas editoriales [#límites-de-las-herramientas-editoriales]
+
+Las carpetas editoriales no comparten necesariamente el mismo contrato ni el mismo namespace:
+
+| Área                 | Namespace          | Condición                                                                                             |
+| -------------------- | ------------------ | ----------------------------------------------------------------------------------------------------- |
+| Controles IMGUI      | `Nvl.Interno`      | `UNITY_EDITOR`; algunos controles cargan recursos de Pandora.                                         |
+| Catálogo de iconos   | `Pandora.Motor`    | Texturas generadas por código, pero parte de la interfaz depende de assets externos de Pandora.       |
+| Primitivas           | `Nvl`              | `UNITY_EDITOR`; requiere mallas y un asset de ajustes. Hay discrepancias de ruta de carga pendientes. |
+| ConfiguradorProyecto | `NerveLink.Editor` | Prototipo incompleto; no tratar como validador estable.                                               |
+
+Consulta [Herramientas de Editor e Iconos](/docs/nvs/v1/referencia/herramientas-editor) para sus contratos y limitaciones.
+
+Para el sistema de dibujo, consulta [Dibujo con Lineas](./lineas). No se inicializa mediante Cardinal.
+
+## Relación de los módulos [#relación-de-los-módulos]
+
+```text
+Proyecto Unity
+└── NERvSDK (Nvl)
+    ├── Sistemas ── Cardinal / ISistema / IDGlobal
+    ├── Vesta ───── UnityEngine.Pool
+    ├── Log ─────── Unity Console / archivos de sesión
+    ├── Dados ───── fórmulas y reglas de tirada
+    ├── Produccion ─ Unity BuildPipeline / SteamCMD opcional
+    └── Editor ──── IMGUI / Iconos / herramientas
+```
+
+El diagrama es orientativo: no implica que todos los módulos se inicialicen mediante Cardinal ni que sus dependencias sean transitivas.
+
+
+# Datos y tiradas (/docs/nvs/v1/fundamentos/dados)
+
+
+
+## FormulaDados [#formuladados]
+
+`FormulaDados` representa una cantidad de dados, sus caras y un bonus fijo. El parser admite expresiones como:
+
+| Expresión | Interpretación                               |
+| --------- | -------------------------------------------- |
+| `d20`     | Un dado de veinte caras.                     |
+| `2d6+1`   | Dos dados de seis caras y bonus uno.         |
+| `3d8-2`   | Tres dados de ocho caras y penalización dos. |
+| `+3`      | Sólo bonus, sin dados.                       |
+
+`Procesar` devuelve `false` si la expresión no es válida; no lanza excepciones para los casos de formato inválido contemplados por el parser.
+
+## Dados [#dados]
+
+`Dados` ofrece fórmulas predefinidas (D4, D6, D8, D10, D12, D20 y D100), tiradas por fórmula, cantidad/lados o texto, ventaja y desventaja. También admite recoger resultados en una lista reutilizable o en un buffer `Span<int>`.
+
+`EstablecerSemilla` reemplaza el generador aleatorio por uno con semilla fija, útil para pruebas y simulaciones deterministas.
+
+## DadosDnD [#dadosdnd]
+
+La capa avanzada permite combinar reglas mediante flags:
+
+* Dados explosivos.
+* Reintento de resultados mínimos.
+* Descartar los resultados más bajos.
+* Detección de crítico/fallo natural.
+
+La configuración controla el encadenamiento de explosiones, su límite, el reintento único o repetido, el umbral mínimo, el descarte y la restricción de críticos a D20.
+
+<Callout title="Asignaciones" type="warn">
+  La sobrecarga avanzada crea una nueva `List<int>` para los resultados. No la describas como una ruta sin GC. Para rutas de alta frecuencia, evalúa las sobrecargas de `Dados.Tirar` que aceptan buffers reutilizables.
+</Callout>
+
+
+# Identidad global (/docs/nvs/v1/fundamentos/identidad)
+
+
+
+`IDGlobal` es un `MonoBehaviour` abstracto que proporciona identidad persistente a los componentes que heredan de él.
+
+## ID frente a UUID [#id-frente-a-uuid]
+
+| Miembro      | Significado                                       |
+| ------------ | ------------------------------------------------- |
+| `ID`         | Devuelve el campo entero privado `_id`.           |
+| `UUID`       | Devuelve el GUID persistente en memoria.          |
+| `UUIDString` | Devuelve la representación serializada del GUID.  |
+| `TieneUUID`  | Indica si existe una cadena UUID.                 |
+| `UUIDValido` | Comprueba si la cadena puede convertirse en Guid. |
+
+El UUID se guarda como texto en formato `N` (32 caracteres hexadecimales sin separadores). Si falta o no es válido, se genera uno nuevo.
+
+<Callout title="Limitación actual de ID" type="warn">
+  El campo `_id` no tiene asignación en la implementación actual de `IDGlobal.cs`. Por tanto, `ID` devuelve el valor por defecto (0) salvo que el código cambie; no lo trates como identificador lógico configurable.
+</Callout>
+
+## Duplicación en el Editor [#duplicación-en-el-editor]
+
+En Editor, `GlobalObjectId` se utiliza para detectar si un componente heredó el UUID de otro objeto al duplicarse. Si cambia la identidad de Editor registrada, se genera un UUID nuevo y se marca el componente como modificado.
+
+## API [#api]
+
+```csharp
+public Guid ObtenerUUID();
+public string ObtenerID();
+public static Guid CrearUUID();
+public void RegenerarUUID();
+```
+
+Regenerar un UUID rompe deliberadamente cualquier referencia externa que dependa del anterior. Hazlo sólo desde un flujo de reparación o una acción consciente.
+
+
+# Dibujo con Lineas (/docs/nvs/v1/fundamentos/lineas)
+
+
+
+# Dibujo con Lineas [#dibujo-con-lineas]
+
+El módulo `Lineas` proporciona una API de dibujo mediante comandos. Su código está bajo `src/Assets/NerveLink/Nvs/Lineas/` y utiliza el namespace `Drawing`, no `Nvl`.
+
+La implementación incluye geometría, líneas, formas sólidas, texto 2D/3D y un gestor que prepara y envía los comandos al renderizado.
+
+## Dos contextos de dibujo [#dos-contextos-de-dibujo]
+
+| API           | Uso                                           | Disponibilidad                                                     |
+| ------------- | --------------------------------------------- | ------------------------------------------------------------------ |
+| `Draw.editor` | Dibujo para herramientas y vistas del Editor. | Sólo cuando los Gizmos están habilitados.                          |
+| `Draw.ingame` | Dibujo para la vista de juego y builds.       | Editor y ejecución independiente, incluso con Gizmos desactivados. |
+
+No confundas las llamadas estáticas de conveniencia de `Draw` con `Draw.ingame`: las primeras se redirigen al contexto del Editor y las implementaciones de build pueden no hacer nada. Para dibujar durante la ejecución, utiliza `Draw.ingame`.
+
+## CommandBuilder [#commandbuilder]
+
+Ambas propiedades exponen un `CommandBuilder`. El builder permite encolar comandos y ofrece métodos para:
+
+* Líneas, rayos y polilíneas.
+* Círculos, arcos, esferas, cápsulas y cilindros.
+* Formas sólidas.
+* Etiquetas 2D y texto 3D.
+* Matrices, color, anchura y duración mediante ámbitos.
+
+Los ámbitos devueltos por `WithColor`, `WithDuration`, `WithLineWidth` y `WithMatrix` implementan `IDisposable`. Utilízalos con `using` para restaurar el estado del builder incluso cuando se produzca una excepción.
+
+## Ejemplo mínimo [#ejemplo-mínimo]
+
+```csharp
+using Drawing;
+using UnityEngine;
+
+public sealed class IndicadorLinea : MonoBehaviour
+{
+    private void Update()
+    {
+        using (Draw.ingame.WithDuration(0.1f))
+            Draw.ingame.Line(transform.position, transform.position + transform.forward * 2f, Color.cyan);
+    }
+}
+```
+
+El ejemplo emite un segmento temporal alrededor de cada actualización. Para geometría de depuración de Editor, utiliza `Draw.editor` desde el contexto apropiado y recuerda que depende de la visibilidad de Gizmos.
+
+## Configuración y recursos [#configuración-y-recursos]
+
+`DrawingSettings.GetSettingsAsset()` gestiona el asset `ALINE`:
+
+* En Editor crea o carga `Assets/Settings/Resources/ALINE.asset`.
+* En runtime carga el recurso `ALINE` mediante `Resources.Load`.
+* El asset controla opacidad delante/detrás de geometría y resolución de curvas.
+
+La carpeta `Lineas/Resources` contiene shaders, materiales, fuentes y recursos usados por el renderizador. No elimines esos recursos como si fueran ejemplos opcionales.
+
+## Integración con render pipelines [#integración-con-render-pipelines]
+
+El repositorio incluye adaptadores condicionales:
+
+| Pipeline | Integración                                                                     |
+| -------- | ------------------------------------------------------------------------------- |
+| URP      | `AlineURPRenderPassFeature`, compilado con `MODULE_RENDER_PIPELINES_UNIVERSAL`. |
+| HDRP     | `AlineHDRPCustomPass`, compilado con `MODULE_RENDER_PIPELINES_HIGH_DEFINITION`. |
+
+En URP, la feature debe estar incluida en el Renderer Data activo. En HDRP, el Custom Pass debe estar incorporado en la configuración correspondiente. La mera presencia del script no activa la integración en el proyecto anfitrión.
+
+## Dependencias técnicas [#dependencias-técnicas]
+
+El código utiliza APIs de Unity Burst, Collections, Mathematics y Jobs, además del renderizado de Unity. Comprueba las versiones efectivamente resueltas en el proyecto anfitrión; no asumas que todos esos paquetes aparecen como dependencias directas en `Packages/manifest.json`.
+
+## Límites [#límites]
+
+* `Draw.editor` no sustituye a `Draw.ingame` en una build.
+* Los adaptadores URP/HDRP requieren la configuración correspondiente.
+* No atribuyas a Cardinal el ciclo de vida de `DrawingManager`: es un módulo con su propio gestor.
+* Las llamadas de dibujo deben realizarse en el contexto de ejecución previsto por el builder. Para trabajos Burst o Jobs, consulta los contratos específicos del builder antes de utilizar métodos que interactúan con Unity API.
+
+
+# Pooling con Vesta (/docs/nvs/v1/fundamentos/pooling)
+
+
+
+Vesta administra pools de `GameObject` mediante `UnityEngine.Pool.ObjectPool<GameObject>`. Se registra en Cardinal con `[Sistema("Vesta", 775)]`.
+
+## Ciclo de una instancia [#ciclo-de-una-instancia]
+
+```text
+Obtener(prefab)
+  → Pool.Get()
+  → Desparentar
+  → ICache.AlObtenerDeCache()
+  → Activar
+
+Liberar(instancia)
+  → Validar pertenencia y estado
+  → ICache.AlLiberarACache()
+  → Reparentar y restaurar transform local
+  → Desactivar
+  → Pool.Release()
+```
+
+Los callbacks de `ICache` se invocan sobre componentes del mismo GameObject. Utilízalos para reiniciar estado propio que Vesta no conoce: temporizadores, referencias, suscripciones, contadores y estados de gameplay.
+
+## Capacidad [#capacidad]
+
+La capacidad máxima por pool se configura con `capacidadMaximaPorCache`, cuyo valor serializado por defecto es 32. Se pasa como `maxSize` al ObjectPool y limita los elementos inactivos retenidos, no el número de instancias que pueden estar prestadas.
+
+## Limpieza [#limpieza]
+
+`Limpiar(prefab)` y `LimpiarTodo()` limpian las pools y destruyen sus contenedores. No los utilices mientras existan objetos prestados. Devuelve primero las instancias y comprueba `ObtenerCantidadActivas(prefab)`.
+
+## Rendimiento [#rendimiento]
+
+La implementación llama a `GetComponents<ICache>()` en los callbacks de activación y liberación. Por tanto, no es correcto prometer ausencia total de asignaciones. Mantén los callbacks ligeros y evita trabajo innecesario en cada transición.
+
+
+# Sistema de producción (/docs/nvs/v1/fundamentos/produccion)
+
+
+
+El módulo `Nvl.Produccion` organiza la preparación de builds mediante assets `PerfilProduccion`. Un perfil agrupa nombre, identificador, indicador de demo, configuración de compilación, Steam y rutas.
+
+## Flujo general [#flujo-general]
+
+```text
+PerfilProduccion
+  → Validar configuración y rutas
+  → Preparar directorios y datos de Steam si procede
+  → Compilar mediante BuildPipeline
+  → Preparar contenido y archivos VDF
+  → Publicar con SteamCMD (opcional)
+  → Registrar el resultado
+```
+
+No todas las fases son obligatorias: Steam es opcional y debe estar habilitado en el perfil.
+
+## Configuración [#configuración]
+
+* `ConfiguracionBuild` expone opciones de desarrollo, depuración, profiler y compresión.
+* `ConfiguracionRutas` define rutas de salida, carpeta interna, scripts y ejecutable SteamCMD.
+* `ConfiguracionSteam` contiene AppID, DepotID y rama.
+* `Version` almacena mayor, menor, parche y GUID.
+
+## Límites observados [#límites-observados]
+
+La enumeración de plataforma de build contiene actualmente sólo `Windows64`. La ruta por defecto de SteamCMD es específica de Windows. La publicación ejecuta un proceso externo y no debe confundirse con una compilación local.
+
+Las credenciales se leen de un archivo local `Credenciales.link`. Nunca deben incluirse en commits, ejemplos o logs.
+
+
+# Registro y sesiones (/docs/nvs/v1/fundamentos/registro)
+
+
+
+## Canales [#canales]
+
+`CanalLog` representa un canal nombrado y activable/desactivable. Cada subsistema puede tener su propio canal:
+
+```csharp
+private static readonly CanalLog _canal = new("Audio");
+Log.Info(_canal, "Reproducción iniciada");
+```
+
+Los mensajes de error se emiten incluso si el canal está desactivado o el nivel mínimo los filtraría.
+
+## Severidades [#severidades]
+
+`TipoLog` declara Cardinal, Ordinal, Info, Ok, Advertencia, Error y Debug. `Log.NivelMinimo` establece el nivel mínimo global, aunque Error siempre se emite.
+
+Los métodos `Cardinal` y `Ordinal` tienen atributos `Conditional` para Editor y Development Build. No generalices esa condición al resto de métodos: comprueba los atributos de cada API.
+
+<Callout title="Discrepancia entre documentación y compilación" type="warn">
+  El comentario XML general y el de varios métodos afirman que sus llamadas se eliminan en builds Release. En el código actual, únicamente `Cardinal` y `Ordinal` tienen `[Conditional("UNITY_EDITOR")]` y `[Conditional("DEVELOPMENT_BUILD")]`. `Debug`, `Info`, `Ok`, `Advertencia` y `Error` no llevan esos atributos; sus llamadas no desaparecen al compilar Release. El filtrado de visibilidad es independiente: `Error` se emite siempre, mientras que los otros niveles dependen del estado del canal y de `NivelMinimo`.
+</Callout>
+
+## SesionLog [#sesionlog]
+
+`SesionLog` se inicializa antes del splash screen, escucha `Application.logMessageReceived` y `Application.quitting`, y escribe archivos de sesión e historial maestro. Mantiene un máximo de diez archivos de sesión rotados.
+
+La ruta de Editor se construye a partir de `Application.dataPath` y una ruta relativa del repositorio. En builds se construye a partir de la ubicación de `Application.dataPath`. Consulta `RutaCarpeta` en el código antes de asumir una ubicación fija.
+
+<Callout title="Ruta descrita y ruta construida" type="warn">
+  La documentación XML de la clase menciona `Application.persistentDataPath/Logs/`, pero la propiedad `RutaCarpeta` no utiliza esa ruta. La implementación actual es la referencia para conocer la ubicación efectiva.
+</Callout>
+
+
+# Cardinal y ciclo de vida (/docs/nvs/v1/fundamentos/sistemas)
+
+
+
+## Contrato declarativo [#contrato-declarativo]
+
+Un sistema gestionado por Cardinal es un componente concreto que hereda de `MonoBehaviour`, implementa `ISistema` y declara `SistemaAttribute`.
+
+```csharp
+[Sistema("Audio", prioridad: 100)]
+public sealed class SistemaAudio : MonoBehaviour, ISistema
+{
+    public void Iniciar() { /* Inicializar recursos. */ }
+    public void Apagar() { /* Liberar recursos. */ }
+}
+```
+
+`ISistema` exige dos métodos: `Iniciar()` y `Apagar()`. El atributo permite definir nombre de GameObject, prioridad y una dependencia directa.
+
+## Secuencia de arranque [#secuencia-de-arranque]
+
+1. Cardinal se crea antes de cargar la primera escena y se conserva entre escenas.
+2. Descubre los tipos del ensamblado que contiene la implementación de Cardinal.
+3. Resuelve dependencias y prioridad.
+4. Crea los GameObjects e instancias de todos los sistemas.
+5. Ejecuta `Iniciar()` en el orden resuelto.
+6. Registra el tiempo y los errores de cada inicialización.
+
+```text
+Descubrir → Resolver dependencias/prioridad → Crear todos
+                                           ↓
+                         Iniciar en orden → Registrar resultado
+```
+
+## Prioridad y dependencia [#prioridad-y-dependencia]
+
+La prioridad menor se inicia antes entre los sistemas que estén disponibles. `DependeDe` establece una dependencia directa obligatoria. Si la dependencia no está registrada o existe un ciclo, Cardinal no puede resolver el orden y registra un error de arranque.
+
+## Apagado [#apagado]
+
+Los sistemas se apagan en orden inverso al utilizado durante el inicio. Las excepciones de apagado se registran y no detienen el intento de apagar los sistemas anteriores.
+
+<Callout title="Límite del descubrimiento" type="warn">
+  Cardinal usa `Assembly.GetExecutingAssembly().GetTypes()`. No descubre automáticamente sistemas de otros ensamblados. Una excepción en `Iniciar()` se registra, pero el recorrido continúa; no se cancela automáticamente la inicialización de sistemas dependientes.
+</Callout>
+
+## Cardinal y Ordinal [#cardinal-y-ordinal]
+
+Cardinal implementa el ciclo de vida. `Ordinal` existe como clase, pero actualmente no contiene lógica de intervención, aleatorización o alteración de otros sistemas. `ISistemaProveedor` también está declarado, pero no debe confundirse con el mecanismo de descubrimiento utilizado por Cardinal.
+
+
 # Crear un sistema (/docs/nvs/v1/guias/crear-sistema)
 
 
@@ -9328,605 +9271,6 @@ public interface ICache
 Los callbacks se buscan en componentes del mismo GameObject. No se documenta como callback automático de los hijos.
 
 
-# Arquitectura y módulos (/docs/nvs/v1/fundamentos/arquitectura)
-
-
-
-## Ubicación del código [#ubicación-del-código]
-
-El código propio se encuentra bajo `src/Assets/NerveLink/Nvs/`. El repositorio también contiene proyecto, recursos, iconos, escenas y herramientas. No confundas el árbol del repositorio con el contenido de una distribución concreta.
-
-## Mapa de módulos [#mapa-de-módulos]
-
-| Carpeta                       | Responsabilidad                                                                                |
-| ----------------------------- | ---------------------------------------------------------------------------------------------- |
-| `Sistemas`                    | Cardinal, contratos, atributo de registro e identidad global.                                  |
-| `Vesta`                       | Pooling de GameObjects.                                                                        |
-| `Log`                         | Logs por canal, severidad y sesión.                                                            |
-| `Dados`                       | Fórmulas de dados y reglas avanzadas.                                                          |
-| `Produccion`                  | Perfiles, validación, builds, versionado e integración Steam.                                  |
-| `IMGUI`                       | Controles y utilidades editoriales; sólo Editor. Namespace `Nvl.Interno`.                      |
-| `Iconos`                      | Catálogo de iconos y temas visuales; namespace `Pandora.Motor`.                                |
-| `Lineas`                      | API `Drawing.Draw` / `CommandBuilder` y adaptadores URP/HDRP.                                  |
-| `Primitivas`                  | Creación de objetos desde el Editor.                                                           |
-| `MiniScripts`                 | Componentes auxiliares.                                                                        |
-| `Editor/ConfiguradorProyecto` | Prototipo de ventana de comprobación de requisitos; entrada de menú deshabilitada actualmente. |
-
-## Runtime y Editor [#runtime-y-editor]
-
-Algunos módulos se compilan sólo en Editor o contienen referencias a `UnityEditor`. Revisa `#if UNITY_EDITOR` y el uso de recursos antes de incorporar una clase a un juego compilado.
-
-<Callout title="Dependencias de Pandora" type="warn">
-  Varias clases de `IMGUI`, `Iconos` y otras utilidades usan rutas como `Assets/Pandora/Recursos/...` o tipos del namespace `Pandora.Motor`. No son módulos autocontenidos sólo por estar ubicados bajo NVS.
-</Callout>
-
-## Límites de las herramientas editoriales [#límites-de-las-herramientas-editoriales]
-
-Las carpetas editoriales no comparten necesariamente el mismo contrato ni el mismo namespace:
-
-| Área                 | Namespace          | Condición                                                                                             |
-| -------------------- | ------------------ | ----------------------------------------------------------------------------------------------------- |
-| Controles IMGUI      | `Nvl.Interno`      | `UNITY_EDITOR`; algunos controles cargan recursos de Pandora.                                         |
-| Catálogo de iconos   | `Pandora.Motor`    | Texturas generadas por código, pero parte de la interfaz depende de assets externos de Pandora.       |
-| Primitivas           | `Nvl`              | `UNITY_EDITOR`; requiere mallas y un asset de ajustes. Hay discrepancias de ruta de carga pendientes. |
-| ConfiguradorProyecto | `NerveLink.Editor` | Prototipo incompleto; no tratar como validador estable.                                               |
-
-Consulta [Herramientas de Editor e Iconos](/docs/nvs/v1/referencia/herramientas-editor) para sus contratos y limitaciones.
-
-Para el sistema de dibujo, consulta [Dibujo con Lineas](./lineas). No se inicializa mediante Cardinal.
-
-## Relación de los módulos [#relación-de-los-módulos]
-
-```text
-Proyecto Unity
-└── NERvSDK (Nvl)
-    ├── Sistemas ── Cardinal / ISistema / IDGlobal
-    ├── Vesta ───── UnityEngine.Pool
-    ├── Log ─────── Unity Console / archivos de sesión
-    ├── Dados ───── fórmulas y reglas de tirada
-    ├── Produccion ─ Unity BuildPipeline / SteamCMD opcional
-    └── Editor ──── IMGUI / Iconos / herramientas
-```
-
-El diagrama es orientativo: no implica que todos los módulos se inicialicen mediante Cardinal ni que sus dependencias sean transitivas.
-
-
-# Datos y tiradas (/docs/nvs/v1/fundamentos/dados)
-
-
-
-## FormulaDados [#formuladados]
-
-`FormulaDados` representa una cantidad de dados, sus caras y un bonus fijo. El parser admite expresiones como:
-
-| Expresión | Interpretación                               |
-| --------- | -------------------------------------------- |
-| `d20`     | Un dado de veinte caras.                     |
-| `2d6+1`   | Dos dados de seis caras y bonus uno.         |
-| `3d8-2`   | Tres dados de ocho caras y penalización dos. |
-| `+3`      | Sólo bonus, sin dados.                       |
-
-`Procesar` devuelve `false` si la expresión no es válida; no lanza excepciones para los casos de formato inválido contemplados por el parser.
-
-## Dados [#dados]
-
-`Dados` ofrece fórmulas predefinidas (D4, D6, D8, D10, D12, D20 y D100), tiradas por fórmula, cantidad/lados o texto, ventaja y desventaja. También admite recoger resultados en una lista reutilizable o en un buffer `Span<int>`.
-
-`EstablecerSemilla` reemplaza el generador aleatorio por uno con semilla fija, útil para pruebas y simulaciones deterministas.
-
-## DadosDnD [#dadosdnd]
-
-La capa avanzada permite combinar reglas mediante flags:
-
-* Dados explosivos.
-* Reintento de resultados mínimos.
-* Descartar los resultados más bajos.
-* Detección de crítico/fallo natural.
-
-La configuración controla el encadenamiento de explosiones, su límite, el reintento único o repetido, el umbral mínimo, el descarte y la restricción de críticos a D20.
-
-<Callout title="Asignaciones" type="warn">
-  La sobrecarga avanzada crea una nueva `List<int>` para los resultados. No la describas como una ruta sin GC. Para rutas de alta frecuencia, evalúa las sobrecargas de `Dados.Tirar` que aceptan buffers reutilizables.
-</Callout>
-
-
-# Identidad global (/docs/nvs/v1/fundamentos/identidad)
-
-
-
-`IDGlobal` es un `MonoBehaviour` abstracto que proporciona identidad persistente a los componentes que heredan de él.
-
-## ID frente a UUID [#id-frente-a-uuid]
-
-| Miembro      | Significado                                       |
-| ------------ | ------------------------------------------------- |
-| `ID`         | Devuelve el campo entero privado `_id`.           |
-| `UUID`       | Devuelve el GUID persistente en memoria.          |
-| `UUIDString` | Devuelve la representación serializada del GUID.  |
-| `TieneUUID`  | Indica si existe una cadena UUID.                 |
-| `UUIDValido` | Comprueba si la cadena puede convertirse en Guid. |
-
-El UUID se guarda como texto en formato `N` (32 caracteres hexadecimales sin separadores). Si falta o no es válido, se genera uno nuevo.
-
-<Callout title="Limitación actual de ID" type="warn">
-  El campo `_id` no tiene asignación en la implementación actual de `IDGlobal.cs`. Por tanto, `ID` devuelve el valor por defecto (0) salvo que el código cambie; no lo trates como identificador lógico configurable.
-</Callout>
-
-## Duplicación en el Editor [#duplicación-en-el-editor]
-
-En Editor, `GlobalObjectId` se utiliza para detectar si un componente heredó el UUID de otro objeto al duplicarse. Si cambia la identidad de Editor registrada, se genera un UUID nuevo y se marca el componente como modificado.
-
-## API [#api]
-
-```csharp
-public Guid ObtenerUUID();
-public string ObtenerID();
-public static Guid CrearUUID();
-public void RegenerarUUID();
-```
-
-Regenerar un UUID rompe deliberadamente cualquier referencia externa que dependa del anterior. Hazlo sólo desde un flujo de reparación o una acción consciente.
-
-
-# Dibujo con Lineas (/docs/nvs/v1/fundamentos/lineas)
-
-
-
-# Dibujo con Lineas [#dibujo-con-lineas]
-
-El módulo `Lineas` proporciona una API de dibujo mediante comandos. Su código está bajo `src/Assets/NerveLink/Nvs/Lineas/` y utiliza el namespace `Drawing`, no `Nvl`.
-
-La implementación incluye geometría, líneas, formas sólidas, texto 2D/3D y un gestor que prepara y envía los comandos al renderizado.
-
-## Dos contextos de dibujo [#dos-contextos-de-dibujo]
-
-| API           | Uso                                           | Disponibilidad                                                     |
-| ------------- | --------------------------------------------- | ------------------------------------------------------------------ |
-| `Draw.editor` | Dibujo para herramientas y vistas del Editor. | Sólo cuando los Gizmos están habilitados.                          |
-| `Draw.ingame` | Dibujo para la vista de juego y builds.       | Editor y ejecución independiente, incluso con Gizmos desactivados. |
-
-No confundas las llamadas estáticas de conveniencia de `Draw` con `Draw.ingame`: las primeras se redirigen al contexto del Editor y las implementaciones de build pueden no hacer nada. Para dibujar durante la ejecución, utiliza `Draw.ingame`.
-
-## CommandBuilder [#commandbuilder]
-
-Ambas propiedades exponen un `CommandBuilder`. El builder permite encolar comandos y ofrece métodos para:
-
-* Líneas, rayos y polilíneas.
-* Círculos, arcos, esferas, cápsulas y cilindros.
-* Formas sólidas.
-* Etiquetas 2D y texto 3D.
-* Matrices, color, anchura y duración mediante ámbitos.
-
-Los ámbitos devueltos por `WithColor`, `WithDuration`, `WithLineWidth` y `WithMatrix` implementan `IDisposable`. Utilízalos con `using` para restaurar el estado del builder incluso cuando se produzca una excepción.
-
-## Ejemplo mínimo [#ejemplo-mínimo]
-
-```csharp
-using Drawing;
-using UnityEngine;
-
-public sealed class IndicadorLinea : MonoBehaviour
-{
-    private void Update()
-    {
-        using (Draw.ingame.WithDuration(0.1f))
-            Draw.ingame.Line(transform.position, transform.position + transform.forward * 2f, Color.cyan);
-    }
-}
-```
-
-El ejemplo emite un segmento temporal alrededor de cada actualización. Para geometría de depuración de Editor, utiliza `Draw.editor` desde el contexto apropiado y recuerda que depende de la visibilidad de Gizmos.
-
-## Configuración y recursos [#configuración-y-recursos]
-
-`DrawingSettings.GetSettingsAsset()` gestiona el asset `ALINE`:
-
-* En Editor crea o carga `Assets/Settings/Resources/ALINE.asset`.
-* En runtime carga el recurso `ALINE` mediante `Resources.Load`.
-* El asset controla opacidad delante/detrás de geometría y resolución de curvas.
-
-La carpeta `Lineas/Resources` contiene shaders, materiales, fuentes y recursos usados por el renderizador. No elimines esos recursos como si fueran ejemplos opcionales.
-
-## Integración con render pipelines [#integración-con-render-pipelines]
-
-El repositorio incluye adaptadores condicionales:
-
-| Pipeline | Integración                                                                     |
-| -------- | ------------------------------------------------------------------------------- |
-| URP      | `AlineURPRenderPassFeature`, compilado con `MODULE_RENDER_PIPELINES_UNIVERSAL`. |
-| HDRP     | `AlineHDRPCustomPass`, compilado con `MODULE_RENDER_PIPELINES_HIGH_DEFINITION`. |
-
-En URP, la feature debe estar incluida en el Renderer Data activo. En HDRP, el Custom Pass debe estar incorporado en la configuración correspondiente. La mera presencia del script no activa la integración en el proyecto anfitrión.
-
-## Dependencias técnicas [#dependencias-técnicas]
-
-El código utiliza APIs de Unity Burst, Collections, Mathematics y Jobs, además del renderizado de Unity. Comprueba las versiones efectivamente resueltas en el proyecto anfitrión; no asumas que todos esos paquetes aparecen como dependencias directas en `Packages/manifest.json`.
-
-## Límites [#límites]
-
-* `Draw.editor` no sustituye a `Draw.ingame` en una build.
-* Los adaptadores URP/HDRP requieren la configuración correspondiente.
-* No atribuyas a Cardinal el ciclo de vida de `DrawingManager`: es un módulo con su propio gestor.
-* Las llamadas de dibujo deben realizarse en el contexto de ejecución previsto por el builder. Para trabajos Burst o Jobs, consulta los contratos específicos del builder antes de utilizar métodos que interactúan con Unity API.
-
-
-# Pooling con Vesta (/docs/nvs/v1/fundamentos/pooling)
-
-
-
-Vesta administra pools de `GameObject` mediante `UnityEngine.Pool.ObjectPool<GameObject>`. Se registra en Cardinal con `[Sistema("Vesta", 775)]`.
-
-## Ciclo de una instancia [#ciclo-de-una-instancia]
-
-```text
-Obtener(prefab)
-  → Pool.Get()
-  → Desparentar
-  → ICache.AlObtenerDeCache()
-  → Activar
-
-Liberar(instancia)
-  → Validar pertenencia y estado
-  → ICache.AlLiberarACache()
-  → Reparentar y restaurar transform local
-  → Desactivar
-  → Pool.Release()
-```
-
-Los callbacks de `ICache` se invocan sobre componentes del mismo GameObject. Utilízalos para reiniciar estado propio que Vesta no conoce: temporizadores, referencias, suscripciones, contadores y estados de gameplay.
-
-## Capacidad [#capacidad]
-
-La capacidad máxima por pool se configura con `capacidadMaximaPorCache`, cuyo valor serializado por defecto es 32. Se pasa como `maxSize` al ObjectPool y limita los elementos inactivos retenidos, no el número de instancias que pueden estar prestadas.
-
-## Limpieza [#limpieza]
-
-`Limpiar(prefab)` y `LimpiarTodo()` limpian las pools y destruyen sus contenedores. No los utilices mientras existan objetos prestados. Devuelve primero las instancias y comprueba `ObtenerCantidadActivas(prefab)`.
-
-## Rendimiento [#rendimiento]
-
-La implementación llama a `GetComponents<ICache>()` en los callbacks de activación y liberación. Por tanto, no es correcto prometer ausencia total de asignaciones. Mantén los callbacks ligeros y evita trabajo innecesario en cada transición.
-
-
-# Sistema de producción (/docs/nvs/v1/fundamentos/produccion)
-
-
-
-El módulo `Nvl.Produccion` organiza la preparación de builds mediante assets `PerfilProduccion`. Un perfil agrupa nombre, identificador, indicador de demo, configuración de compilación, Steam y rutas.
-
-## Flujo general [#flujo-general]
-
-```text
-PerfilProduccion
-  → Validar configuración y rutas
-  → Preparar directorios y datos de Steam si procede
-  → Compilar mediante BuildPipeline
-  → Preparar contenido y archivos VDF
-  → Publicar con SteamCMD (opcional)
-  → Registrar el resultado
-```
-
-No todas las fases son obligatorias: Steam es opcional y debe estar habilitado en el perfil.
-
-## Configuración [#configuración]
-
-* `ConfiguracionBuild` expone opciones de desarrollo, depuración, profiler y compresión.
-* `ConfiguracionRutas` define rutas de salida, carpeta interna, scripts y ejecutable SteamCMD.
-* `ConfiguracionSteam` contiene AppID, DepotID y rama.
-* `Version` almacena mayor, menor, parche y GUID.
-
-## Límites observados [#límites-observados]
-
-La enumeración de plataforma de build contiene actualmente sólo `Windows64`. La ruta por defecto de SteamCMD es específica de Windows. La publicación ejecuta un proceso externo y no debe confundirse con una compilación local.
-
-Las credenciales se leen de un archivo local `Credenciales.link`. Nunca deben incluirse en commits, ejemplos o logs.
-
-
-# Registro y sesiones (/docs/nvs/v1/fundamentos/registro)
-
-
-
-## Canales [#canales]
-
-`CanalLog` representa un canal nombrado y activable/desactivable. Cada subsistema puede tener su propio canal:
-
-```csharp
-private static readonly CanalLog _canal = new("Audio");
-Log.Info(_canal, "Reproducción iniciada");
-```
-
-Los mensajes de error se emiten incluso si el canal está desactivado o el nivel mínimo los filtraría.
-
-## Severidades [#severidades]
-
-`TipoLog` declara Cardinal, Ordinal, Info, Ok, Advertencia, Error y Debug. `Log.NivelMinimo` establece el nivel mínimo global, aunque Error siempre se emite.
-
-Los métodos `Cardinal` y `Ordinal` tienen atributos `Conditional` para Editor y Development Build. No generalices esa condición al resto de métodos: comprueba los atributos de cada API.
-
-<Callout title="Discrepancia entre documentación y compilación" type="warn">
-  El comentario XML general y el de varios métodos afirman que sus llamadas se eliminan en builds Release. En el código actual, únicamente `Cardinal` y `Ordinal` tienen `[Conditional("UNITY_EDITOR")]` y `[Conditional("DEVELOPMENT_BUILD")]`. `Debug`, `Info`, `Ok`, `Advertencia` y `Error` no llevan esos atributos; sus llamadas no desaparecen al compilar Release. El filtrado de visibilidad es independiente: `Error` se emite siempre, mientras que los otros niveles dependen del estado del canal y de `NivelMinimo`.
-</Callout>
-
-## SesionLog [#sesionlog]
-
-`SesionLog` se inicializa antes del splash screen, escucha `Application.logMessageReceived` y `Application.quitting`, y escribe archivos de sesión e historial maestro. Mantiene un máximo de diez archivos de sesión rotados.
-
-La ruta de Editor se construye a partir de `Application.dataPath` y una ruta relativa del repositorio. En builds se construye a partir de la ubicación de `Application.dataPath`. Consulta `RutaCarpeta` en el código antes de asumir una ubicación fija.
-
-<Callout title="Ruta descrita y ruta construida" type="warn">
-  La documentación XML de la clase menciona `Application.persistentDataPath/Logs/`, pero la propiedad `RutaCarpeta` no utiliza esa ruta. La implementación actual es la referencia para conocer la ubicación efectiva.
-</Callout>
-
-
-# Cardinal y ciclo de vida (/docs/nvs/v1/fundamentos/sistemas)
-
-
-
-## Contrato declarativo [#contrato-declarativo]
-
-Un sistema gestionado por Cardinal es un componente concreto que hereda de `MonoBehaviour`, implementa `ISistema` y declara `SistemaAttribute`.
-
-```csharp
-[Sistema("Audio", prioridad: 100)]
-public sealed class SistemaAudio : MonoBehaviour, ISistema
-{
-    public void Iniciar() { /* Inicializar recursos. */ }
-    public void Apagar() { /* Liberar recursos. */ }
-}
-```
-
-`ISistema` exige dos métodos: `Iniciar()` y `Apagar()`. El atributo permite definir nombre de GameObject, prioridad y una dependencia directa.
-
-## Secuencia de arranque [#secuencia-de-arranque]
-
-1. Cardinal se crea antes de cargar la primera escena y se conserva entre escenas.
-2. Descubre los tipos del ensamblado que contiene la implementación de Cardinal.
-3. Resuelve dependencias y prioridad.
-4. Crea los GameObjects e instancias de todos los sistemas.
-5. Ejecuta `Iniciar()` en el orden resuelto.
-6. Registra el tiempo y los errores de cada inicialización.
-
-```text
-Descubrir → Resolver dependencias/prioridad → Crear todos
-                                           ↓
-                         Iniciar en orden → Registrar resultado
-```
-
-## Prioridad y dependencia [#prioridad-y-dependencia]
-
-La prioridad menor se inicia antes entre los sistemas que estén disponibles. `DependeDe` establece una dependencia directa obligatoria. Si la dependencia no está registrada o existe un ciclo, Cardinal no puede resolver el orden y registra un error de arranque.
-
-## Apagado [#apagado]
-
-Los sistemas se apagan en orden inverso al utilizado durante el inicio. Las excepciones de apagado se registran y no detienen el intento de apagar los sistemas anteriores.
-
-<Callout title="Límite del descubrimiento" type="warn">
-  Cardinal usa `Assembly.GetExecutingAssembly().GetTypes()`. No descubre automáticamente sistemas de otros ensamblados. Una excepción en `Iniciar()` se registra, pero el recorrido continúa; no se cancela automáticamente la inicialización de sistemas dependientes.
-</Callout>
-
-## Cardinal y Ordinal [#cardinal-y-ordinal]
-
-Cardinal implementa el ciclo de vida. `Ordinal` existe como clase, pero actualmente no contiene lógica de intervención, aleatorización o alteración de otros sistemas. `ISistemaProveedor` también está declarado, pero no debe confundirse con el mecanismo de descubrimiento utilizado por Cardinal.
-
-
-# Configurar la entrada (/docs/personaje/v1/guias/configurar-entrada)
-
-
-
-La entrada de `Jugador` está separada de la resolución física mediante `ControladorEntradaJugador`.
-
-<div className="fd-steps">
-  <div className="fd-step">
-    ### Preparar el controlador [#preparar-el-controlador-step]
-
-    Asegúrate de que `Jugador` disponga de una instancia de `ControladorEntradaJugador`. La implementación actual la crea automáticamente cuando no existe.
-  </div>
-
-  <div className="fd-step">
-    ### Conectar la fuente de entrada [#conectar-la-fuente-de-entrada-step]
-
-    Haz que tu sistema de input entregue movimiento y acciones de salto a la capa de entrada, en lugar de modificar directamente el `Transform` del personaje.
-  </div>
-
-  <div className="fd-step">
-    ### Configurar la cámara [#configurar-la-cámara-step]
-
-    Cuando el movimiento debe ser relativo a la cámara, asigna `Jugador.trCamara`. El controlador utilizará esa referencia para calcular la dirección.
-  </div>
-
-  <div className="fd-step">
-    ### Validar el resultado [#validar-el-resultado-step]
-
-    Comprueba que el input sólo expresa intención y que `Jugador` sigue siendo responsable de velocidad, gravedad, salto, pendientes y colisiones.
-
-    <Callout title="Separación recomendada" type="info">
-      La entrada decide qué quiere hacer el jugador. `Jugador` decide cómo convertir esa intención en movimiento físico.
-    </Callout>
-  </div>
-</div>
-
-
-# Configurar un jugador (/docs/personaje/v1/guias/configurar-jugador)
-
-
-
-<div className="fd-steps">
-  <div className="fd-step">
-    ### Preparar el objeto [#preparar-el-objeto-step]
-
-    Usa una jerarquía con el modelo visual y un `Animator` si vas a utilizar animación automática.
-  </div>
-
-  <div className="fd-step">
-    ### Usar `Jugador` [#usar-jugador-step]
-
-    Configura `velMovimiento`, `velSalto`, `controlAire`, `friccionSuelo`, `friccionAire`, `gravedad` y `limitePendiente` según la sensación de movimiento que busques.
-  </div>
-
-  <div className="fd-step">
-    ### Configurar entrada [#configurar-entrada-step]
-
-    Deja que `ControladorEntradaJugador` sea la capa que traduzca el dispositivo de entrada a intención de movimiento y salto.
-  </div>
-
-  <div className="fd-step">
-    ### Configurar cámara [#configurar-cámara-step]
-
-    Asigna `trCamara` para que la dirección del movimiento pueda calcularse respecto a la orientación de la cámara.
-  </div>
-
-  <div className="fd-step">
-    ### Probar estados [#probar-estados-step]
-
-    Comprueba suelo, salto, caída, pendiente y golpe de techo. Estos estados alimentan tanto la locomoción como la presentación.
-  </div>
-</div>
-
-
-# Configurar un personaje (/docs/personaje/v1/guias/configurar-personaje)
-
-
-
-<div className="fd-steps">
-  <div className="fd-step">
-    ### Preparar el GameObject [#preparar-el-gameobject-step]
-
-    Crea el objeto raíz del personaje y coloca el modelo visual en la jerarquía esperada.
-  </div>
-
-  <div className="fd-step">
-    ### Añadir el controlador [#añadir-el-controlador-step]
-
-    Configura `Personaje` como controlador de movimiento. Revisa `velMovimiento`, `gravedad`, `tiempoCancelarMovimiento` y `distanciaMinima`.
-  </div>
-
-  <div className="fd-step">
-    ### Preparar locomoción y sensores [#preparar-locomoción-y-sensores-step]
-
-    Asegúrate de que `Locomocion` pueda inicializarse y que el objeto tenga la geometría necesaria para detectar suelo y superficies.
-  </div>
-
-  <div className="fd-step">
-    ### Crear una ruta [#crear-una-ruta-step]
-
-    Añade `PuntoRuta` y asígnalos a `camino`. El controlador utiliza el índice actual para seleccionar el objetivo.
-  </div>
-
-  <div className="fd-step">
-    ### Probar el recorrido [#probar-el-recorrido-step]
-
-    Ejecuta el personaje y verifica que avance entre puntos, aplique gravedad y vuelva al primer punto cuando complete la lista.
-
-    <Callout title="Importante" type="warn">
-      `Personaje` recorre puntos. Si necesitas generar rutas dinámicamente o evitar obstáculos, intégralo con un sistema de navegación y utiliza Personaje como capa de locomoción.
-    </Callout>
-  </div>
-</div>
-
-
-# Crear una ruta (/docs/personaje/v1/guias/crear-ruta)
-
-
-
-Una ruta de Personaje es una secuencia de `PuntoRuta` que actúan como posiciones objetivo.
-
-<div className="fd-steps">
-  <div className="fd-step">
-    ### Crear los puntos [#crear-los-puntos-step]
-
-    Añade objetos que representen cada posición y configúralos como `PuntoRuta`.
-  </div>
-
-  <div className="fd-step">
-    ### Ordenar la ruta [#ordenar-la-ruta-step]
-
-    Mantén los puntos en el orden en el que debe recorrerlos el personaje. El controlador utiliza un índice sobre `camino`.
-  </div>
-
-  <div className="fd-step">
-    ### Asignar la lista [#asignar-la-lista-step]
-
-    Asigna los puntos a la lista `camino` de `Personaje`.
-  </div>
-
-  <div className="fd-step">
-    ### Ajustar la distancia [#ajustar-la-distancia-step]
-
-    `distanciaMinima` determina cuándo el personaje considera alcanzado el punto y pasa al siguiente.
-  </div>
-
-  <div className="fd-step">
-    ### Verificar el ciclo [#verificar-el-ciclo-step]
-
-    La implementación actual vuelve al primer punto cuando llega al último, por lo que una ruta se comporta como un recorrido cíclico.
-  </div>
-</div>
-
-
-# Guías (/docs/personaje/v1/guias/index)
-
-
-
-<Cards>
-  <Card title="Configurar un personaje" href="/docs/personaje/v1/guias/configurar-personaje">
-    Prepara un personaje que recorre una ruta.
-  </Card>
-
-  <Card title="Configurar un jugador" href="/docs/personaje/v1/guias/configurar-jugador">
-    Configura control humano, salto y cámara.
-  </Card>
-
-  <Card title="Crear una ruta" href="/docs/personaje/v1/guias/crear-ruta">
-    Define puntos de ruta y su recorrido cíclico.
-  </Card>
-
-  <Card title="Configurar la entrada" href="/docs/personaje/v1/guias/configurar-entrada">
-    Separa el sistema de input de la locomoción.
-  </Card>
-
-  <Card title="Suavizar otro personaje" href="/docs/personaje/v1/guias/suavizar-otro-personaje">
-    Suaviza visualmente posiciones y rotaciones externas.
-  </Card>
-</Cards>
-
-
-# Suavizar otro personaje (/docs/personaje/v1/guias/suavizar-otro-personaje)
-
-
-
-`SuavizadoPosicion` y `SuavizadoRotacion` son útiles cuando un personaje recibe cambios de posición u orientación desde una fuente externa.
-
-<div className="fd-steps">
-  <div className="fd-step">
-    ### Separar el estado lógico [#separar-el-estado-lógico-step]
-
-    Mantén la posición y rotación reales en la capa que posee la autoridad del movimiento.
-  </div>
-
-  <div className="fd-step">
-    ### Aplicar el suavizado [#aplicar-el-suavizado-step]
-
-    Utiliza `SuavizadoPosicion` y `SuavizadoRotacion` sobre la representación visual para amortiguar los cambios.
-  </div>
-
-  <div className="fd-step">
-    ### Ajustar la respuesta [#ajustar-la-respuesta-step]
-
-    Busca un equilibrio entre respuesta inmediata y continuidad visual. Un suavizado excesivo introduce sensación de retraso.
-  </div>
-
-  <div className="fd-step">
-    ### Usarlo con red [#usarlo-con-red-step]
-
-    Cuando el estado procede de Eco, el valor sincronizado sigue siendo la referencia lógica y el suavizado sólo modifica la presentación local.
-
-    <Callout title="No confundir conceptos" type="warn">
-      Suavizar una transformación no corrige por sí mismo latencia, predicción, reconciliación ni autoridad de red.
-    </Callout>
-  </div>
-</div>
-
-
 # Animación y audio (/docs/personaje/v1/fundamentos/animacion-y-audio)
 
 
@@ -10157,6 +9501,224 @@ Transform visual
 ```
 
 En un juego en red puede utilizarse junto a Eco, pero debe permanecer separado del estado autoritativo que se sincroniza.
+
+
+# Configurar la entrada (/docs/personaje/v1/guias/configurar-entrada)
+
+
+
+La entrada de `Jugador` está separada de la resolución física mediante `ControladorEntradaJugador`.
+
+<div className="fd-steps">
+  <div className="fd-step">
+    ### Preparar el controlador [#preparar-el-controlador-step]
+
+    Asegúrate de que `Jugador` disponga de una instancia de `ControladorEntradaJugador`. La implementación actual la crea automáticamente cuando no existe.
+  </div>
+
+  <div className="fd-step">
+    ### Conectar la fuente de entrada [#conectar-la-fuente-de-entrada-step]
+
+    Haz que tu sistema de input entregue movimiento y acciones de salto a la capa de entrada, en lugar de modificar directamente el `Transform` del personaje.
+  </div>
+
+  <div className="fd-step">
+    ### Configurar la cámara [#configurar-la-cámara-step]
+
+    Cuando el movimiento debe ser relativo a la cámara, asigna `Jugador.trCamara`. El controlador utilizará esa referencia para calcular la dirección.
+  </div>
+
+  <div className="fd-step">
+    ### Validar el resultado [#validar-el-resultado-step]
+
+    Comprueba que el input sólo expresa intención y que `Jugador` sigue siendo responsable de velocidad, gravedad, salto, pendientes y colisiones.
+
+    <Callout title="Separación recomendada" type="info">
+      La entrada decide qué quiere hacer el jugador. `Jugador` decide cómo convertir esa intención en movimiento físico.
+    </Callout>
+  </div>
+</div>
+
+
+# Configurar un jugador (/docs/personaje/v1/guias/configurar-jugador)
+
+
+
+<div className="fd-steps">
+  <div className="fd-step">
+    ### Preparar el objeto [#preparar-el-objeto-step]
+
+    Usa una jerarquía con el modelo visual y un `Animator` si vas a utilizar animación automática.
+  </div>
+
+  <div className="fd-step">
+    ### Usar `Jugador` [#usar-jugador-step]
+
+    Configura `velMovimiento`, `velSalto`, `controlAire`, `friccionSuelo`, `friccionAire`, `gravedad` y `limitePendiente` según la sensación de movimiento que busques.
+  </div>
+
+  <div className="fd-step">
+    ### Configurar entrada [#configurar-entrada-step]
+
+    Deja que `ControladorEntradaJugador` sea la capa que traduzca el dispositivo de entrada a intención de movimiento y salto.
+  </div>
+
+  <div className="fd-step">
+    ### Configurar cámara [#configurar-cámara-step]
+
+    Asigna `trCamara` para que la dirección del movimiento pueda calcularse respecto a la orientación de la cámara.
+  </div>
+
+  <div className="fd-step">
+    ### Probar estados [#probar-estados-step]
+
+    Comprueba suelo, salto, caída, pendiente y golpe de techo. Estos estados alimentan tanto la locomoción como la presentación.
+  </div>
+</div>
+
+
+# Configurar un personaje (/docs/personaje/v1/guias/configurar-personaje)
+
+
+
+<div className="fd-steps">
+  <div className="fd-step">
+    ### Preparar el GameObject [#preparar-el-gameobject-step]
+
+    Crea el objeto raíz del personaje y coloca el modelo visual en la jerarquía esperada.
+  </div>
+
+  <div className="fd-step">
+    ### Añadir el controlador [#añadir-el-controlador-step]
+
+    Configura `Personaje` como controlador de movimiento. Revisa `velMovimiento`, `gravedad`, `tiempoCancelarMovimiento` y `distanciaMinima`.
+  </div>
+
+  <div className="fd-step">
+    ### Preparar locomoción y sensores [#preparar-locomoción-y-sensores-step]
+
+    Asegúrate de que `Locomocion` pueda inicializarse y que el objeto tenga la geometría necesaria para detectar suelo y superficies.
+  </div>
+
+  <div className="fd-step">
+    ### Crear una ruta [#crear-una-ruta-step]
+
+    Añade `PuntoRuta` y asígnalos a `camino`. El controlador utiliza el índice actual para seleccionar el objetivo.
+  </div>
+
+  <div className="fd-step">
+    ### Probar el recorrido [#probar-el-recorrido-step]
+
+    Ejecuta el personaje y verifica que avance entre puntos, aplique gravedad y vuelva al primer punto cuando complete la lista.
+
+    <Callout title="Importante" type="warn">
+      `Personaje` recorre puntos. Si necesitas generar rutas dinámicamente o evitar obstáculos, intégralo con un sistema de navegación y utiliza Personaje como capa de locomoción.
+    </Callout>
+  </div>
+</div>
+
+
+# Crear una ruta (/docs/personaje/v1/guias/crear-ruta)
+
+
+
+Una ruta de Personaje es una secuencia de `PuntoRuta` que actúan como posiciones objetivo.
+
+<div className="fd-steps">
+  <div className="fd-step">
+    ### Crear los puntos [#crear-los-puntos-step]
+
+    Añade objetos que representen cada posición y configúralos como `PuntoRuta`.
+  </div>
+
+  <div className="fd-step">
+    ### Ordenar la ruta [#ordenar-la-ruta-step]
+
+    Mantén los puntos en el orden en el que debe recorrerlos el personaje. El controlador utiliza un índice sobre `camino`.
+  </div>
+
+  <div className="fd-step">
+    ### Asignar la lista [#asignar-la-lista-step]
+
+    Asigna los puntos a la lista `camino` de `Personaje`.
+  </div>
+
+  <div className="fd-step">
+    ### Ajustar la distancia [#ajustar-la-distancia-step]
+
+    `distanciaMinima` determina cuándo el personaje considera alcanzado el punto y pasa al siguiente.
+  </div>
+
+  <div className="fd-step">
+    ### Verificar el ciclo [#verificar-el-ciclo-step]
+
+    La implementación actual vuelve al primer punto cuando llega al último, por lo que una ruta se comporta como un recorrido cíclico.
+  </div>
+</div>
+
+
+# Guías (/docs/personaje/v1/guias/index)
+
+
+
+<Cards>
+  <Card title="Configurar un personaje" href="/docs/personaje/v1/guias/configurar-personaje">
+    Prepara un personaje que recorre una ruta.
+  </Card>
+
+  <Card title="Configurar un jugador" href="/docs/personaje/v1/guias/configurar-jugador">
+    Configura control humano, salto y cámara.
+  </Card>
+
+  <Card title="Crear una ruta" href="/docs/personaje/v1/guias/crear-ruta">
+    Define puntos de ruta y su recorrido cíclico.
+  </Card>
+
+  <Card title="Configurar la entrada" href="/docs/personaje/v1/guias/configurar-entrada">
+    Separa el sistema de input de la locomoción.
+  </Card>
+
+  <Card title="Suavizar otro personaje" href="/docs/personaje/v1/guias/suavizar-otro-personaje">
+    Suaviza visualmente posiciones y rotaciones externas.
+  </Card>
+</Cards>
+
+
+# Suavizar otro personaje (/docs/personaje/v1/guias/suavizar-otro-personaje)
+
+
+
+`SuavizadoPosicion` y `SuavizadoRotacion` son útiles cuando un personaje recibe cambios de posición u orientación desde una fuente externa.
+
+<div className="fd-steps">
+  <div className="fd-step">
+    ### Separar el estado lógico [#separar-el-estado-lógico-step]
+
+    Mantén la posición y rotación reales en la capa que posee la autoridad del movimiento.
+  </div>
+
+  <div className="fd-step">
+    ### Aplicar el suavizado [#aplicar-el-suavizado-step]
+
+    Utiliza `SuavizadoPosicion` y `SuavizadoRotacion` sobre la representación visual para amortiguar los cambios.
+  </div>
+
+  <div className="fd-step">
+    ### Ajustar la respuesta [#ajustar-la-respuesta-step]
+
+    Busca un equilibrio entre respuesta inmediata y continuidad visual. Un suavizado excesivo introduce sensación de retraso.
+  </div>
+
+  <div className="fd-step">
+    ### Usarlo con red [#usarlo-con-red-step]
+
+    Cuando el estado procede de Eco, el valor sincronizado sigue siendo la referencia lógica y el suavizado sólo modifica la presentación local.
+
+    <Callout title="No confundir conceptos" type="warn">
+      Suavizar una transformación no corrige por sí mismo latencia, predicción, reconciliación ni autoridad de red.
+    </Callout>
+  </div>
+</div>
 
 
 # AnimacionPersonaje (/docs/personaje/v1/referencia/animacion-personaje)
@@ -20938,6 +20500,458 @@ El modelo corresponde al de los protocolos TCP y UDP de TNet, pero Eco utiliza `
 <Card title="TNet" href="https://github.com/tasharen/tnet">
   Repositorio upstream.
 </Card>
+
+
+# Arquitectura (/docs/camara/v1/fundamentos/arquitectura)
+
+
+
+`Camara` actúa como orquestador. Mantiene una `VistaCamara` activa, calcula posición y dirección, aplica transiciones, suavizado y cambios de proyección, y coordina el render auxiliar utilizado por el difuminado. fileciteturn412file0
+
+```text
+VistaCamara
+    ↓
+Camara
+├── posición
+├── rotación
+├── proyección
+├── transición
+├── suavizado
+└── difuminado
+```
+
+La arquitectura separa las decisiones de la vista de la ejecución física de la cámara. Esto permite reutilizar una misma implementación para cámara normal, minimapa, combate u otros estilos declarados por el módulo. fileciteturn411file0
+
+
+# Difuminado (/docs/camara/v1/fundamentos/difuminado)
+
+
+
+El módulo genera una `RenderTexture` auxiliar y ejecuta un algoritmo de difuminado para ocultar o suavizar elementos de la escena cuando interfieren con la vista. `Camara` expone la textura mediante `VentanaDifuminada` y controla cuándo necesita actualizarse. fileciteturn414file0
+
+El flujo es:
+
+```text
+Camera
+  ↓
+RenderTexture
+  ↓
+IAlgoritmoDifuminado
+  ↓
+VentanaDifuminada
+```
+
+La implementación actual utiliza `AlgoritmoDifuminado.DifuminadoEscalable`, respaldado por `AlgoritmoEscalable`, y dispone de configuración específica para el algoritmo. fileciteturn418file0
+
+## Coste [#coste]
+
+El difuminado implica renderizado adicional. `Resolucion`, `RegionDifuminada` y `actualizacionMax` permiten limitar coste de memoria y frecuencia de actualización. No conviene ejecutarlo a máxima resolución y máxima frecuencia cuando la escena no lo necesita.
+
+
+# Fundamentos (/docs/camara/v1/fundamentos/index)
+
+
+
+En esta sección se explica cómo `Camara` combina vistas, transiciones, suavizado, proyección y difuminado.
+
+<Cards>
+  <Card title="Arquitectura" href="/docs/camara/v1/fundamentos/arquitectura">
+    Modelo general del módulo.
+  </Card>
+
+  <Card title="Vistas" href="/docs/camara/v1/fundamentos/vistas">
+    Contextos reutilizables de cámara.
+  </Card>
+
+  <Card title="Transiciones" href="/docs/camara/v1/fundamentos/transiciones">
+    Cambios inmediatos e interpolados.
+  </Card>
+
+  <Card title="Difuminado" href="/docs/camara/v1/fundamentos/difuminado">
+    Render auxiliar para obstáculos.
+  </Card>
+</Cards>
+
+
+# Proyección y propiedades (/docs/camara/v1/fundamentos/proyeccion-y-propiedades)
+
+
+
+La vista activa determina si la cámara trabaja en proyección ortográfica o perspectiva. `Camara` aplica este dato sobre la `Camera` de Unity y actualiza `orthographicSize` o `fieldOfView` según corresponda. fileciteturn414file0
+
+```text
+Vista
+ ├── Ortográfica → dimension → orthographicSize
+ └── Perspectiva  → FOV       → fieldOfView
+```
+
+Durante una transición, las propiedades pueden interpolarse hasta alcanzar el valor de la vista destino. Esto evita que cambiar de perspectiva a ortográfica implique necesariamente un salto visual.
+
+
+# Suavizado (/docs/camara/v1/fundamentos/suavizado)
+
+
+
+`Camara` admite dos estrategias de suavizado para la posición: `Lineal` y `Progresivo`. La rotación utiliza interpolación esférica. fileciteturn414file0
+
+| Tipo         | Uso                                  |
+| ------------ | ------------------------------------ |
+| `Lineal`     | Interpolación basada en velocidad    |
+| `Progresivo` | `SmoothDamp` con tiempo de respuesta |
+
+Además, la cámara puede extrapolar posición y rotación cuando la configuración lo requiere. Estas opciones deben utilizarse con criterio: la extrapolación puede hacer que la cámara anticipe un objetivo que todavía no se ha confirmado.
+
+`velLineal`, `tiempoProgresivo` y `velSuavizado` controlan respectivamente la respuesta de posición lineal, posición progresiva y rotación.
+
+
+# Transiciones (/docs/camara/v1/fundamentos/transiciones)
+
+
+
+`CambiarVista(VistaCamara vista, float duracion)` permite cambiar la vista de forma instantánea o mediante una transición temporal. La clase guarda la posición y dirección iniciales y calcula la interpolación hasta el objetivo. fileciteturn414file0
+
+```text
+Vista A
+  ↓
+posición / dirección inicial
+  ↓
+transición
+  ↓
+Vista B
+```
+
+Una duración de `0` aplica el cambio directamente. Una duración positiva utiliza interpolación de posición y rotación.
+
+La transición es independiente del suavizado posterior: primero se resuelve el cambio de vista y después la cámara puede seguir suavizando posición o rotación según la configuración.
+
+
+# Vistas (/docs/camara/v1/fundamentos/vistas)
+
+
+
+Una `VistaCamara` representa una configuración lógica de cámara. `Camara` la activa y consulta para obtener posición, dirección y propiedades de proyección.
+
+El flujo conceptual es:
+
+```text
+VistaCamara
+   ↓
+ActivarVista()
+   ↓
+ObtenerPosicion()
+ObtenerDireccion()
+   ↓
+Camara
+```
+
+Una vista puede representar diferentes contextos del juego: cámara normal, minimapa, combate u otros estilos. El módulo se diseñó precisamente alrededor de esta separación de estilos. fileciteturn411file0
+
+La ventaja es que cambiar de vista no obliga a reemplazar el componente `Camara`; se cambia el proveedor de posición, dirección y propiedades.
+
+
+# Cambiar de vista (/docs/camara/v1/guias/cambiar-vista)
+
+
+
+La API central es `CambiarVista`.
+
+```csharp
+camara.CambiarVista(vistaCombate, 0.35f);
+```
+
+Una duración de `0` hace el cambio inmediatamente. Una duración positiva conserva la posición y dirección de la vista anterior y realiza una transición hacia la nueva. fileciteturn414file0
+
+Para una transición de juego, la decisión recomendable es separar el evento que cambia el contexto de la cámara de la propia lógica de interpolación.
+
+```text
+Entrar en combate
+       ↓
+Seleccionar vista combate
+       ↓
+CambiarVista(..., duración)
+       ↓
+Camara resuelve transición
+```
+
+
+# Configurar una cámara (/docs/camara/v1/guias/configurar-camara)
+
+
+
+Añade `Camara` al mismo `GameObject` que la `Camera` de Unity.
+
+<Steps>
+  <Step>
+    Asigna una 
+
+    `VistaCamara`
+
+     inicial si quieres que la cámara arranque vinculada a una vista.
+  </Step>
+
+  <Step>
+    Elige 
+
+    `Update`
+
+     o 
+
+    `LateUpdate`
+
+     en 
+
+    `tipoActualizador`
+
+     según el orden que necesite el resto del juego.
+  </Step>
+
+  <Step>
+    Selecciona el tipo de suavizado y ajusta velocidad de posición y rotación.
+  </Step>
+
+  <Step>
+    Configura proyección y propiedades desde la vista activa.
+  </Step>
+
+  <Step>
+    Activa 
+
+    `previsualizar`
+
+     sólo mientras estés ajustando la cámara en el editor.
+  </Step>
+</Steps>
+
+`Camara` está marcado con `[ExecuteAlways]`, por lo que parte de su comportamiento también puede ejecutarse fuera del modo Play. fileciteturn414file0
+
+
+# Configurar el difuminado (/docs/camara/v1/guias/configurar-difuminado)
+
+
+
+El difuminado utiliza una `RenderTexture` auxiliar y el algoritmo escalable disponible actualmente. fileciteturn414file0
+
+Los controles principales son:
+
+| Propiedad                 | Objetivo                                |
+| ------------------------- | --------------------------------------- |
+| `Algoritmo`               | Selecciona la estrategia de difuminado  |
+| `ConfiguracionDifuminado` | Define los parámetros del algoritmo     |
+| `Resolucion`              | Reduce el tamaño de la textura auxiliar |
+| `RegionDifuminada`        | Limita la zona procesada                |
+| `actualizacionMax`        | Limita la frecuencia de actualización   |
+
+Para una cámara de gameplay, empieza con la región estrictamente necesaria y una resolución reducida. Aumenta el coste sólo cuando el resultado visual lo justifique.
+
+<Callout title="Rendimiento" type="warn">
+  El difuminado añade trabajo de renderizado. No debe tratarse como una propiedad gratuita de la cámara.
+</Callout>
+
+
+# Crear una vista (/docs/camara/v1/guias/crear-vista)
+
+
+
+Una vista debe encapsular la decisión de cámara y no la lógica general del componente `Camara`.
+
+```text
+Contexto del juego
+      ↓
+VistaCamara
+      ├── posición
+      ├── dirección
+      ├── proyección
+      └── propiedades
+            ↓
+          Camara
+```
+
+Esto permite tener varias vistas para un mismo `Camara`, por ejemplo gameplay, combate, minimapa o una vista especial para una habilidad.
+
+La implementación de `Camara` activa y desactiva la vista anterior cuando se cambia de una a otra. fileciteturn414file0
+
+
+# Depurar una cámara (/docs/camara/v1/guias/depurar-camara)
+
+
+
+Cuando una cámara no responde como esperas, comprueba primero la vista activa y después el ciclo de actualización.
+
+```text
+¿Hay VistaCamara?
+   ↓ sí
+¿Está activa?
+   ↓ sí
+¿Update o LateUpdate?
+   ↓
+¿La posición cambia?
+   ↓
+¿El suavizado está alterando el resultado?
+   ↓
+¿El problema aparece sólo con difuminado?
+```
+
+`previsualizar` permite visualizar la región del difuminado y modificarla desde el editor. `DebugCamaraExtension` y las utilidades del módulo están diseñadas para facilitar inspección y diagnóstico. fileciteturn413file0
+
+
+# Guías (/docs/camara/v1/guias/index)
+
+
+
+<Cards>
+  <Card title="Configurar una cámara" href="/docs/camara/v1/guias/configurar-camara">
+    Configuración inicial.
+  </Card>
+
+  <Card title="Crear una vista" href="/docs/camara/v1/guias/crear-vista">
+    Vistas reutilizables.
+  </Card>
+
+  <Card title="Cambiar de vista" href="/docs/camara/v1/guias/cambiar-vista">
+    Transiciones entre contextos.
+  </Card>
+
+  <Card title="Configurar el difuminado" href="/docs/camara/v1/guias/configurar-difuminado">
+    Ajuste de coste y calidad.
+  </Card>
+
+  <Card title="Depurar una cámara" href="/docs/camara/v1/guias/depurar-camara">
+    Diagnóstico.
+  </Card>
+</Cards>
+
+
+# AlgoritmoEscalable (/docs/camara/v1/referencia/algoritmo-escalable)
+
+
+
+`AlgoritmoEscalable` implementa la estrategia `DifuminadoEscalable` utilizada por `Camara`. El árbol de clases incluye también los tipos de comparación y configuración que necesita el algoritmo. fileciteturn418file0
+
+Su responsabilidad es producir la textura auxiliar que representa la región de escena procesada para el difuminado. La selección del algoritmo se realiza mediante `Camara.Algoritmo` y la configuración se inyecta mediante `Camara.ConfiguracionDifuminado`.
+
+
+# Camara (/docs/camara/v1/referencia/camara)
+
+
+
+`Pandora.Camara.Camara` es el componente central del módulo. Está marcado con `[ExecuteAlways]` y mantiene la vista activa, la actualización, el suavizado y el sistema de difuminado. fileciteturn419file0
+
+## Propiedades principales [#propiedades-principales]
+
+| Propiedad          | Función                                     |
+| ------------------ | ------------------------------------------- |
+| `vista`            | Vista activa                                |
+| `tipoActualizador` | `Update` o `LateUpdate`                     |
+| `tipoSuavizado`    | `Lineal` o `Progresivo`                     |
+| `velLineal`        | Velocidad de suavizado lineal               |
+| `tiempoProgresivo` | Tiempo de `SmoothDamp`                      |
+| `velSuavizado`     | Velocidad de rotación                       |
+| `extrapolarPos`    | Extrapolación de posición                   |
+| `extrapolarRot`    | Extrapolación de rotación                   |
+| `actualizacionMax` | Límite de actualización del difuminado      |
+| `previsualizar`    | Previsualización de la región de difuminado |
+
+## API [#api]
+
+```csharp
+void CambiarVista(VistaCamara vista, float duracion = 0f)
+void CambiarVista(GameObject go)
+void ResetearPosActual()
+void ResetearRotActual()
+bool ActualizacionDifuminadoNecesario()
+```
+
+`VentanaDifuminada`, `Resolucion`, `RegionDifuminada` y `RegionNormalizada` exponen el estado de render auxiliar y su región de procesamiento. fileciteturn419file0
+
+
+# ConfiguracionDifuminado (/docs/camara/v1/referencia/configuracion-difuminado)
+
+
+
+`ConfiguracionDifuminado` representa la configuración que recibe el algoritmo seleccionado por `Camara`.
+
+La arquitectura permite que el componente de cámara no dependa de parámetros concretos de cada algoritmo: `Camara` selecciona una estrategia y entrega la configuración a `IAlgoritmoDifuminado`. fileciteturn419file0
+
+Para la implementación actual, la estrategia disponible es `DifuminadoEscalable`.
+
+
+# ConfiguracionDifuminadoAlgoritmoEscalable (/docs/camara/v1/referencia/configuracion-escalable)
+
+
+
+La configuración específica permite ajustar el algoritmo sin introducir esos parámetros directamente en `Camara`. El árbol del módulo mantiene separadas `ConfiguracionDifuminado` y `ConfiguracionDifuminadoAlgoritmoEscalable`, siguiendo esa separación de responsabilidades. fileciteturn418file0
+
+La recomendación es mantener estos valores asociados al perfil de cámara o al contexto visual, no modificarlos continuamente desde gameplay salvo que exista una razón concreta.
+
+
+# Enums y tipos (/docs/camara/v1/referencia/enum-y-tipos)
+
+
+
+El módulo mantiene sus enums separados de las clases de comportamiento. Entre los tipos presentes están:
+
+| Tipo                  | Propósito                                             |
+| --------------------- | ----------------------------------------------------- |
+| `AlgoritmoDifuminado` | Estrategia de difuminado                              |
+| `DatosAuxiliares`     | Datos auxiliares de cálculo                           |
+| `EjesCamara`          | Ejes utilizados por la cámara                         |
+| `EstadoBtn`           | Estado de controles asociados                         |
+| `EstadoCamara`        | Estado lógico de la cámara                            |
+| `TipoAlgoritmoCamara` | Clasificación del algoritmo de cámara                 |
+| `TipoEntrada`         | Tipo de entrada utilizado por herramientas del módulo |
+
+Estos tipos permiten separar configuración y estado de la lógica ejecutora y aparecen agrupados bajo `Mono/Enums`. fileciteturn415file0
+
+
+# Referencia (/docs/camara/v1/referencia/index)
+
+
+
+La referencia describe la superficie pública y las piezas internas que determinan el comportamiento del módulo.
+
+<Cards>
+  <Card title="Camara" href="/docs/camara/v1/referencia/camara">
+    Controlador principal.
+  </Card>
+
+  <Card title="VistaCamara" href="/docs/camara/v1/referencia/vista-camara">
+    Contrato de vista.
+  </Card>
+
+  <Card title="Difuminado" href="/docs/camara/v1/referencia/algoritmo-escalable">
+    Algoritmo y configuración.
+  </Card>
+
+  <Card title="Tipos" href="/docs/camara/v1/referencia/enum-y-tipos">
+    Enums y estructuras.
+  </Card>
+</Cards>
+
+
+# PosicionCamara (/docs/camara/v1/referencia/posicion-camara)
+
+
+
+`PosicionCamara` forma parte de las estructuras auxiliares del módulo. Se utiliza para transportar información de posición de forma separada de la lógica de render y del controlador principal. El proyecto mantiene estas estructuras bajo `Mono/Estructuras`, junto a `CajaDebugCamara`. fileciteturn415file0
+
+Separar los datos de posición de la implementación permite reutilizar configuraciones y herramientas de editor sin acoplarlas al componente `Camara`.
+
+
+# VistaCamara (/docs/camara/v1/referencia/vista-camara)
+
+
+
+`VistaCamara` representa el contexto lógico que `Camara` utiliza para determinar posición, dirección y propiedades. La implementación central activa y desactiva la vista y consulta su tipo durante cada actualización. fileciteturn414file0
+
+En términos de arquitectura, la vista debe responder a:
+
+* posición objetivo;
+* dirección objetivo;
+* tipo de proyección;
+* dimensiones o FOV;
+* si posición, rotación y propiedades deben suavizarse.
+
+Esto permite que el componente `Camara` permanezca estable mientras el contexto cambia.
 
 
 # APIs de bajo nivel (/docs/red/v1/referencia/api/bajo-nivel)

@@ -124,7 +124,7 @@
     - [Mazmorra y salas](/docs/kings-origin/v1/mazmorra-y-salas): Modelo de mapas y salas, ocupación de unidades y selección del modo de ejecución.
     - [Trayecto y progresión](/docs/kings-origin/v1/trayecto-y-progresion): Generación del recorrido, selección de jornadas, avance diario y relación con el modo de juego.
     - [Unidades y habilidades](/docs/kings-origin/v1/unidades-y-habilidades): Jerarquía de unidades, datos de atributos, habilidades y efectos de estado.
-    - [Turnos y combate](/docs/kings-origin/v1/turnos-y-combate): Estados de combate por sala, Freya, acumulación de puntos de acción y ataques a distancia.
+    - [Turnos y combate](/docs/kings-origin/v1/turnos-y-combate): Estados de combate por sala, Freya, actuación secuencial y ataques a distancia.
     - [Oleadas e inteligencia](/docs/kings-origin/v1/oleadas-e-inteligencia): Generación y despliegue de enemigos, evaluación de la mazmorra y estrategias adaptativas.
 
     - **Datos y persistencia**
