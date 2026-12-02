@@ -109,6 +109,34 @@
     - [Fundamentos](/docs/inventario/v1/fundamentos): Conceptos fundamentales de Inventario.
     - [Guías](/docs/inventario/v1/guias): Flujos de trabajo de Inventario.
     - [Referencia](/docs/inventario/v1/referencia): Referencia técnica y API de Inventario.
+- Kings origin
+  - Kings Origin
+
+    - **Introducción**
+    - [Kings Origin](/docs/kings-origin/v1): Documentación técnica de Kings Origin: construcción de mazmorras, salas, unidades, combate, oleadas y progresión roguelite.
+    - [Requisitos y entorno](/docs/kings-origin/v1/requisitos): Versiones de Unity, escenas de build, paquetes, ensamblados y límites de validación de Kings Origin.
+
+    - **Arquitectura**
+    - [Arquitectura](/docs/kings-origin/v1/arquitectura): Organización de Kings Origin, límites entre Pandora y NerveLink y propietarios del estado de juego.
+    - [Sistemas e inicialización](/docs/kings-origin/v1/sistemas-inicializacion): Secuencia real de arranque de Alexandria y responsabilidades de los sistemas globales.
+
+    - **Sistemas de juego**
+    - [Mazmorra y salas](/docs/kings-origin/v1/mazmorra-y-salas): Modelo de mapas y salas, ocupación de unidades y selección del modo de ejecución.
+    - [Trayecto y progresión](/docs/kings-origin/v1/trayecto-y-progresion): Generación del recorrido, selección de jornadas, avance diario y relación con el modo de juego.
+    - [Unidades y habilidades](/docs/kings-origin/v1/unidades-y-habilidades): Jerarquía de unidades, datos de atributos, habilidades y efectos de estado.
+    - [Turnos y combate](/docs/kings-origin/v1/turnos-y-combate): Estados de combate por sala, Freya, acumulación de puntos de acción y ataques a distancia.
+    - [Oleadas e inteligencia](/docs/kings-origin/v1/oleadas-e-inteligencia): Generación y despliegue de enemigos, evaluación de la mazmorra y estrategias adaptativas.
+
+    - **Datos y persistencia**
+    - [Datos y contenido](/docs/kings-origin/v1/datos-y-contenido): Catálogos de Atenea, ScriptableObjects del juego, copias runtime, identificadores y claves de localización.
+    - [Persistencia y guardado](/docs/kings-origin/v1/persistencia-y-guardado): Hestia, estructura del archivo persistente, ranuras y mecanismos de integridad y recuperación.
+
+    - **Experiencia e integraciones**
+    - [Interfaz y experiencia](/docs/kings-origin/v1/interfaz-y-experiencia): Presentación de juego, HUD, paneles, localización, audio, animación y tooltips.
+    - [Integraciones y herramientas](/docs/kings-origin/v1/integraciones-y-herramientas): Integraciones externas de Steam, Discord, analíticas, Argos y herramientas de desarrollo de NerveLink.
+
+    - **Guías**
+    - [Flujos de creación](/docs/kings-origin/v1/flujos-de-creacion): Procedimientos de referencia para extender catálogos y crear contenido serializado sin romper referencias.
 - Misiones
   - Misiones
 
